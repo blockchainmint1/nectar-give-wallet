@@ -97,7 +97,7 @@ function PageHeader() {
   return (
     <header className="flex items-center gap-2 border-b border-border px-4 py-4">
       <Link
-        to="/"
+        to="/wallet"
         aria-label="Back to wallet"
         className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-muted-foreground transition hover:text-foreground"
       >
@@ -208,7 +208,7 @@ function PopPage() {
               points and history.
             </p>
             <Button asChild size="lg" className="mt-5 w-full rounded-full">
-              <Link to="/">Set up wallet</Link>
+              <Link to="/wallet">Set up wallet</Link>
             </Button>
           </Card>
         </main>

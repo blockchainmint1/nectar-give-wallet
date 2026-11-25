@@ -13,6 +13,6 @@ export const Route = createFileRoute("/_authenticated/recover-wallet")({
     <main className="mx-auto w-full max-w-xl flex-1 space-y-5 px-6 py-12">
       <h1 className="font-display text-4xl uppercase">Your on-device wallet</h1>
       <p className="text-muted-foreground">Email-managed wallets and server key exports have been retired. Your current wallet is protected by your device password and recovery phrase.</p>
-      <Button asChild><Link to="/">Open wallet</Link></Button>
+      <Button asChild><Link to="/wallet">Open wallet</Link></Button>
     </main></div>,
 });

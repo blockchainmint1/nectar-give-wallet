@@ -70,7 +70,7 @@ function TxPage() {
 
   return (
     <main className="mx-auto min-h-screen w-full max-w-md space-y-4 px-4 py-6">
-      <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+      <Link to="/wallet" className="inline-flex items-center gap-2 text-sm text-muted-foreground">
         <ArrowLeft className="h-4 w-4" /> Back
       </Link>
 

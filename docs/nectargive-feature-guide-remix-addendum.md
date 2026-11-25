@@ -4,6 +4,10 @@ November 25, 2026. This addendum supersedes the source wallet's LIVE labels and 
 
 ## What testers and support can say
 
+- The homepage is now community-first: local store discovery, causes and gatherings are available before wallet setup or unlock. It uses NectarGIVE branding, not CCV's organization details.
+- **My wallet** opens `/wallet`, retaining the existing setup, password/biometric unlock and wallet dashboard. Coming back home does not unlock or expose balances. Wallet return links from cards, settings, POP and receipts still open the wallet.
+- Homepage imagery and editorial content are not proof of live Give settlement, reward delivery, or a listed organization's participation. Existing remix payment blockers below still apply.
+
 - **NectarGIVE** is an installable website at **https://wallet.give.nectar-pay.com**, not an APK or app-store download.
 - Users' main-wallet phrases stay on their devices. Only the approved per-card pocket key is encrypted on the server. Reloading locks the main wallet.
 - Card linking/settings are working in the preview: an unfunded card was linked, its daily approval setting changed and read back, then it was shut down and its encrypted key removed.

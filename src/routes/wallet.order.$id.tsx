@@ -40,7 +40,7 @@ function OrderPage() {
     <main className="mx-auto min-h-screen w-full max-w-md space-y-5 px-5 pb-16 pt-6">
       <div className="flex items-center gap-3">
         <Link
-          to="/"
+          to="/wallet"
           aria-label="Back to wallet"
           className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15"
         >
@@ -92,7 +92,7 @@ function OrderPage() {
       </Card>
 
       <Button variant="ghost" asChild className="w-full rounded-full">
-        <Link to="/">Back to wallet</Link>
+        <Link to="/wallet">Back to wallet</Link>
       </Button>
     </main>
   );

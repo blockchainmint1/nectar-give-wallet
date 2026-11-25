@@ -1,4 +1,8 @@
 # Roadmap
+## Content-first homepage (Nov 25)
+- [x] Adapt CCV's community-first homepage to generic NectarGIVE branding and content.
+- [x] Keep wallet setup/unlock/dashboard reachable and preserve payment/navigation entry points.
+- [x] Verify phone/desktop homepage and wallet access, including reload/password unlock with an unfunded test wallet; 238 safety tests passed; update feature guide and auditor handoff. Not published pending third-party review.
 ## NectarGIVE remix setup (Nov 25)
 - [x] NFC settings: tables and saved encryption key present; unfunded card linked, settings read back, card shut down and key removed; NectarGIVE Notifications connected and protected receiver registered/checked. No existing card data imported or encryption key rotated.
 - [x] NectarPay request isolation: own key saved; every signed outbound request requires explicit partner UUID; removed legacy/default-wallet fallback and credential-derived logging.

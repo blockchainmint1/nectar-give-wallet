@@ -18,17 +18,17 @@ export function BottomNav() {
 
   const onDirectory = pathname === "/merchants";
   const onEvents = pathname === "/events" || pathname.startsWith("/events/");
-  const onWallet = pathname === "/";
+  const onWallet = pathname === "/wallet" || pathname === "/wallet/";
   const onPop = pathname === "/leaderboard";
 
   return (
     <nav
       aria-label="Main"
-      className="bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-background pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-2"
+      className="bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background pb-[calc(env(safe-area-inset-bottom)+0.5rem)] pt-2"
     >
       <div className="mx-auto grid w-full max-w-md grid-cols-4 gap-1 px-2">
         <Link
-          to="/"
+          to="/wallet"
           aria-current={onWallet ? "page" : undefined}
           className={itemClass(onWallet)}
         >

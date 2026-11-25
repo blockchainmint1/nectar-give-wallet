@@ -40,6 +40,7 @@ import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as EventsSlugRouteImport } from './routes/events.$slug'
 import { Route as NfcCardIdRouteImport } from './routes/nfc_.$cardId'
 import { Route as TxTxidRouteImport } from './routes/tx.$txid'
+import { Route as WalletIndexRouteImport } from './routes/wallet.index'
 import { Route as AuthenticatedScanSuccessRouteImport } from './routes/_authenticated.scan.success'
 import { Route as ApiNectarLinkRouteImport } from './routes/api/nectar.link'
 import { Route as ApiPublicApkRouteImport } from './routes/api/public/apk'
@@ -215,6 +216,11 @@ const TxTxidRoute = TxTxidRouteImport.update({
   path: '/tx/$txid',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WalletIndexRoute = WalletIndexRouteImport.update({
+  id: '/wallet/',
+  path: '/wallet/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedScanSuccessRoute =
   AuthenticatedScanSuccessRouteImport.update({
     id: '/success',
@@ -349,6 +355,7 @@ export interface FileRoutesByFullPath {
   '/nfc/$cardId': typeof NfcCardIdRoute
   '/tx/$txid': typeof TxTxidRoute
   '/events/': typeof EventsIndexRoute
+  '/wallet/': typeof WalletIndexRoute
   '/scan/success': typeof AuthenticatedScanSuccessRoute
   '/api/nectar/link': typeof ApiNectarLinkRoute
   '/api/public/apk': typeof ApiPublicApkRoute
@@ -400,6 +407,7 @@ export interface FileRoutesByTo {
   '/nfc/$cardId': typeof NfcCardIdRoute
   '/tx/$txid': typeof TxTxidRoute
   '/events': typeof EventsIndexRoute
+  '/wallet': typeof WalletIndexRoute
   '/scan/success': typeof AuthenticatedScanSuccessRoute
   '/api/nectar/link': typeof ApiNectarLinkRoute
   '/api/public/apk': typeof ApiPublicApkRoute
@@ -453,6 +461,7 @@ export interface FileRoutesById {
   '/nfc_/$cardId': typeof NfcCardIdRoute
   '/tx/$txid': typeof TxTxidRoute
   '/events/': typeof EventsIndexRoute
+  '/wallet/': typeof WalletIndexRoute
   '/_authenticated/scan/success': typeof AuthenticatedScanSuccessRoute
   '/api/nectar/link': typeof ApiNectarLinkRoute
   '/api/public/apk': typeof ApiPublicApkRoute
@@ -506,6 +515,7 @@ export interface FileRouteTypes {
     | '/nfc/$cardId'
     | '/tx/$txid'
     | '/events/'
+    | '/wallet/'
     | '/scan/success'
     | '/api/nectar/link'
     | '/api/public/apk'
@@ -557,6 +567,7 @@ export interface FileRouteTypes {
     | '/nfc/$cardId'
     | '/tx/$txid'
     | '/events'
+    | '/wallet'
     | '/scan/success'
     | '/api/nectar/link'
     | '/api/public/apk'
@@ -609,6 +620,7 @@ export interface FileRouteTypes {
     | '/nfc_/$cardId'
     | '/tx/$txid'
     | '/events/'
+    | '/wallet/'
     | '/_authenticated/scan/success'
     | '/api/nectar/link'
     | '/api/public/apk'
@@ -659,6 +671,7 @@ export interface RootRouteChildren {
   NfcCardIdRoute: typeof NfcCardIdRoute
   TxTxidRoute: typeof TxTxidRoute
   EventsIndexRoute: typeof EventsIndexRoute
+  WalletIndexRoute: typeof WalletIndexRoute
   ApiNectarLinkRoute: typeof ApiNectarLinkRoute
   ApiPublicApkRoute: typeof ApiPublicApkRoute
   ApiPublicBuildIdRoute: typeof ApiPublicBuildIdRoute
@@ -898,6 +911,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TxTxidRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/wallet/': {
+      id: '/wallet/'
+      path: '/wallet'
+      fullPath: '/wallet/'
+      preLoaderRoute: typeof WalletIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/scan/success': {
       id: '/_authenticated/scan/success'
       path: '/success'
@@ -1090,6 +1110,7 @@ const rootRouteChildren: RootRouteChildren = {
   NfcCardIdRoute: NfcCardIdRoute,
   TxTxidRoute: TxTxidRoute,
   EventsIndexRoute: EventsIndexRoute,
+  WalletIndexRoute: WalletIndexRoute,
   ApiNectarLinkRoute: ApiNectarLinkRoute,
   ApiPublicApkRoute: ApiPublicApkRoute,
   ApiPublicBuildIdRoute: ApiPublicBuildIdRoute,

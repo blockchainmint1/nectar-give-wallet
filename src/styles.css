@@ -124,6 +124,17 @@
   /* Same Navy + Honey palette as :root (dark-first brand). */
 }
 
+/* Community-first home: the photograph remains visible, with a brand-token
+   scrim for text contrast and a next-section preview at phone/desktop sizes. */
+.give-home-hero { min-height: min(620px, 64svh); }
+.give-home-shade {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--background) 86%, transparent), color-mix(in oklab, var(--background) 20%, transparent)),
+    linear-gradient(0deg, color-mix(in oklab, var(--background) 75%, transparent), transparent 75%);
+}
+@media (max-width: 639px) {
+  .give-home-hero { min-height: min(550px, 66svh); }
+}
+
 @layer base {
   * {
     border-color: var(--color-border);

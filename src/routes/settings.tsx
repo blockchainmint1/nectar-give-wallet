@@ -39,14 +39,14 @@ function SettingsPage() {
   useEffect(() => setHidden(loadHiddenChains()), []);
 
   useEffect(() => {
-    if (status === "none") void navigate({ to: "/", replace: true });
+    if (status === "none") void navigate({ to: "/wallet", replace: true });
   }, [status, navigate]);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="mx-auto flex w-full max-w-md items-center gap-3 px-4 pb-2 pt-6">
         <Link
-          to="/"
+          to="/wallet"
           aria-label="Back"
           className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 transition hover:bg-white/10"
         >
@@ -67,11 +67,11 @@ function SettingsPage() {
             onToggleChain={(id) => setHidden((cur) => toggleHiddenChain(cur, id))}
             onLock={() => {
               lock();
-              void navigate({ to: "/" });
+              void navigate({ to: "/wallet" });
             }}
             onForget={() => {
               forget();
-              void navigate({ to: "/", replace: true });
+              void navigate({ to: "/wallet", replace: true });
             }}
           />
         )}

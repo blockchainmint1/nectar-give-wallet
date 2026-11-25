@@ -310,7 +310,7 @@ export function NfcPage({ cardId }: { cardId?: string }) {
     return (
       <div className="p-8 text-center">
         <p className="mb-4">Set up your wallet first.</p>
-        <Link to="/" className="underline">Go to wallet</Link>
+        <Link to="/wallet" className="underline">Go to wallet</Link>
       </div>
     );
 
@@ -329,7 +329,7 @@ export function NfcPage({ cardId }: { cardId?: string }) {
 
   return (
     <div className="mx-auto max-w-md space-y-4 p-4 pb-28">
-      <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground">
+      <Link to="/wallet" className="inline-flex items-center gap-1 text-sm text-muted-foreground">
         <ArrowLeft className="h-4 w-4" /> Wallet
       </Link>
       <div>

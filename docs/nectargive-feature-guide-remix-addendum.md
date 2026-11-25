@@ -7,6 +7,7 @@ November 25, 2026. This addendum supersedes the source wallet's LIVE labels and 
 - NectarGIVE has no admin pages. The former directory, push notification and reward management URLs now show Page not found; shopper pages and existing protected services are unchanged.
 
 - The homepage is now community-first: local store discovery, causes and gatherings are available before wallet setup or unlock. It uses NectarGIVE branding, not CCV's organization details.
+- The homepage retains the basic wallet's fixed bottom navigation: Wallet, Directory, Events and POP. Homepage footer links are removed; legal pages remain available through Settings.
 - **My wallet** opens `/wallet`, retaining the existing setup, password/biometric unlock and wallet dashboard. Coming back home does not unlock or expose balances. Wallet return links from cards, settings, POP and receipts still open the wallet.
 - Homepage imagery and editorial content are not proof of live Give settlement, reward delivery, or a listed organization's participation. Existing remix payment blockers below still apply.
 

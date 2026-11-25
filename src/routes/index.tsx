@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Heart, Store, CalendarDays, Wallet, HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BottomNav, BottomNavSpacer } from "@/components/bottom-nav";
 import { useWallet } from "@/lib/wallet/wallet-context";
 import logo from "@/assets/cryptopop-logo.png";
 import community from "@/assets/nectargive-community.jpg";
@@ -83,10 +84,8 @@ function Home() {
         </section>
       </main>
 
-      <footer className="mx-auto flex max-w-6xl flex-col gap-5 px-5 pb-[calc(env(safe-area-inset-bottom)+2rem)] pt-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <p>Part of the <a href="https://honest.money" target="_blank" rel="noreferrer" className="text-primary underline underline-offset-4">honest.money</a> ecosystem.</p>
-        <nav aria-label="Footer" className="flex flex-wrap gap-5"><Link to="/help" className="hover:text-primary">Help</Link><Link to="/terms" className="hover:text-primary">Terms</Link><Link to="/privacy" className="hover:text-primary">Privacy</Link><Link to="/manifesto" className="hover:text-primary">Manifesto</Link></nav>
-      </footer>
+      <BottomNavSpacer />
+      <BottomNav />
     </div>
   );
 }

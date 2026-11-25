@@ -1,0 +1,1 @@
+INSERT INTO public.pop_mint_lock (id, holder, locked_until) VALUES (1, NULL, now()) ON CONFLICT (id) DO NOTHING;

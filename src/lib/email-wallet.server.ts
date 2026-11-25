@@ -74,35 +74,38 @@ export async function awardPop(opts: {
   if (insertError) {
     // duplicate key → award already exists for this source/source_id
     if (insertError.code === "23505") {
-      return { awardId: null, status: "duplicate" };
+      // A previous try for this same sale failed to mint: claim that row back
+      // (failed -> pending, only one caller wins) and re-send instead of
+      // treating it as already paid.
+      if (!opts.sourceId) return { awardId: null, status: "duplicate" };
+      const { data: retry } = await supabaseAdmin
+        .from("pop_awards")
+        .update({ status: "pending", error: null })
+        .eq("source", opts.source).eq("source_id", opts.sourceId).eq("status", "failed")
+        .select("id, amount, wallet_address")
+        .maybeSingle();
+      if (!retry) return { awardId: null, status: "duplicate" };
+      return mintAward(retry.id, Number(retry.amount), retry.wallet_address, opts.memo ?? opts.source);
     }
     console.error("[awardPop] insert failed", insertError);
     throw new Error(`awardPop insert: ${insertError.message}`);
   }
 
-  // 3. Broadcast on-chain
+  return mintAward(award.id, opts.amount, walletAddress, opts.memo ?? opts.source);
+}
+
+async function mintAward(awardId: string, amount: number, walletAddress: string, memo: string): Promise<{ awardId: string; status: "sent" | "failed" }> {
   try {
-    const result = await mintGrant({
-      amount: opts.amount,
-      toAddress: walletAddress,
-      memo: (opts.memo ?? opts.source).slice(0, 60),
-    });
+    const result = await mintGrant({ amount, toAddress: walletAddress, memo: memo.slice(0, 60) });
     await supabaseAdmin
       .from("pop_awards")
-      .update({
-        status: "sent",
-        tx_hash: result.txHash,
-        sent_at: new Date().toISOString(),
-      })
-      .eq("id", award.id);
-    return { awardId: award.id, status: "sent" };
+      .update({ status: "sent", tx_hash: result.txHash, sent_at: new Date().toISOString(), error: null })
+      .eq("id", awardId);
+    return { awardId, status: "sent" };
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     console.error("[awardPop] mint failed", msg);
-    await supabaseAdmin
-      .from("pop_awards")
-      .update({ status: "failed", error: msg.slice(0, 500) })
-      .eq("id", award.id);
-    return { awardId: award.id, status: "failed" };
+    await supabaseAdmin.from("pop_awards").update({ status: "failed", error: msg.slice(0, 500) }).eq("id", awardId);
+    return { awardId, status: "failed" };
   }
 }

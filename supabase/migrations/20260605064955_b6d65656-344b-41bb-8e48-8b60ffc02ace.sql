@@ -1,1 +1,0 @@
-DROP POLICY IF EXISTS "Users can read their own wallet backup" ON public.wallet_backups;

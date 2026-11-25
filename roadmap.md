@@ -1,4 +1,9 @@
 # Roadmap
+## NFC card readiness (Nov 25)
+- [x] Check saved partner authorization with a signed read-only NectarPay lookup: 401 Invalid partner signature; handoff prepared for NectarPay to verify its active entry/matching key.
+- [x] Add Android Chrome card URL programming with signed owner/UID check and URL/UID read-back; simulate writer against a real unfunded test card; limits saved/read back and test card retired.
+- [x] Check fresh approved Give program-address support; inherited fixed executor remains unchanged and funded Give remains blocked pending coordinated signed invoice/reservation migration.
+- [x] Run safety tests (244/244), phone-sized checks and provide auditor handoff. Physical NFC and publication await review/partner acceptance.
 ## Content-first homepage (Nov 25)
 - [x] Adapt CCV's community-first homepage to generic NectarGIVE branding and content.
 - [x] Keep wallet setup/unlock/dashboard reachable and preserve payment/navigation entry points.
@@ -6,7 +11,7 @@
 ## NectarGIVE remix setup (Nov 25)
 - [x] NFC settings: tables and saved encryption key present; unfunded card linked, settings read back, card shut down and key removed; NectarGIVE Notifications connected and protected receiver registered/checked. No existing card data imported or encryption key rotated.
 - [x] NectarPay request isolation: own key saved; every signed outbound request requires explicit partner UUID; removed legacy/default-wallet fallback and credential-derived logging.
-- [ ] NectarPay live authorization — blocked by partner UUID hidden in NectarPay Admin; source review identified missing ID display, handoff supplied for that project's chat. No cross-project database access or edits available here.
+- [ ] NectarPay live authorization — partner UUID now saved; signed harmless lookup returns 401 Invalid partner signature. NectarPay must verify active partner entry/matching credentials; no cross-project database access here.
 - [x] POP retained by Bobby; property #37 confirmed on configured node; dedicated MINTER_WIF saved. No token created, funds moved, or issuer key disclosed.
 - [ ] POP reward delivery — needs verified issuer authority/funding, NectarPay partner UUID, and an approved sale test. Schedule tool lists no HTTP jobs; configure audited hourly retry scheduling for this remix after publication.
 - [x] Honest Money identity changed to `np-give` across ticket checks, registry, backup, affiliate and activity calls; signed live registry verified (47 sites); affiliate destination now canonical NectarGIVE origin.

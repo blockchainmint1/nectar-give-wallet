@@ -105,6 +105,19 @@ export const nfcListCards = createServerFn({ method: "POST" })
     };
   });
 
+/** Read-only check for programming a physical card; never return its full UID. */
+export const nfcCheckCardUid = createServerFn({ method: "POST" })
+  .inputValidator((d) => Envelope.parse(d))
+  .handler(async ({ data }) => {
+    const b = await open(data, "list", z.object({ id: z.string().uuid(), uid: z.string().min(4).max(64) }));
+    const s = await import("./nfc-card.server");
+    const sb = await s.admin();
+    const { data: card, error } = await sb.from("nfc_cards").select("id")
+      .eq("id", b.id).eq("owner_address", data.owner).eq("uid_hash", await s.hashUid(b.uid)).is("killed_at", null).maybeSingle();
+    if (error) throw new Error("Couldn't verify this card");
+    return { matches: !!card };
+  });
+
 export const nfcUpdateCard = createServerFn({ method: "POST" })
   .inputValidator((d) => Envelope.parse(d))
   .handler(async ({ data }) => {

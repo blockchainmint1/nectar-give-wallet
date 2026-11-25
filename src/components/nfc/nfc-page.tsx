@@ -15,9 +15,10 @@ import { getAddressChainSummary } from "@/lib/chain-public.functions";
 import { prepareSend, broadcastSignedTx } from "@/lib/send.functions";
 import { signPsbt } from "@/lib/wallet/sign";
 import { approvePayment, notApprovedMessage } from "@/lib/wallet/payment-approval";
-import { nfcLinkCard, nfcListCards, nfcUpdateCard, nfcKillCard } from "@/lib/nfc-cards.functions";
+import { nfcLinkCard, nfcListCards, nfcUpdateCard, nfcKillCard, nfcCheckCardUid } from "@/lib/nfc-cards.functions";
 import { normalizeUid, pocketAddress, pocketKeyHex, ownerEnvelope, signPocketSend, nfcPocketPath } from "@/lib/wallet/nfc-cards";
 import { nfcReadAvailable, readCardId } from "@/lib/native/nfc";
+import { cardProgrammingAvailable, cardRoutingUrl, programCardRouting } from "@/lib/native/nfc-routing";
 
 type ListRes = Awaited<ReturnType<typeof nfcListCards>>;
 type CardRow = ListRes["cards"][number];
@@ -30,6 +31,11 @@ export function NfcPage({ cardId }: { cardId?: string }) {
   const linkFn = useServerFn(nfcLinkCard);
   const updateFn = useServerFn(nfcUpdateCard);
   const killFn = useServerFn(nfcKillCard);
+  const checkUid = useServerFn(nfcCheckCardUid);
+  const [canProgram, setCanProgram] = useState(false);
+  const [programming, setProgramming] = useState<string | null>(null);
+  const [programStage, setProgramStage] = useState("");
+  const [programmed, setProgrammed] = useState<string | null>(null);
   const prep = useServerFn(prepareSend);
   const bcast = useServerFn(broadcastSignedTx);
 
@@ -49,6 +55,7 @@ export function NfcPage({ cardId }: { cardId?: string }) {
   const [funding, setFunding] = useState(false);
 
   useEffect(() => {
+    setCanProgram(cardProgrammingAvailable());
     setNfcOk(nfcReadAvailable());
     setIosBrowser(/iPhone|iPad|iPod/i.test(navigator.userAgent));
   }, []);
@@ -212,6 +219,21 @@ export function NfcPage({ cardId }: { cardId?: string }) {
     }
   }
 
+  async function program(c: CardRow) {
+    if (!mnemonic || programming) return;
+    if (!(await approvePayment(mnemonic, "Approve programming this card"))) return toast.error(notApprovedMessage("change"));
+    if (!window.confirm(`Replace all web addresses and other stored tag contents on “${c.label}” with its NectarGIVE address? Use only this card throughout. No money or keys will be written.`)) return;
+    setProgramming(c.id);
+    setProgrammed(null);
+    try {
+      await programCardRouting(c.id, async (uid) => (await checkUid({ data: ownerEnvelope(mnemonic, "list", { id: c.id, uid }) })).matches,
+        (stage) => setProgramStage(stage === "read" ? "Hold this card to your phone…" : stage === "write" ? "Keep the same card against your phone…" : "Lift the card, then tap again to verify…"));
+      setProgrammed(c.id);
+      toast.success("NectarGIVE card address written and verified");
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't program this card"); }
+    finally { setProgramming(null); setProgramStage(""); }
+  }
+
 
   function renderCards(cards: CardRow[]) {
     return (
@@ -247,6 +269,17 @@ export function NfcPage({ cardId }: { cardId?: string }) {
               daily={c.dailyUsd}
               onSave={(pinAboveUsd, perTapUsd, dailyUsd) => update(c, { pinAboveUsd, perTapUsd, dailyUsd }, "Card settings saved")}
             />
+            <div className="space-y-3 border-t border-border pt-3">
+              <p className="text-sm font-semibold">NectarGIVE card address</p>
+              <p className="break-all font-mono text-xs text-muted-foreground">{cardRoutingUrl(c.id)}</p>
+              <div className="flex flex-wrap gap-2">
+                {canProgram ? <Button size="sm" disabled={!!programming} onClick={() => program(c)}>{programming === c.id ? "Programming…" : "Program card"}</Button> : null}
+                <Button size="sm" variant="outline" onClick={() => navigator.clipboard.writeText(cardRoutingUrl(c.id)).then(() => toast.success("Card address copied"))}>Copy card address</Button>
+              </div>
+              {programming === c.id ? <p role="status" className="text-xs text-primary">{programStage}</p> : null}
+              {programmed === c.id ? <p role="status" className="text-xs text-neon-lime">Card address verified on this phone. Payment acceptance still needs a NectarPay test.</p> : null}
+              {!canProgram ? <p className="text-xs text-muted-foreground">To program this card, open it in Android Chrome with NFC enabled, or write this web address using your NFC tag app. Don't lock the tag.</p> : null}
+            </div>
             <p className="text-xs text-muted-foreground">Every spend sends you a Telegram alert.</p>
 
             {fundIdx === c.index && (

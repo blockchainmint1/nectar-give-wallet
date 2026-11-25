@@ -18,7 +18,8 @@ November 25, 2026. This addendum supersedes the source wallet's LIVE labels and 
 - The Telegram connection is **NectarGIVE Notifications**, bot **@nectar_give_bot**. Its protected receiving address is registered; owners still need to connect their Telegram chat through the wallet. Real reply-button approvals are not yet verified.
 - Honest Money calls use **np-give**. Its live signed trusted list verified **47 sites**. Member sign-in, backups, affiliate permissions and approved-origin round trips still need a real member test.
 - Bobby chose to retain **POP**, existing managed property **#37**. POP is participation points, not spendable money. NectarPay computes rewards at **1 POP per $1 of full confirmed sale, rounded up**, with the wallet's existing **1,000 POP/day** cap. Separate merchant-dollar rewards are not the same thing.
-- NectarPay's shared partner key and the dedicated reward issuer secret are saved. Its partner UUID is not yet supplied because NectarPay's current settings do not display it. A handoff identifies the missing ID display.
+- NectarPay's partner UUID, shared partner key and dedicated reward issuer secret are saved. A harmless signed lookup on November 25 returned **401 / Invalid partner signature**: NectarPay still needs to verify this wallet's active partner entry and matching credentials. Saving the UUID alone did not prove authorization.
+- Card details now offer **Program card** in Android Chrome with Web NFC, or **Copy card address** on other browsers. Programming explicitly overwrites the tag's stored contents with its canonical NectarGIVE URL, checks the UID against the owner's linked card before writing, and verifies the UID and URL on a second tap. It writes no money or private keys and does not lock the tag. Physical-phone acceptance remains unverified.
 
 ## Tests already completed
 
@@ -34,11 +35,11 @@ November 25, 2026. This addendum supersedes the source wallet's LIVE labels and 
 ## Phone-test order
 
 1. Obtain auditor approval before publishing changes.
-2. Resolve the NectarPay partner UUID from its project and save it here; verify a signed read-only lookup.
+2. Resolve NectarPay's 401 partner refusal; confirm an active matching partner/key and a verified signed read-only not-found response.
 3. Open the canonical wallet site; create/import only your own wallet phrase and check locked/unlocked behavior.
 4. Sign in with Honest Money and test backup permissions using a real member session.
 5. Connect Telegram alerts and verify `/start` enrollment for your wallet.
-6. Link a real NFC card. Android Chrome supports NFC reads; iPhone browser uses UID entry/QR instead. This wallet does not write the card's NDEF routing address, so check that separately with an approved tool.
+6. Link a real NFC card. Android Chrome supports NFC reads/programming; iPhone browser uses UID entry/QR and an external NFC tool for programming. Program only a writable NDEF tag belonging to the selected card and verify its NectarGIVE URL. Never lock the tag or program a bank card.
 7. Verify the dedicated POP issuer's authorization and fee funds without transferring any shopper keys to the server.
 8. Only after separate funds approval, run a small normal merchant payment and confirm NectarPay settlement plus POP history.
 9. **Do not test a funded Give card split yet:** inherited fixed program-wallet validation requires correction and third-party review first.

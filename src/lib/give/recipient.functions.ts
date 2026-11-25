@@ -17,7 +17,7 @@ export const setGiveRecipient = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const s = await import("@/lib/nfc-card.server");
     s.verifyOwner(data, "give-set");
-    const { code } = z.object({ code: z.string().max(20).nullable() }).parse(JSON.parse(data.body));
+    const { code } = z.object({ code: z.string().max(64).nullable() }).parse(JSON.parse(data.body));
     const { resolveRecipient } = await import("./split-rule");
     const { fetchVerifiedCauses } = await import("./causes.server");
     const sb = await s.admin();

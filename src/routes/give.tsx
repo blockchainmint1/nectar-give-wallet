@@ -159,7 +159,7 @@ function CharityRow({ c, chosen, onChoose }: { c: Charity; chosen: boolean; onCh
       </span>
       <span className="min-w-0 flex-1">
         <span className="block font-display text-base uppercase tracking-wide">{c.name}</span>
-        <span className="block text-xs text-muted-foreground">{c.city} · code {c.code}</span>
+        <span className="block text-xs text-muted-foreground">{[c.city, c.code !== c.address ? `code ${c.code}` : ""].filter(Boolean).join(" · ")}</span>
       </span>
       {chosen ? (
         <span className="flex items-center gap-1 text-xs text-primary"><Check className="h-4 w-4" />Chosen</span>

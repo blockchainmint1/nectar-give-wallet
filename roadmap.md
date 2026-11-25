@@ -1,10 +1,14 @@
 # Roadmap
 ## NectarGIVE remix setup (Nov 25)
-- [ ] Restore NFC readiness: verify tables and encryption key; link notifications if approved; never rotate a key protecting existing card funds.
-- [ ] Connect NectarPay using this wallet's own partner entry and shared key; verify read-only signed requests.
-- [ ] Confirm POP issuance setup and retain the existing reward token unless a new token is explicitly chosen; no token creation or funds movement without approval.
-- [ ] Set Honest Money SSO identity to `np-give`, verify site authorization, and document remaining external requirements.
-- [ ] Run wallet safety tests and phone-sized checks; provide an auditor handoff before publication.
+- [x] NFC settings: tables and saved encryption key present; unfunded card linked, settings read back, card shut down and key removed; NectarGIVE Notifications connected and protected receiver registered/checked. No existing card data imported or encryption key rotated.
+- [x] NectarPay request isolation: own key saved; every signed outbound request requires explicit partner UUID; removed legacy/default-wallet fallback and credential-derived logging.
+- [ ] NectarPay live authorization — blocked by partner UUID hidden in NectarPay Admin; source review identified missing ID display, handoff supplied for that project's chat. No cross-project database access or edits available here.
+- [x] POP retained by Bobby; property #37 confirmed on configured node; dedicated MINTER_WIF saved. No token created, funds moved, or issuer key disclosed.
+- [ ] POP reward delivery — needs verified issuer authority/funding, NectarPay partner UUID, and an approved sale test. Schedule tool lists no HTTP jobs; configure audited hourly retry scheduling for this remix after publication.
+- [x] Honest Money identity changed to `np-give` across ticket checks, registry, backup, affiliate and activity calls; signed live registry verified (47 sites); affiliate destination now canonical NectarGIVE origin.
+- [ ] Real-member HME sign-in/backup/affiliate phone test — requires Bobby's member session and confirmed origin/permission settings; registry access alone does not prove it.
+- [x] Full safety suite 238/238 passed; mobile 390×844 and desktop card setup verified; auditor and partner handoffs prepared.
+- [ ] Funded NFC/Give acceptance and publishing — needs third-party audit, NectarPay partner UUID, real phone tap, wallet Telegram enrollment, and correction/review of inherited fixed program-wallet validation. No funds sent or app published.
 - [x] NectarPay progress audit fixes: native Workers `waitUntil` with ALS fallback and missing-hook warning, 5-min server cache for signed invoice merchant addresses (1.5s lookup fallback with `redirect: "manual"`), 3s inline cap with retries offloaded to background, constant-time HMAC signature checks, no-retry on 4xx, 20/min per-IP rate limit on `lookupNectarQr` and `getNectarInvoice`, and feature guide G2 wording updated.
 - [ ] NectarPay progress live acceptance: NectarPay has instant scan updates ready in its commit 08d2a78, but its live site still identifies the earlier d79a770 build; NectarPay needs publish, CryptoPOP needs audit approval/publish, then jointly approved normal/Give register tests. No funds sent automatically.
 - [x] HME affiliate links: protected UUID-based lookup, wallet-specific invite link and 6 tests; 198-test suite passed

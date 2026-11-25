@@ -162,11 +162,22 @@ The browser only gets publishable values, which come from `.env`. Private keys a
 | Area | Secrets |
 |---|---|
 | TEXITcoin node and POP minting | `TXC_RPC_URL`, `TXC_RPC_USER`, `TXC_RPC_PASS`, `TXC_WIF`, `TXC_TOKEN_ID`, `TXC_TSD_TOKEN_ID` |
-| NectarPay | `NECTARPAY_PARTNER_KEY` (with `NFC_PAY_SECRET` kept as a legacy fallback), `NECTARPAY_REWARDS_SECRET` |
+| NectarPay | `NECTARPAY_PARTNER_KEY`, `NECTARPAY_PARTNER_ID` (the wallet partner UUID, not the HME site code), `NECTARPAY_REWARDS_SECRET` for separate merchant-dollar redemption |
 | NFC cards | `CARD_KEY_ENC` |
 | TSD bridge | `TSD_PARTNER_SECRET` |
 | Honest Money ecosystem | `HME_ECOSYSTEM`, `ECOSYSTEM_SITES_URL` |
 | Maps, alerts, email | `GOOGLE_MAPS_SERVER_KEY`, `TELEGRAM_API_KEY`, `AWS_SES_*` |
+
+This remix uses Honest Money site identity **`np-give`** for sign-in, trusted-site reads, backups and member activity; its canonical wallet origin is **https://wallet.give.nectar-pay.com**. NectarPay signing is isolated to this wallet's own key and UUID: the original wallet's legacy key and NectarPay's default partner are never used as fallbacks. POP remains the existing managed property **#37**; `MINTER_WIF` (preferred) or `TXC_WIF` must be a dedicated authorized POP issuer key, never a shopper's savings key. No new token is created by onboarding.
+
+### Remix readiness — November 25, 2026
+
+- Card linking, saved limits and card shutdown were exercised in the running app with an **unfunded** test pocket; its encrypted server key was removed on shutdown. Physical phone NFC reads and funded payments remain unverified.
+- The signed Honest Money trusted-site list verified for `np-give` (**47 sites**). This is not proof of a real-member sign-in, affiliate or backup round trip.
+- **NectarGIVE Notifications** (`@nectar_give_bot`) is connected; its protected receiver accepted a harmless signed update and rejected unsigned requests. The receiver is registered on this project's stable development host; migrate deliberately to the audited production release, then complete wallet `/start` enrollment and a real approval reply test.
+- NectarPay's partner key and the dedicated POP minting secret are saved securely. The partner UUID is still needed from NectarPay's own project; issuer authority/funding and successful reward delivery must be verified before promising rewards.
+- The carried-over NFC Give platform-address check remains a release blocker for funded Give taps. Do not fund a test expecting a Give split until the signed program-wallet path is reviewed and corrected.
+- Third-party audit approval is required before publishing these changes. Setup checks are not a payment acceptance test.
 
 ---
 

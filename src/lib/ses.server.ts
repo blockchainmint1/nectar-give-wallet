@@ -6,7 +6,7 @@ import { createHash, createHmac } from "node:crypto";
  */
 
 export const FROM_EMAIL = "noreply@cryptopop.org";
-export const FROM_NAME_DEFAULT = "CryptoPOP";
+export const FROM_NAME_DEFAULT = "NectarGIVE";
 
 type SesHeader = { Name: string; Value: string };
 

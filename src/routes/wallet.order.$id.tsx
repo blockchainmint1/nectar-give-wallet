@@ -8,16 +8,16 @@ import { findOrder, type LocalOrder } from "@/lib/handoff";
 export const Route = createFileRoute("/wallet/order/$id")({
   head: () => ({
     meta: [
-      { title: "Order status — CryptoPOP Wallet" },
+      { title: "Order status — NectarGIVE Wallet" },
       {
         name: "description",
         content:
-          "Track a CryptoPOP top up or cash out order fulfilled by our licensed payments partner.",
+          "Track a NectarGIVE top up or cash out order fulfilled by our licensed payments partner.",
       },
-      { property: "og:title", content: "Order status — CryptoPOP Wallet" },
+      { property: "og:title", content: "Order status — NectarGIVE Wallet" },
       {
         property: "og:description",
-        content: "Track a CryptoPOP top up or cash out order.",
+        content: "Track a NectarGIVE top up or cash out order.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

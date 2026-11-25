@@ -12,9 +12,9 @@ interface ReauthenticationEmailProps {
 }
 
 export const ReauthenticationEmail = ({ token }: ReauthenticationEmailProps) => (
-  <BrandShell preview="Your CryptoPOP verification code">
+  <BrandShell preview="Your NectarGIVE verification code">
     <BrandHeading>Verify it's you</BrandHeading>
-    <BrandBody>Enter this code in CryptoPOP to confirm your identity.</BrandBody>
+    <BrandBody>Enter this code in NectarGIVE to confirm your identity.</BrandBody>
     <BrandCode>{token}</BrandCode>
     <BrandMuted>
       Code expires shortly. Didn't ask for it? You can safely ignore this

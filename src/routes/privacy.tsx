@@ -5,16 +5,16 @@ import privacyBg from "@/assets/privacy-cinematic-bg.jpg";
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy — CryptoPOP" },
+      { title: "Privacy Policy — NectarGIVE" },
       {
         name: "description",
         content:
-          "How CryptoPOP collects, uses, and protects your personal data.",
+          "How NectarGIVE collects, uses, and protects your personal data.",
       },
-      { property: "og:title", content: "Privacy Policy — CryptoPOP" },
+      { property: "og:title", content: "Privacy Policy — NectarGIVE" },
       {
         property: "og:description",
-        content: "How CryptoPOP handles your data.",
+        content: "How NectarGIVE handles your data.",
       },
       { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
     ],
@@ -48,7 +48,7 @@ function PrivacyPage() {
           className="absolute -top-1/4 -left-1/4 h-[90vh] w-[90vh] rounded-full blur-3xl opacity-60 hero-aurora-a"
           style={{
             background:
-              "radial-gradient(circle, rgba(255,122,40,0.45), rgba(255,61,190,0.22) 45%, transparent 70%)",
+              "radial-gradient(circle, rgba(255,122,40,0.45), rgba(246,162,30,0.22) 45%, transparent 70%)",
           }}
         />
         <div
@@ -56,7 +56,7 @@ function PrivacyPage() {
           className="absolute -bottom-1/3 -right-1/4 h-[100vh] w-[100vh] rounded-full blur-3xl opacity-55 hero-aurora-b"
           style={{
             background:
-              "radial-gradient(circle, rgba(255,220,90,0.4), rgba(255,61,190,0.18) 50%, transparent 75%)",
+              "radial-gradient(circle, rgba(255,220,90,0.4), rgba(246,162,30,0.18) 50%, transparent 75%)",
           }}
         />
       </div>
@@ -65,7 +65,7 @@ function PrivacyPage() {
         <header className="border-b border-white/10 backdrop-blur-xl bg-black/20">
           <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-5">
             <Link to="/" className="flex items-center gap-2">
-              <img src={logo} alt="CryptoPOP" className="h-8 w-auto" />
+              <img src={logo} alt="NectarGIVE" className="h-8 w-auto" />
             </Link>
             <nav className="flex items-center gap-4 font-mono text-xs text-white/70">
               <Link to="/terms" className="hover:text-white transition-colors">
@@ -103,12 +103,12 @@ function PrivacyPage() {
               className="mt-8 rounded-3xl border border-white/15 bg-white/5 p-7 text-white/80 backdrop-blur-xl md:p-9"
               style={{
                 boxShadow:
-                  "0 30px 80px -25px rgba(255,61,190,0.3), 0 0 0 1px rgba(255,255,255,0.05) inset",
+                  "0 30px 80px -25px rgba(246,162,30,0.3), 0 0 0 1px rgba(255,255,255,0.05) inset",
               }}
             >
               <p className="leading-relaxed">
-                This policy explains how CryptoPOP collects, uses, and discloses
-                personal data. It applies to the CryptoPOP website, wallet, and
+                This policy explains how NectarGIVE collects, uses, and discloses
+                personal data. It applies to the NectarGIVE website, wallet, and
                 related services, and is intended to align with applicable data
                 protection laws wherever you use the service.
               </p>
@@ -171,7 +171,7 @@ function PrivacyPage() {
             <ul className="ml-5 list-disc space-y-2">
               <li>
                 <strong className="text-white">Service providers</strong> we rely
-                on to run CryptoPOP (authentication, database hosting, error
+                on to run NectarGIVE (authentication, database hosting, error
                 monitoring), bound by confidentiality and processing agreements.
               </li>
               <li>
@@ -252,7 +252,7 @@ function PrivacyPage() {
 
           <Section title="10. Children">
             <p>
-              CryptoPOP is not directed to children under 13 and we do not
+              NectarGIVE is not directed to children under 13 and we do not
               knowingly collect their personal data.
             </p>
           </Section>
@@ -306,7 +306,7 @@ function PrivacyPage() {
               <li>
                 <strong className="text-white">Payments</strong> — ACH bank transfers
                 for buying TSD are processed by VectorPay LLC with Plaid. Your bank
-                credentials go directly to Plaid and are never seen by CryptoPOP.
+                credentials go directly to Plaid and are never seen by NectarGIVE.
               </li>
             </ul>
             <p>We do not use third-party analytics SDKs or advertising identifiers.</p>
@@ -329,7 +329,7 @@ function PrivacyPage() {
 
           <Section title="14. Contact">
             <p>
-              Data Protection Officer · CryptoPOP ·{" "}
+              Data Protection Officer · NectarGIVE ·{" "}
               <BrandLink href="mailto:dpo@cryptopop.org">
                 dpo@cryptopop.org
               </BrandLink>
@@ -356,7 +356,7 @@ function Section({
         className="mb-6 h-px w-full"
         style={{
           background:
-            "linear-gradient(90deg, transparent, rgba(255,61,190,0.4), rgba(255,122,40,0.3), transparent)",
+            "linear-gradient(90deg, transparent, rgba(246,162,30,0.4), rgba(255,122,40,0.3), transparent)",
         }}
       />
       <div
@@ -370,7 +370,7 @@ function Section({
           className="pointer-events-none absolute -top-20 -right-20 h-48 w-48 rounded-full blur-3xl opacity-0 transition-opacity duration-700 group-hover:opacity-60"
           style={{
             background:
-              "radial-gradient(circle, rgba(255,122,40,0.5), rgba(255,61,190,0.25) 55%, transparent 75%)",
+              "radial-gradient(circle, rgba(255,122,40,0.5), rgba(246,162,30,0.25) 55%, transparent 75%)",
           }}
         />
         <div className="relative">
@@ -396,7 +396,7 @@ function BrandLink({
   return (
     <a
       href={href}
-      className="font-medium text-white underline decoration-[#ff3dbe]/60 decoration-2 underline-offset-4 transition-all hover:decoration-[#ff7a28] hover:[text-shadow:0_0_18px_rgba(255,61,190,0.55)]"
+      className="font-medium text-white underline decoration-[#ff3dbe]/60 decoration-2 underline-offset-4 transition-all hover:decoration-[#ff7a28] hover:[text-shadow:0_0_18px_rgba(246,162,30,0.55)]"
     >
       {children}
     </a>

@@ -14,10 +14,10 @@ import { getContact, saveContact, removeContact } from "@/lib/wallet/address-boo
 export const Route = createFileRoute("/tx/$txid")({
   head: () => ({
     meta: [
-      { title: "Transaction details — CryptoPOP Wallet" },
+      { title: "Transaction details — NectarGIVE Wallet" },
       { name: "description", content: "View a transaction, add a private note, and save the address." },
-      { property: "og:title", content: "Transaction details — CryptoPOP Wallet" },
-      { property: "og:description", content: "Transaction details in your CryptoPOP wallet." },
+      { property: "og:title", content: "Transaction details — NectarGIVE Wallet" },
+      { property: "og:description", content: "Transaction details in your NectarGIVE wallet." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },

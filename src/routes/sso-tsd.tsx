@@ -7,9 +7,9 @@ export const Route = createFileRoute("/sso-tsd")({
   validateSearch: (s: Record<string, unknown>) => ({ token: typeof s.token === "string" ? s.token : undefined }),
   head: () => ({
     meta: [
-      { title: "Approving TSD Bridge — CryptoPOP" },
+      { title: "Approving TSD Bridge — NectarGIVE" },
       { name: "description", content: "Finishing your Honest Money approval for TSD Bridge setup." },
-      { property: "og:title", content: "Approving TSD Bridge — CryptoPOP" },
+      { property: "og:title", content: "Approving TSD Bridge — NectarGIVE" },
       { property: "og:description", content: "Finishing your Honest Money approval for TSD Bridge." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

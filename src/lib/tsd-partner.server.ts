@@ -54,7 +54,7 @@ export function parsePartnerAccount(raw: unknown, destination: string): PartnerA
 }
 
 const ERRORS: Record<string, string> = {
-  partner_auth: "TSD Bridge didn't recognise CryptoPOP. We're on it.",
+  partner_auth: "TSD Bridge didn't recognise NectarGIVE. We're on it.",
   sso_invalid: "Your Honest Money approval expired. Tap set up again.",
   bad_signature: "Your wallet's approval didn't check out. Try again.",
   replay: "That approval was already used. Tap set up again.",
@@ -84,7 +84,7 @@ export async function getTsdNonce(): Promise<{ nonce: string } | { status: "not_
     const res = await fetch(`${TSD}/api/public/partner/v1/nonce`, { headers: await partnerHeaders(secret, "") });
     if (!res.ok) {
       const err = ((await res.json().catch(() => ({}))) as { error?: unknown }).error;
-      if (res.status === 404 || err === "partner_disabled") return { status: "not_ready", reason: "TSD Bridge hasn't switched on automatic setup for CryptoPOP yet." };
+      if (res.status === 404 || err === "partner_disabled") return { status: "not_ready", reason: "TSD Bridge hasn't switched on automatic setup for NectarGIVE yet." };
       if (err === "partner_auth") return { status: "not_ready", reason: ERRORS.partner_auth };
       return { status: "not_ready", reason: "TSD Bridge didn't answer. Try again in a minute." };
     }

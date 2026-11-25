@@ -23,7 +23,7 @@ export const SignupEmail = ({
   <BrandShell preview={`Confirm your email and unlock ${siteName}`}>
     <BrandHeading>Welcome to the POP</BrandHeading>
     <BrandBody>
-      One tap to confirm <strong>{recipient}</strong> and your CryptoPOP
+      One tap to confirm <strong>{recipient}</strong> and your NectarGIVE
       account is live — events, rewards, and the whole community open up.
     </BrandBody>
     <BrandCta href={confirmationUrl}>Confirm my email</BrandCta>

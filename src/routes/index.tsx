@@ -10,13 +10,13 @@ import { useWallet } from "@/lib/wallet/wallet-context";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "CryptoPOP Wallet — Non-custodial POP wallet" },
+      { title: "NectarGIVE Wallet — Non-custodial POP wallet" },
       {
         name: "description",
         content:
-          "The non-custodial CryptoPOP wallet. Scan a Cold Storage Coin or create a recovery phrase — your keys stay on your device.",
+          "The non-custodial NectarGIVE wallet. Scan a Cold Storage Coin or create a recovery phrase — your keys stay on your device.",
       },
-      { property: "og:title", content: "CryptoPOP Wallet — Non-custodial POP wallet" },
+      { property: "og:title", content: "NectarGIVE Wallet — Non-custodial POP wallet" },
       {
         property: "og:description",
         content:

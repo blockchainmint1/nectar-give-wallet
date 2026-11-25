@@ -68,7 +68,7 @@ export function UnlockScreen() {
     <div className="min-h-screen bg-background text-foreground">
       <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-5 py-10">
         <div className="text-center">
-          <img src={logo} alt="CryptoPOP" className="mx-auto h-14 w-auto" />
+          <img src={logo} alt="NectarGIVE" className="mx-auto h-14 w-auto" />
           <h1 className="mt-6 font-display text-4xl font-bold uppercase tracking-tight">
             Unlock your wallet
           </h1>
@@ -123,7 +123,7 @@ export function UnlockScreen() {
           Set up a different wallet
         </button>
         <Link to="/help" className="mt-4 block text-center text-xs text-muted-foreground underline underline-offset-4">
-          How CryptoPOP works (Help)
+          How NectarGIVE works (Help)
         </Link>
       </main>
     </div>

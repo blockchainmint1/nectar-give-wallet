@@ -12,13 +12,13 @@ export const Route = createFileRoute("/settings")({
   }),
   head: () => ({
     meta: [
-      { title: "Wallet Settings — CryptoPOP" },
+      { title: "Wallet Settings — NectarGIVE" },
       {
         name: "description",
         content:
-          "Manage your CryptoPOP wallet: visible assets, recovery phrase, biometrics, notifications and backups.",
+          "Manage your NectarGIVE wallet: visible assets, recovery phrase, biometrics, notifications and backups.",
       },
-      { property: "og:title", content: "Wallet Settings — CryptoPOP" },
+      { property: "og:title", content: "Wallet Settings — NectarGIVE" },
       {
         property: "og:description",
         content: "Visible assets, recovery phrase, biometrics, notifications and backups.",

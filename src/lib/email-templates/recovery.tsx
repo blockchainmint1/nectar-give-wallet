@@ -20,7 +20,7 @@ export const RecoveryEmail = ({
   <BrandShell preview={`Reset your ${siteName} password`}>
     <BrandHeading>Reset your password</BrandHeading>
     <BrandBody>
-      We got a request to reset the password for your CryptoPOP account.
+      We got a request to reset the password for your NectarGIVE account.
       Tap the button below to pick a new one. Link expires soon.
     </BrandBody>
     <BrandCta href={confirmationUrl}>Reset password</BrandCta>

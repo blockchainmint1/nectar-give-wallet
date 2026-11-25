@@ -13,9 +13,9 @@ export const Route = createFileRoute("/sso")({
   }),
   head: () => ({
     meta: [
-      { title: "Signing in with Honest Money — CryptoPOP" },
-      { name: "description", content: "Finishing your Honest Money sign-in to the CryptoPOP wallet." },
-      { property: "og:title", content: "Sign in with Honest Money — CryptoPOP" },
+      { title: "Signing in with Honest Money — NectarGIVE" },
+      { name: "description", content: "Finishing your Honest Money sign-in to the NectarGIVE wallet." },
+      { property: "og:title", content: "Sign in with Honest Money — NectarGIVE" },
       { property: "og:description", content: "Finishing your Honest Money sign-in." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -53,7 +53,7 @@ function SsoPage() {
         const msg = e instanceof Error ? e.message : "";
         setError(
           msg.startsWith("Sign in to your existing") || msg.startsWith("Existing account ownership")
-            ? "This email already has a CryptoPOP account. Sign in to that account first, then connect Honest Money."
+            ? "This email already has a NectarGIVE account. Sign in to that account first, then connect Honest Money."
             : "That sign-in link didn't work or has expired. Please try again.",
         );
       }

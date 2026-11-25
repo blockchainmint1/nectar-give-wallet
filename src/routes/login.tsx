@@ -15,10 +15,10 @@ export const Route = createFileRoute("/login")({
     redirect: typeof search.redirect === "string" ? safeRedirect(search.redirect) : undefined,
   }),
   head: () => ({ meta: [
-    { title: "Sign in — CryptoPOP" },
-    { name: "description", content: "Sign in to your CryptoPOP account." },
-    { property: "og:title", content: "Sign in — CryptoPOP" },
-    { property: "og:description", content: "Sign in to your CryptoPOP account." },
+    { title: "Sign in — NectarGIVE" },
+    { name: "description", content: "Sign in to your NectarGIVE account." },
+    { property: "og:title", content: "Sign in — NectarGIVE" },
+    { property: "og:description", content: "Sign in to your NectarGIVE account." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
   component: LoginPage,
@@ -123,7 +123,7 @@ function LoginPage() {
         className="pointer-events-none absolute -top-1/4 -left-1/4 h-[100vh] w-[100vh] rounded-full blur-3xl opacity-60 hero-aurora-a"
         style={{
           background:
-            "radial-gradient(circle, rgba(255,122,40,0.5), rgba(255,61,190,0.25) 45%, transparent 70%)",
+            "radial-gradient(circle, rgba(255,122,40,0.5), rgba(246,162,30,0.25) 45%, transparent 70%)",
         }}
       />
       <div
@@ -131,14 +131,14 @@ function LoginPage() {
         className="pointer-events-none absolute -bottom-1/4 -right-1/4 h-[90vh] w-[90vh] rounded-full blur-3xl opacity-50 hero-aurora-b"
         style={{
           background:
-            "radial-gradient(circle, rgba(255,220,90,0.45), rgba(255,61,190,0.18) 50%, transparent 75%)",
+            "radial-gradient(circle, rgba(255,220,90,0.45), rgba(246,162,30,0.18) 50%, transparent 75%)",
         }}
       />
 
       <div className="relative z-10 mx-auto flex min-h-screen max-w-md flex-col px-6 py-8">
         <div className="flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
-            <img src={logo} alt="CryptoPOP" className="h-8 w-auto" />
+            <img src={logo} alt="NectarGIVE" className="h-8 w-auto" />
           </Link>
           <Link
             to="/"
@@ -153,7 +153,7 @@ function LoginPage() {
             className="hero-fade-up relative w-full overflow-hidden rounded-3xl border border-white/15 bg-white/5 p-8 backdrop-blur-xl"
             style={{
               boxShadow:
-                "0 30px 80px -20px rgba(255,61,190,0.35), 0 0 0 1px rgba(255,255,255,0.06) inset",
+                "0 30px 80px -20px rgba(246,162,30,0.35), 0 0 0 1px rgba(255,255,255,0.06) inset",
             }}
           >
             <div
@@ -161,7 +161,7 @@ function LoginPage() {
               className="pointer-events-none absolute -top-20 -right-20 h-56 w-56 rounded-full blur-3xl opacity-70"
               style={{
                 background:
-                  "radial-gradient(circle, rgba(255,122,40,0.5), rgba(255,61,190,0.25) 50%, transparent 75%)",
+                  "radial-gradient(circle, rgba(255,122,40,0.5), rgba(246,162,30,0.25) 50%, transparent 75%)",
               }}
             />
             <div className="relative">
@@ -175,7 +175,7 @@ function LoginPage() {
                 <Mail className="h-6 w-6" />
               </div>
               <h1 className="mt-6 font-display text-4xl font-bold uppercase tracking-tight text-white">
-                {sent ? "Check your inbox" : "Sign in to CryptoPOP"}
+                {sent ? "Check your inbox" : "Sign in to NectarGIVE"}
               </h1>
               <p className="mt-3 text-white/75">
                 {sent

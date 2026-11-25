@@ -15,7 +15,7 @@ import {
 } from '@react-email/components'
 import type { TemplateEntry } from './registry'
 
-const SITE_NAME = 'CryptoPOP'
+const SITE_NAME = 'NectarGIVE'
 const SITE_URL = 'https://cryptopop.org'
 
 interface EventConfirmationProps {
@@ -33,7 +33,7 @@ interface EventConfirmationProps {
 const EventConfirmationEmail = ({
   name,
   passId,
-  eventName = 'CryptoPOP Event',
+  eventName = 'NectarGIVE Event',
   eventDate = 'TBA',
   venueName = 'TBA',
   venueAddress = '',
@@ -55,7 +55,7 @@ const EventConfirmationEmail = ({
       <Body style={main}>
         <Container style={container}>
           <Section style={brandBar}>
-            <Text style={brandText}>CRYPTOPOP</Text>
+            <Text style={brandText}>NECTARGIVE</Text>
             <Text style={brandTag}>Connect · Experience · Learn</Text>
           </Section>
 
@@ -92,7 +92,7 @@ const EventConfirmationEmail = ({
               src={qrUrl}
               width="240"
               height="240"
-              alt="Your CryptoPOP check-in QR"
+              alt="Your NectarGIVE check-in QR"
               style={qrImg}
             />
             <Text style={qrCaption}>
@@ -116,7 +116,7 @@ const EventConfirmationEmail = ({
           ) : null}
 
           <Heading as="h2" style={h2}>
-            Set up the CryptoPOP app
+            Set up the NectarGIVE app
           </Heading>
           <Text style={text}>
             Sign in with the same email at{' '}
@@ -136,7 +136,7 @@ const EventConfirmationEmail = ({
             What to expect on the day
           </Heading>
           <Text style={text}>
-            • Arrive a few minutes early and look for the CryptoPOP check-in
+            • Arrive a few minutes early and look for the NectarGIVE check-in
             tent at the entrance.
             <br />
             • Pick up bonus POP for activities. Bring a friend? Both of you
@@ -178,12 +178,12 @@ const EventConfirmationEmail = ({
 export const template = {
   component: EventConfirmationEmail,
   subject: (data: Record<string, any>) =>
-    `You're in${data?.name ? `, ${data.name}` : ''} — ${data?.eventName ?? 'CryptoPOP event'} confirmed`,
+    `You're in${data?.name ? `, ${data.name}` : ''} — ${data?.eventName ?? 'NectarGIVE event'} confirmed`,
   displayName: 'Event confirmation',
   previewData: {
     name: 'Jane',
     passId: '00000000-0000-0000-0000-000000000000',
-    eventName: 'CryptoPOP Event',
+    eventName: 'NectarGIVE Event',
     eventDate: 'TBA',
     venueName: 'Venue TBA',
     venueAddress: '',
@@ -297,7 +297,7 @@ const hr = {
 }
 const mapLink = {
   fontSize: '13px',
-  color: '#FF3DBE',
+  color: '#F6A21E',
   textDecoration: 'none',
   fontWeight: 600,
 }
@@ -321,7 +321,7 @@ const qrCaption = {
   margin: '6px 0 18px',
 }
 const primaryBtn = {
-  backgroundColor: '#FF3DBE',
+  backgroundColor: '#F6A21E',
   color: '#ffffff',
   fontFamily: "'Bebas Neue', Impact, sans-serif",
   fontSize: '15px',
@@ -332,7 +332,7 @@ const primaryBtn = {
   display: 'inline-block',
 }
 const link = {
-  color: '#8B3DFF',
+  color: '#E8880C',
   textDecoration: 'underline',
 }
 const socialRow = {
@@ -341,7 +341,7 @@ const socialRow = {
 }
 const socialLink = {
   fontSize: '13px',
-  color: '#8B3DFF',
+  color: '#E8880C',
   textDecoration: 'none',
   fontWeight: 600,
   display: 'inline',

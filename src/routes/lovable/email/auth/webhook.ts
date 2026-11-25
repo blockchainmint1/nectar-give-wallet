@@ -174,7 +174,7 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
 
         try {
           const result = await sendSesEmail({
-            from: `CryptoPOP <noreply@${FROM_DOMAIN}>`,
+            from: `NectarGIVE <noreply@${FROM_DOMAIN}>`,
             to: payload.data.email,
             subject: EMAIL_SUBJECTS[emailType] || 'Notification',
             html,

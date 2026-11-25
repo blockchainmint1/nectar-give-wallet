@@ -28,7 +28,7 @@ describe("installed app manifest", () => {
 
   it("keeps the dark ink colours used by the install splash and status bar", () => {
     const m = manifest();
-    expect(m.theme_color).toBe("#0B0710");
-    expect(m.background_color).toBe("#0B0710");
+    expect(m.theme_color).toBe("#0D1B33");
+    expect(m.background_color).toBe("#0D1B33");
   });
 });

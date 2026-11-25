@@ -194,7 +194,7 @@ export function WalletSettings({
   async function onDeleteAccount() {
     if (
       !window.confirm(
-        "Delete your CryptoPOP account? This removes your cloud backup and sign-in. Your wallet stays on this device only if you have your recovery phrase.",
+        "Delete your NectarGIVE account? This removes your cloud backup and sign-in. Your wallet stays on this device only if you have your recovery phrase.",
       )
     )
       return;
@@ -746,7 +746,7 @@ export function WalletSettings({
           ecosystem
         </p>
         <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-          © {new Date().getFullYear()} CryptoPOP — small business support, gamified.
+          © {new Date().getFullYear()} NectarGIVE — small business support, gamified.
         </p>
       </div>
     </Card>

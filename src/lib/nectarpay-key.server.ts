@@ -1,5 +1,5 @@
 /**
- * The shared key CryptoPOP uses to sign every call to (and verify every call
+ * The shared key NectarGIVE uses to sign every call to (and verify every call
  * from) NectarPay. NECTARPAY_PARTNER_KEY is the current partner key; the old
  * NFC_PAY_SECRET is only a fallback while it is still configured.
  */

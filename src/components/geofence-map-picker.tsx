@@ -51,10 +51,10 @@ export function GeofenceMapPicker({ lat, lng, radiusM, onChange }: Props) {
           map,
           center,
           radius: radiusM,
-          strokeColor: "#FF3DBE",
+          strokeColor: "#F6A21E",
           strokeOpacity: 0.9,
           strokeWeight: 2,
-          fillColor: "#FF3DBE",
+          fillColor: "#F6A21E",
           fillOpacity: 0.15,
           visible: lat !== null && lng !== null,
         });

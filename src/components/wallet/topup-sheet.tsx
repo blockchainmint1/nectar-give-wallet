@@ -180,7 +180,7 @@ export function TopUpSheet({
             <div className="space-y-4">
               <ul className="space-y-2 text-sm text-muted-foreground">
                 <li>• VectorPay, our licensed partner, handles identity checks and your bank.</li>
-                <li>• CryptoPOP never holds your crypto or your bank credentials.</li>
+                <li>• NectarGIVE never holds your crypto or your bank credentials.</li>
                 <li>• Service fee is 1% of the order.</li>
                 <li>• Bank settlement takes 1–3 business days.</li>
                 <li>

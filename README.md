@@ -1,6 +1,6 @@
 <div align="center">
 
-# CryptoPOP Wallet
+# NectarGIVE Wallet
 
 ### Connect. Experience. Learn.
 
@@ -19,7 +19,7 @@
 
 ## What it is
 
-CryptoPOP Wallet is a phone-first wallet that lives on the web. You add it to your home screen from Chrome on Android or Safari on iPhone. There's no app store and no download.
+NectarGIVE Wallet is a phone-first wallet that lives on the web. You add it to your home screen from Chrome on Android or Safari on iPhone. There's no app store and no download.
 
 It does three things well:
 
@@ -53,7 +53,7 @@ TEXITcoin uses coin type `696969'` (SLIP-44). Learn more at [texitcoin.org/build
 sequenceDiagram
     autonumber
     actor Shopper
-    participant W as CryptoPOP Wallet (phone)
+    participant W as NectarGIVE Wallet (phone)
     participant S as Wallet server
     participant N as NectarPay
     participant C as TEXITcoin network
@@ -194,7 +194,7 @@ Every release gets a third-party security review before it goes live.
 
 ## Ecosystem
 
-CryptoPOP is part of the **[Honest Money Ecosystem](https://honest.money)** (HME), the umbrella for the TXC, ISK and ZCU networks and the tools built on them.
+NectarGIVE is part of the **[Honest Money Ecosystem](https://honest.money)** (HME), the umbrella for the TXC, ISK and ZCU networks and the tools built on them.
 
 - TEXITcoin and Omni layer 2: [texitcoin.org/build](https://texitcoin.org/build)
 - ZCU: [zerochill.com/build](https://zerochill.com/build)

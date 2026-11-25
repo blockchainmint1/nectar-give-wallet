@@ -1,7 +1,7 @@
 /**
  * VectorPay top-up / cash-out handoff — server-only helpers.
  *
- * CryptoPOP never touches banks, KYC, Plaid or ACH. We create a signed order
+ * NectarGIVE never touches banks, KYC, Plaid or ACH. We create a signed order
  * and hand the customer to VectorPay, who is the seller/buyer of record and
  * owns identity verification, bank linking, pricing and settlement.
  */

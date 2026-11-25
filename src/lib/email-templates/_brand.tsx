@@ -13,7 +13,7 @@ import {
 } from '@react-email/components'
 
 /**
- * Shared CryptoPOP-branded shell for auth emails.
+ * Shared NectarGIVE-branded shell for auth emails.
  *
  * Body bg stays #ffffff per email best practice; the inner "card" is dark
  * ink with neon accents so the email reads on-brand without breaking
@@ -24,10 +24,10 @@ export const BRAND = {
   ink: '#0B0712',
   inkSoft: '#15101F',
   bone: '#F5F5F5',
-  pink: '#FF3DBE',
-  cyan: '#00E5FF',
-  purple: '#8B3DFF',
-  lime: '#CCF695',
+  pink: '#F6A21E',
+  cyan: '#F9C33E',
+  purple: '#E8880C',
+  lime: '#1E9E6A',
   mutedText: '#B7AECB',
   border: 'rgba(255, 255, 255, 0.08)',
 }
@@ -82,21 +82,21 @@ export const BrandShell = ({ preview, children }: ShellProps) => (
         <Container style={card}>
           {/* Wordmark */}
           <Section style={{ textAlign: 'center', padding: '8px 0 24px' }}>
-            <Text style={wordmark}>CRYPTOPOP</Text>
+            <Text style={wordmark}>NECTARGIVE</Text>
             <Text style={tagline}>Connect · Experience · Learn</Text>
           </Section>
           {children}
         </Container>
         <Section style={{ textAlign: 'center', padding: '24px 16px 8px' }}>
           <Text style={footerText}>
-            © {new Date().getFullYear()} CryptoPOP ·{' '}
+            © {new Date().getFullYear()} NectarGIVE ·{' '}
             <Link href="https://cryptopop.org" style={footerLink}>
               cryptopop.org
             </Link>
           </Text>
           <Text style={footerSmall}>
             You're receiving this because someone (hopefully you) used this
-            email on CryptoPOP.
+            email on NectarGIVE.
           </Text>
         </Section>
       </Container>
@@ -243,8 +243,8 @@ const code: React.CSSProperties = {
   fontSize: '32px',
   letterSpacing: '0.4em',
   color: BRAND.cyan,
-  backgroundColor: 'rgba(0, 229, 255, 0.08)',
-  border: `1px solid rgba(0, 229, 255, 0.35)`,
+  backgroundColor: 'rgba(249,195,62, 0.08)',
+  border: `1px solid rgba(249,195,62, 0.35)`,
   borderRadius: '12px',
   padding: '14px 24px',
   margin: 0,

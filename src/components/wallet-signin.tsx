@@ -55,7 +55,7 @@ export function WalletSignIn() {
         className="pointer-events-none absolute -top-1/4 -left-1/4 h-[80vh] w-[80vh] rounded-full blur-3xl opacity-50"
         style={{
           background:
-            "radial-gradient(circle, rgba(255,122,40,0.45), rgba(255,61,190,0.22) 45%, transparent 70%)",
+            "radial-gradient(circle, rgba(255,122,40,0.45), rgba(246,162,30,0.22) 45%, transparent 70%)",
         }}
       />
       <div
@@ -63,16 +63,16 @@ export function WalletSignIn() {
         className="pointer-events-none absolute -bottom-1/4 -right-1/4 h-[70vh] w-[70vh] rounded-full blur-3xl opacity-40"
         style={{
           background:
-            "radial-gradient(circle, rgba(139,61,255,0.5), rgba(0,229,255,0.18) 50%, transparent 75%)",
+            "radial-gradient(circle, rgba(232,136,12,0.5), rgba(249,195,62,0.18) 50%, transparent 75%)",
         }}
       />
 
       <main className="relative z-10 mx-auto flex min-h-screen w-full max-w-md flex-col px-5 py-10">
         <div className="flex flex-1 flex-col justify-center">
           <div className="text-center">
-            <img src={logo} alt="CryptoPOP" className="mx-auto h-14 w-auto" />
+            <img src={logo} alt="NectarGIVE" className="mx-auto h-14 w-auto" />
             <h1 className="mt-6 font-display text-4xl font-bold uppercase tracking-tight">
-              CryptoPOP Wallet
+              NectarGIVE Wallet
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
               {sent

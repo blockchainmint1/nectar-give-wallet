@@ -12,7 +12,7 @@ vi.mock("./nectarpay-sticker.server", async importOriginal => ({
   lookupRegisterQr: lookup,
   getCachedInvoiceAddress: cachedAddress,
 }));
-vi.mock("./nectarpay-key.server", () => ({ nectarPayPartnerKey: () => "test-only-partner-key" }));
+vi.mock("./nectarpay-key.server", () => ({ nectarPayPartnerKey: () => "test-only-partner-key", nectarPayPartnerId: () => "11111111-1111-4111-8111-111111111111" }));
 
 const invoiceId = "200ce096-34e9-4681-9a5b-d7af650e7ef3";
 const requestId = "300ce096-34e9-4681-9a5b-d7af650e7ef3";
@@ -53,6 +53,7 @@ describe("NectarPay progress hints", () => {
     expect(JSON.parse(init.body)).toEqual({ request_id: requestId, invoice_id: invoiceId, event: "payment_submitted", txid: tx.id });
     expect(init.redirect).toBe("manual");
     expect(init.headers['X-HME-Signature']).toMatch(/^[0-9a-f]{64}$/);
+    expect(init.headers['X-HME-Partner']).toBe("11111111-1111-4111-8111-111111111111");
   });
   it("refuses a tampered acknowledgment", async () => {
     fetchMock.mockImplementation((_url, init) => reply(init.body, {}, 0, false));
@@ -130,7 +131,7 @@ describe("NectarPay progress hints", () => {
   it("sends a signed paying hint on scan without a txid", async () => {
     fetchMock.mockImplementation((_url, init) => reply(init.body, { accepted: true, event: "paying" }));
     expect(await reportPaying(invoiceId, requestId)).toBe(true);
-    const [url, init] = fetchMock.mock.calls[0]!;
+    const [url, init] = fetchMock.mock.calls[0] ?? [];
     expect(url).toBe("https://app.nectar-pay.com/api/public/v1/payments/progress");
     expect(JSON.parse(init.body)).toEqual({ request_id: requestId, invoice_id: invoiceId, event: "paying" });
   });

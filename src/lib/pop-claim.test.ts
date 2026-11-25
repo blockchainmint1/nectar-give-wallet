@@ -1,5 +1,6 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { interpretClaim, claimHeaders, purchaseLabel, SHOPPER_DAILY_POP_CAP } from "./pop-claim.server";
+afterEach(() => vi.unstubAllEnvs());
 
 describe("NectarPay POP claims", () => {
   it("eligible sale sends the POP NectarPay says (69 for $68.75)", () => {
@@ -27,8 +28,14 @@ describe("NectarPay POP claims", () => {
     expect(purchaseLabel("   ")).toBe("NectarPay purchase");
   });
   it("signs timestamp.body with HMAC-SHA256", async () => {
+    vi.stubEnv("NECTARPAY_PARTNER_ID", "11111111-1111-4111-8111-111111111111");
     const h = await claimHeaders("k", "{}", 100);
     expect(h["X-HME-Timestamp"]).toBe("100");
     expect(h["X-HME-Signature"]).toMatch(/^[0-9a-f]{64}$/);
+    expect(h["X-HME-Partner"]).toBe("11111111-1111-4111-8111-111111111111");
+  });
+  it("never falls back to NectarPay's default wallet when this partner id is missing", async () => {
+    vi.stubEnv("NECTARPAY_PARTNER_ID", "");
+    await expect(claimHeaders("test-only-key", "{}")).rejects.toThrow("partner ID");
   });
 });

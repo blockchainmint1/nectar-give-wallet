@@ -7,6 +7,7 @@
  * mark a phishing site as trusted.
  */
 import { isPublicHostname } from "./hosts";
+import { HME_SERVICE } from "../hme-config";
 import { createHmac, timingSafeEqual } from "crypto";
 
 export interface EcosystemSite {
@@ -27,7 +28,7 @@ export async function loadEcosystemSites(): Promise<EcosystemSite[]> {
   const secret = process.env["HME_ECOSYSTEM"];
   if (!secret) throw new Error("ecosystem secret missing");
   const res = await fetch(process.env["ECOSYSTEM_SITES_URL"] || DEFAULT_URL, {
-    headers: { accept: "application/json", Authorization: `Bearer ${secret}`, "X-HME-Site": "pop-wallet" },
+    headers: { accept: "application/json", Authorization: `Bearer ${secret}`, "X-HME-Site": HME_SERVICE },
     signal: AbortSignal.timeout(5000),
   });
   if (!res.ok) throw new Error(`registry ${res.status}`);

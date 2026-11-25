@@ -44,20 +44,10 @@ export function safeEqual(a: string, b: string): boolean {
 }
 
 /** Verify a partner request: hex HMAC-SHA256(secret, ts + "." + content), ±300s. */
-/** Short public fingerprint of the shared secret, so both apps can compare copies without revealing it. */
-async function secretPrint(secret: string): Promise<string> {
-  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(secret)));
-  return hex.encode(d).slice(0, 8);
-}
-
 export async function verifyPartner(ts: string | null, sig: string | null, content: string): Promise<boolean> {
   const secret = nectarPayPartnerKey();
-  const reject = async (why: string) => {
-    console.warn(`[card/pay] rejected: ${why}`, {
-      ts, sigLen: sig?.length ?? 0, bodyLen: content.length,
-      skewSec: ts && /^\d+$/.test(ts) ? Math.round(Date.now() / 1000 - Number(ts)) : null,
-      secretFp: secret ? await secretPrint(secret) : null, secretLen: secret?.length ?? 0,
-    });
+  const reject = (why: string) => {
+    console.warn(`[card/pay] rejected: ${why}`);
     return false;
   };
   if (!secret) return reject("NectarPay partner key missing on server");
@@ -132,7 +122,7 @@ export async function telegramSecret(): Promise<string> {
   return base64.encode(d).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
+const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c] ?? c);
 
 export async function askApproval(chatId: string, p: { id: string; amount_usd: number; merchant_name: string | null }, label: string) {
   await tg("sendMessage", {

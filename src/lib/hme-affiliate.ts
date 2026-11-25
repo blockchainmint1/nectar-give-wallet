@@ -1,4 +1,5 @@
 /** Public links only; never substitute a wallet address for an HME code. */
+import { WALLET_ORIGIN } from "./hme-config";
 export function hmeAffiliateLinks(code: unknown) {
   if (typeof code !== "string" || !/^[a-z0-9_-]{1,40}$/i.test(code)) return null;
   const clean = code.toLowerCase();
@@ -6,6 +7,6 @@ export function hmeAffiliateLinks(code: unknown) {
   return {
     code: clean,
     defaultLink,
-    walletLink: `${defaultLink}?to=${encodeURIComponent("https://wallet.cryptopop.org/")}`,
+    walletLink: `${defaultLink}?to=${encodeURIComponent(`${WALLET_ORIGIN}/`)}`,
   };
 }

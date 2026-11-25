@@ -1,4 +1,10 @@
 # Roadmap
+## NectarGIVE remix setup (Nov 25)
+- [ ] Restore NFC readiness: verify tables and encryption key; link notifications if approved; never rotate a key protecting existing card funds.
+- [ ] Connect NectarPay using this wallet's own partner entry and shared key; verify read-only signed requests.
+- [ ] Confirm POP issuance setup and retain the existing reward token unless a new token is explicitly chosen; no token creation or funds movement without approval.
+- [ ] Set Honest Money SSO identity to `np-give`, verify site authorization, and document remaining external requirements.
+- [ ] Run wallet safety tests and phone-sized checks; provide an auditor handoff before publication.
 - [x] NectarPay progress audit fixes: native Workers `waitUntil` with ALS fallback and missing-hook warning, 5-min server cache for signed invoice merchant addresses (1.5s lookup fallback with `redirect: "manual"`), 3s inline cap with retries offloaded to background, constant-time HMAC signature checks, no-retry on 4xx, 20/min per-IP rate limit on `lookupNectarQr` and `getNectarInvoice`, and feature guide G2 wording updated.
 - [ ] NectarPay progress live acceptance: NectarPay has instant scan updates ready in its commit 08d2a78, but its live site still identifies the earlier d79a770 build; NectarPay needs publish, CryptoPOP needs audit approval/publish, then jointly approved normal/Give register tests. No funds sent automatically.
 - [x] HME affiliate links: protected UUID-based lookup, wallet-specific invite link and 6 tests; 198-test suite passed

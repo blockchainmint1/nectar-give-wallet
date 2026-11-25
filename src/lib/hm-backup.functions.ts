@@ -5,6 +5,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { HME_SERVICE } from "./hme-config";
 
 const HM_URL = "https://honest.money/api/public/backup";
 const pass = z.string().min(10).max(4000);
@@ -24,7 +25,7 @@ async function call(method: string, passToken: string, query = "", body?: unknow
     method,
     headers: {
       Authorization: `Bearer ${key}`,
-      "X-HME-Site": "pop-wallet",
+      "X-HME-Site": HME_SERVICE,
       "X-HM-Backup-Pass": passToken,
       ...(body ? { "Content-Type": "application/json" } : {}),
     },

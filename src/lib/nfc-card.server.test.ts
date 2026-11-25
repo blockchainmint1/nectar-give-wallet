@@ -1,14 +1,16 @@
-import { describe, it, expect, beforeAll } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { createHmac } from "node:crypto";
 import { generateMnemonic } from "@scure/bip39";
 import { wordlist } from "@scure/bip39/wordlists/english.js";
 import * as s from "./nfc-card.server";
 import { ownerEnvelope, pocketAddress, pocketKeyHex, nfcPocketPath } from "./wallet/nfc-cards";
 
-beforeAll(() => {
-  process.env.CARD_KEY_ENC = "test-card-key-secret";
-  process.env.NECTARPAY_PARTNER_KEY = "test-pay-secret";
+beforeEach(() => {
+  vi.stubEnv("CARD_KEY_ENC", "test-card-key-secret");
+  vi.stubEnv("NECTARPAY_PARTNER_KEY", "test-pay-secret");
+  vi.stubEnv("GIVE_FEE", "ToaRhmGqAW7PyvPJvbLJo69mnZwhaaA1vu");
 });
+afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 
 describe("NFC card service", () => {
   const m = generateMnemonic(wordlist);
@@ -58,6 +60,11 @@ describe("NFC card service", () => {
     expect(await s.verifyPartner(ts, sig, body + " ")).toBe(false);
     expect(await s.verifyPartner(String(Number(ts) - 400), sig, body)).toBe(false);
   });
+  it("rejected partner requests never log credentials or derived credential data", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    expect(await s.verifyPartner(null, null, "{}")).toBe(false);
+    expect(warn.mock.calls).toEqual([["[card/pay] rejected: x-hme-timestamp missing or not unix seconds"]]);
+  });
 });
 
 describe("card tap eGiving split", async () => {
@@ -67,7 +74,7 @@ describe("card tap eGiving split", async () => {
   const M = "TmerchantXXXXXXXXXXXXXXXXXXXXXXXXX", F = "TpocketXXXXXXXXXXXXXXXXXXXXXXXXXXX";
   it("no discount means a plain payment", () => expect(givingPlan(null, 100, M, F)).toBeNull());
   it("10% store discount sends 90 / 8 / 2 to store, church, eGiving", () => {
-    expect(givingPlan(10, 100, M, F, C)!.intent.recipients).toEqual([
+    expect(givingPlan(10, 100, M, F, C)?.intent.recipients).toEqual([
       { to: M, amount: 90 }, { to: C, amount: 8 }, { to: GIVE_PLATFORM_ADDRESS, amount: 2 },
     ]);
   });

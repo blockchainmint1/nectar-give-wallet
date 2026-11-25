@@ -1,8 +1,13 @@
 /**
  * The shared key NectarGIVE uses to sign every call to (and verify every call
- * from) NectarPay. NECTARPAY_PARTNER_KEY is the current partner key; the old
- * NFC_PAY_SECRET is only a fallback while it is still configured.
+ * from) NectarPay. A remix must have its own partner key and id; never use
+ * the source wallet's legacy fallback or NectarPay's default partner.
  */
 export function nectarPayPartnerKey(): string | undefined {
-  return process.env.NECTARPAY_PARTNER_KEY || process.env.NFC_PAY_SECRET || undefined;
+  return process.env["NECTARPAY_PARTNER_KEY"] || undefined;
+}
+
+export function nectarPayPartnerId(): string | undefined {
+  const id = process.env["NECTARPAY_PARTNER_ID"]?.trim();
+  return id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) ? id : undefined;
 }

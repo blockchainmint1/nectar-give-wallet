@@ -1,4 +1,4 @@
-import { nectarPayPartnerKey } from "@/lib/nectarpay-key.server";
+import { nectarPayPartnerId, nectarPayPartnerKey } from "@/lib/nectarpay-key.server";
 /**
  * POP for spending at NectarPay merchants.
  * NectarPay decides how many POP a sale earned (POST /api/public/v1/pop/claim,
@@ -23,9 +23,11 @@ function hex(buf: ArrayBuffer) {
 }
 
 export async function claimHeaders(secret: string, body: string, now = Math.floor(Date.now() / 1000)) {
+  const partnerId = nectarPayPartnerId();
+  if (!partnerId) throw new Error("NectarPay partner ID is not configured");
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const sig = hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${now}.${body}`)));
-  return { "Content-Type": "application/json", "X-HME-Timestamp": String(now), "X-HME-Signature": sig };
+  return { "Content-Type": "application/json", "X-HME-Partner": partnerId, "X-HME-Timestamp": String(now), "X-HME-Signature": sig };
 }
 
 /** Turn NectarPay's reply into what we do next. */
@@ -58,7 +60,7 @@ export function purchaseLabel(storeName: string | null | undefined) {
 
 async function askNectarPay(txid: string, wallet: string, payers: string[]): Promise<ClaimDecision> {
   const secret = nectarPayPartnerKey();
-  if (!secret) return { kind: "retry", reason: "no_secret" };
+  if (!secret || !nectarPayPartnerId()) return { kind: "retry", reason: "no_secret" };
   const body = JSON.stringify({ txid, shopper_ref: wallet, payer_addresses: payers });
   try {
     const res = await fetch(CLAIM_URL, { method: "POST", headers: await claimHeaders(secret, body), body });

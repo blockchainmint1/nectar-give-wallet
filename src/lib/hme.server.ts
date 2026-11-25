@@ -1,7 +1,8 @@
 /** Honest Money ecosystem (honest.money/api) — server-only helpers. */
+import { HME_SERVICE } from "./hme-config";
+export { HME_SERVICE } from "./hme-config";
 
 const HUB = "https://honest.money";
-export const HME_SERVICE = "pop-wallet";
 
 function secret(): string {
   const s = process.env["HME_ECOSYSTEM"];

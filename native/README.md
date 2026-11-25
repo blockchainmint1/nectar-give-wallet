@@ -99,7 +99,7 @@ Android needs JDK 21 + Android SDK. iOS needs macOS + Xcode + CocoaPods.
   save the service-account JSON as the `FCM_SERVICE_ACCOUNT_JSON` secret. Drop
   `google-services.json` into `android/app/` and `GoogleService-Info.plist` into `ios/App/App/`
   (add them as repo files + a copy step when you're ready).
-  Manage and send notifications at `/admin/push`.
+  NectarGIVE has no admin notification-management page.
 - **Account deletion** is in-app: Wallet settings → Delete my account (store requirement).
 - **Offline screen** renders whenever the device drops its connection.
 

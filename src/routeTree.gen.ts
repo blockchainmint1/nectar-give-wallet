@@ -31,9 +31,6 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated.app'
 import { Route as AuthenticatedRecoverWalletRouteImport } from './routes/_authenticated.recover-wallet'
 import { Route as AuthenticatedScanRouteImport } from './routes/_authenticated.scan'
-import { Route as AdminDirectoryRouteImport } from './routes/admin.directory'
-import { Route as AdminPushRouteImport } from './routes/admin.push'
-import { Route as AdminRewardsRouteImport } from './routes/admin.rewards'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as ClaimTokenRouteImport } from './routes/claim.$token'
 import { Route as EventsIndexRouteImport } from './routes/events.index'
@@ -170,21 +167,6 @@ const AuthenticatedScanRoute = AuthenticatedScanRouteImport.update({
   id: '/scan',
   path: '/scan',
   getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AdminDirectoryRoute = AdminDirectoryRouteImport.update({
-  id: '/admin/directory',
-  path: '/admin/directory',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminPushRoute = AdminPushRouteImport.update({
-  id: '/admin/push',
-  path: '/admin/push',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRewardsRoute = AdminRewardsRouteImport.update({
-  id: '/admin/rewards',
-  path: '/admin/rewards',
-  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth/callback',
@@ -346,9 +328,6 @@ export interface FileRoutesByFullPath {
   '/app': typeof AuthenticatedAppRoute
   '/recover-wallet': typeof AuthenticatedRecoverWalletRoute
   '/scan': typeof AuthenticatedScanRouteWithChildren
-  '/admin/directory': typeof AdminDirectoryRoute
-  '/admin/push': typeof AdminPushRoute
-  '/admin/rewards': typeof AdminRewardsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/claim/$token': typeof ClaimTokenRoute
   '/events/$slug': typeof EventsSlugRoute
@@ -398,9 +377,6 @@ export interface FileRoutesByTo {
   '/app': typeof AuthenticatedAppRoute
   '/recover-wallet': typeof AuthenticatedRecoverWalletRoute
   '/scan': typeof AuthenticatedScanRouteWithChildren
-  '/admin/directory': typeof AdminDirectoryRoute
-  '/admin/push': typeof AdminPushRoute
-  '/admin/rewards': typeof AdminRewardsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/claim/$token': typeof ClaimTokenRoute
   '/events/$slug': typeof EventsSlugRoute
@@ -452,9 +428,6 @@ export interface FileRoutesById {
   '/_authenticated/app': typeof AuthenticatedAppRoute
   '/_authenticated/recover-wallet': typeof AuthenticatedRecoverWalletRoute
   '/_authenticated/scan': typeof AuthenticatedScanRouteWithChildren
-  '/admin/directory': typeof AdminDirectoryRoute
-  '/admin/push': typeof AdminPushRoute
-  '/admin/rewards': typeof AdminRewardsRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/claim/$token': typeof ClaimTokenRoute
   '/events/$slug': typeof EventsSlugRoute
@@ -506,9 +479,6 @@ export interface FileRouteTypes {
     | '/app'
     | '/recover-wallet'
     | '/scan'
-    | '/admin/directory'
-    | '/admin/push'
-    | '/admin/rewards'
     | '/auth/callback'
     | '/claim/$token'
     | '/events/$slug'
@@ -558,9 +528,6 @@ export interface FileRouteTypes {
     | '/app'
     | '/recover-wallet'
     | '/scan'
-    | '/admin/directory'
-    | '/admin/push'
-    | '/admin/rewards'
     | '/auth/callback'
     | '/claim/$token'
     | '/events/$slug'
@@ -611,9 +578,6 @@ export interface FileRouteTypes {
     | '/_authenticated/app'
     | '/_authenticated/recover-wallet'
     | '/_authenticated/scan'
-    | '/admin/directory'
-    | '/admin/push'
-    | '/admin/rewards'
     | '/auth/callback'
     | '/claim/$token'
     | '/events/$slug'
@@ -662,9 +626,6 @@ export interface RootRouteChildren {
   SsoRoute: typeof SsoRoute
   SsoTsdRoute: typeof SsoTsdRoute
   TermsRoute: typeof TermsRoute
-  AdminDirectoryRoute: typeof AdminDirectoryRoute
-  AdminPushRoute: typeof AdminPushRoute
-  AdminRewardsRoute: typeof AdminRewardsRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   ClaimTokenRoute: typeof ClaimTokenRoute
   EventsSlugRoute: typeof EventsSlugRoute
@@ -847,27 +808,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/scan'
       preLoaderRoute: typeof AuthenticatedScanRouteImport
       parentRoute: typeof AuthenticatedRoute
-    }
-    '/admin/directory': {
-      id: '/admin/directory'
-      path: '/admin/directory'
-      fullPath: '/admin/directory'
-      preLoaderRoute: typeof AdminDirectoryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/push': {
-      id: '/admin/push'
-      path: '/admin/push'
-      fullPath: '/admin/push'
-      preLoaderRoute: typeof AdminPushRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/rewards': {
-      id: '/admin/rewards'
-      path: '/admin/rewards'
-      fullPath: '/admin/rewards'
-      preLoaderRoute: typeof AdminRewardsRouteImport
-      parentRoute: typeof rootRouteImport
     }
     '/auth/callback': {
       id: '/auth/callback'
@@ -1101,9 +1041,6 @@ const rootRouteChildren: RootRouteChildren = {
   SsoRoute: SsoRoute,
   SsoTsdRoute: SsoTsdRoute,
   TermsRoute: TermsRoute,
-  AdminDirectoryRoute: AdminDirectoryRoute,
-  AdminPushRoute: AdminPushRoute,
-  AdminRewardsRoute: AdminRewardsRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   ClaimTokenRoute: ClaimTokenRoute,
   EventsSlugRoute: EventsSlugRoute,

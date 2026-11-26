@@ -3,7 +3,7 @@
 - [x] $8 purchase verified: 8 POP minted and confirmed on-chain (block 388255) to the wallet address; the "1 POP" on screen belonged to an earlier small sale.
 - [x] Found a stranded reward: the 1 POP for invoice 1fa62aa2 was left pending with no transaction written, while its sale already read "awarded" — so the 10-minute timer never revisited it.
 - [x] Added a recovery sweep to the same timer (10-minute guard, conditional flip so a live mint always wins, sale re-opened for re-claim) with 5 regression tests; 274/274 tests pass, typecheck clean, build OK.
-- [ ] Trigger the sweep and confirm the stranded 1 POP reaches the wallet on-chain.
+- [x] Recovery sweep ran at 03:11 UTC and minted the stranded 1 POP (tx 9c32fe56bb1d8fb0a1470f7470c6e89486d881ef27038abe56442f48e19522a0, read back on-chain to the wallet address); award row now sent, sale reads awarded.
 - [ ] Publication awaits independent auditor approval; no code is live yet.
 ## Give split regression (Nov 26)
 - [x] Diagnose screenshots ($0.22) and signed settled sale ($0.33): below existing $0.50 minimum at 10% discount; previous $1.11 transaction split $1.01 / $0.08 / $0.02. Preserve speed, settings and settled records.

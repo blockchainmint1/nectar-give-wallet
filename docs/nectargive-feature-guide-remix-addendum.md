@@ -2,6 +2,18 @@
 
 November 25, 2026. This addendum supersedes the source wallet's LIVE labels and hostnames for this remix's sign-in, card, payment and reward readiness. Other source-guide statuses are historical, not verified NectarGIVE launch claims.
 
+## November 26 — installation and quicker checkout
+
+- The homepage now has an **Install** action. The homepage, unlocked wallet and Settings use the browser's own install prompt when available, or show platform-specific instructions otherwise. A dismissed/used prompt is never reused. iPhone/iPad instructions use Safari's Share → Add to Home Screen; Android instructions use Chrome's menu. Embedded previews offer the canonical published website. No new offline caching or service worker was added.
+- The home-screen title is **NectarGIVE**, not POP Wallet. Installation still belongs to the browser: a headless browser test cannot prove a physical phone completed installation.
+- Both the main wallet scanner and the scanner inside **Send** route merchant payment codes, NectarPay invoice links and printed stickers to the same verified merchant checkout. Plain peer addresses remain in Send.
+- Signed Give list and saved-choice reads start together while the scanned sale is loading, rather than waiting until Review and running one after another. **Confirm and pay** always re-reads current Give data and retains local transaction, recipient, fee and biometric/password approval checks.
+- Bobby clarified the slow step is **Review → Confirm and pay**, approximately six seconds on his phone. Unsigned payment builders now check only the coins selected for that payment, replacing any spent candidate; they no longer check approximately 100 unused coins when one covers the fee. All selected inputs remain checked, and relay still rechecks every signed input. A real read-only three-way draft measured **1,334 ms before / 874 ms after** in separate sandbox runs (network variation applies). That is draft preparation only, not the full phone-screen wait.
+- Optional scan-time register notices no longer hold invoice/sticker responses for up to 1.5 seconds. Submitted-payment notices and settlement checks are unchanged. Signed register QR lookup already sends its own paying notice and still gets no duplicate notice.
+- Bobby's settled $1.80 purchase (`83939e23…635fcf5e`) was a valid Omni type-7 Send-To-Many transaction: $1.63 store, $0.14 Monson Church, $0.03 program. Amounts were verified from the payload and output addresses. Existing paid records were not modified.
+- Verification: Android/iPhone/desktop installation dialogs, Escape dismissal, single-use prompt fallback, unlocked unfunded wallet/Settings installation, and a real signed settled invoice through both scanners. The main scanner displayed the real paid invoice in **1,884 ms** in one preview run; this is not an unpaid-checkout benchmark. No payment was made by the assistant. Bobby declined sharing an unpaid QR; full Review → Confirm timing on his phone still needs owner testing.
+- These changes are **not published** and require independent audit approval. Do not advertise a measured end-to-end speed improvement or completed physical-phone installation yet.
+
 ## What testers and support can say
 
 - NectarGIVE has no admin pages. The former directory, push notification and reward management URLs now show Page not found; shopper pages and existing protected services are unchanged.

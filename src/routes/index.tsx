@@ -5,6 +5,7 @@ import { BottomNav, BottomNavSpacer } from "@/components/bottom-nav";
 import { useWallet } from "@/lib/wallet/wallet-context";
 import logo from "@/assets/cryptopop-logo.png";
 import community from "@/assets/nectargive-community.jpg";
+import { InstallButton } from "@/components/install-app-prompt";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -39,6 +40,7 @@ function Home() {
           <span className="font-display text-lg font-bold">Nectar<span className="text-primary">GIVE</span></span>
         </Link>
         <div className="flex items-center gap-2">
+          <InstallButton />
           <Button asChild variant="ghost" size="icon" className="hidden sm:inline-flex"><Link to="/help" aria-label="Help" title="Help"><HelpCircle /></Link></Button>
           <Button asChild variant="outline" size="sm"><Link to="/wallet"><Wallet /> My wallet</Link></Button>
         </div>

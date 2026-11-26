@@ -90,7 +90,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "POP Wallet" },
+      { name: "apple-mobile-web-app-title", content: "NectarGIVE" },
       { property: "og:title", content: "NectarGIVE — Proof of Participation" },
       { property: "og:description", content: "Show up. Scan in. Experience. Earn POP. The proof-of-participation wallet for events on TXC." },
       { property: "og:type", content: "website" },

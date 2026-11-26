@@ -1,4 +1,10 @@
 # Roadmap
+## Give checkout and installation (Nov 26)
+- [x] Reduce Review → Confirm waits: prefetch/parallel Give reads, nonblocking optional notices and selected-input coin checks; unsigned preparation measured 1,334 → 874 ms without signing or sending.
+- [x] Repair shared Install action/fallback; verify Android/iPhone/desktop, unlocked wallet and Settings.
+- [x] Diagnose Give payment: Monson saved; latest $1.80 payment confirmed as valid three-way type-7 transaction ($1.63 / $0.14 / $0.03); no settled record changed. Both wallet scanners now share verified merchant checkout.
+- [x] Run 264 safety tests (36 files), update the feature guide and prepare auditor handoff; do not publish.
+- [ ] Owner phone acceptance and publication — requires independent auditor approval and Bobby's real Review → Confirm/installation tests; no unpaid QR supplied for full phone timing.
 ## NFC card readiness (Nov 25)
 - [x] Check saved partner authorization with a signed read-only NectarPay lookup: 401 Invalid partner signature; handoff prepared for NectarPay to verify its active entry/matching key.
 - [x] Add Android Chrome card URL programming with signed owner/UID check and URL/UID read-back; simulate writer against a real unfunded test card; limits saved/read back and test card retired.

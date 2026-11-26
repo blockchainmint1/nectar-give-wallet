@@ -22,6 +22,7 @@ import { shopNameSize } from "@/lib/wallet/fireworks";
 import { reservedOutpoints, reserveOutpoints } from "@/lib/wallet/spent-outpoints";
 import { ASSETS, assetMeta, type AssetId } from "@/lib/wallet/assets";
 import { parseScan } from "@/lib/wallet/scan-parse";
+import { storeRequestFromScan, type StoreRequest } from "@/lib/nectarpay-checkout";
 import { saveTxLabel } from "@/lib/wallet/tx-labels";
 import { QrScanDialog } from "./qr-scan-dialog";
 
@@ -50,6 +51,7 @@ export function SendSheet({
   txcBalance,
   prefill,
   onSent,
+  onStoreRequest,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
@@ -61,6 +63,7 @@ export function SendSheet({
   txcBalance: number | null;
   prefill?: SendPrefill | null;
   onSent: () => void;
+  onStoreRequest: (request: StoreRequest) => void;
 }) {
 
   const prepare = useServerFn(prepareSend);
@@ -116,6 +119,13 @@ export function SendSheet({
   function applyScan(text: string) {
     const intent = parseScan(text);
     setScanOpen(false);
+    const store = storeRequestFromScan(intent);
+    if (store) {
+      reset();
+      onOpenChange(false);
+      onStoreRequest(store);
+      return;
+    }
     if (intent.kind === "payment") {
       setTo(intent.to);
       if (intent.asset !== "tsd" && intent.asset !== "txc") return toast.error("POP rewards cannot be sent or spent");

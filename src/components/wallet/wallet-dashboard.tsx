@@ -64,6 +64,7 @@ import { loadHiddenChains } from "@/lib/wallet/hidden-chains";
 import { loadMarketSlug, marketCode } from "@/lib/wallet/region";
 
 import { parseScan } from "@/lib/wallet/scan-parse";
+import { storeRequestFromScan } from "@/lib/nectarpay-checkout";
 import { isEcosystemSite, loginSiteName } from "@/lib/ecosystem/hosts";
 import { loadTxLabels, type TxLabel } from "@/lib/wallet/tx-labels";
 import { loadContacts, type Contact } from "@/lib/wallet/address-book";
@@ -217,13 +218,15 @@ export function WalletDashboard() {
   function onScan(text: string) {
     setScanOpen(false);
     const intent = parseScan(text);
+    const store = storeRequestFromScan(intent);
+    if (store) {
+      setNectarReq(store);
+      return;
+    }
 
     switch (intent.kind) {
       case "nectar_sticker":
-        setNectarReq({ sticker: { code: intent.code } });
-        return;
       case "nectarpay":
-        setNectarReq({ invoiceId: intent.invoiceId, nonce: intent.nonce });
         return;
       case "wallet_login":
         setLoginReq(intent);
@@ -231,12 +234,6 @@ export function WalletDashboard() {
       case "payment":
         if (intent.asset === "pop" || intent.asset === "phpop") {
           toast.info("POP is a scoreboard token — it can't be sent or spent.");
-          return;
-        }
-        // Store pay codes (named, in TSD) all use the one store checkout.
-        // Store pay codes in TSD: ask NectarPay (signed) who the store is, the sale and Give status.
-        if (intent.asset === "tsd" && (intent.invoiceId || intent.merchant)) {
-          setNectarReq({ qr: { invoiceId: intent.invoiceId ?? null, to: intent.to, amount: intent.amount, merchant: intent.merchant, memo: intent.memo } });
           return;
         }
         setSendPrefill({
@@ -574,6 +571,7 @@ export function WalletDashboard() {
         txcBalance={txc}
         prefill={sendPrefill}
         onSent={() => void refresh()}
+        onStoreRequest={setNectarReq}
       />
 
       <NectarPaySheet

@@ -5,6 +5,7 @@ import * as bitcoin from "bitcoinjs-lib";
 import * as ecc from "@bitcoinerlab/secp256k1";
 import { TXC_NETWORK } from "./txc.server";
 import { isRelayableOmniPayload } from "./wallet/transaction-policy";
+import { selectPaymentCoins } from "./payment-coins";
 
 bitcoin.initEccLib(ecc);
 
@@ -81,7 +82,7 @@ async function isUnspent(txid: string, vout: number): Promise<boolean> {
   }
 }
 
-async function getSpendableUtxos(addr: string, exclude: Set<string> = new Set()): Promise<Utxo[]> {
+async function getCandidateUtxos(addr: string, exclude: Set<string> = new Set()): Promise<Utxo[]> {
   const res = await fetch(`${MEMPOOL_BASE}/address/${addr}/utxo`);
   if (!res.ok) throw new Error(`utxo fetch http ${res.status}`);
   const raw = (await res.json()) as Array<{
@@ -90,18 +91,9 @@ async function getSpendableUtxos(addr: string, exclude: Set<string> = new Set())
     value: number;
     status: { confirmed: boolean };
   }>;
-  const checked = await Promise.all(
-    raw.filter((u) => !exclude.has(`${u.txid}:${u.vout}`)).map(async (u) => ({
-      txid: u.txid,
-      vout: u.vout,
-      value: u.value,
-      confirmed: u.status.confirmed,
-      ok: await isUnspent(u.txid, u.vout),
-    })),
-  );
-  return checked
-    .filter((u) => u.ok)
-    .sort((a, b) => Number(b.confirmed) - Number(a.confirmed) || b.value - a.value)
+  return raw
+    .filter((u) => !exclude.has(`${u.txid}:${u.vout}`))
+    .sort((a, b) => Number(b.status.confirmed) - Number(a.status.confirmed) || b.value - a.value)
     .map(({ txid, vout, value }) => ({ txid, vout, value }));
 }
 
@@ -204,7 +196,7 @@ export async function buildUnsignedSend(opts: {
   let recipientSats = DUST_SATS;
 
   // Prepare the token payload and fetch coins at the same time.
-  const utxosPromise = getSpendableUtxos(opts.from, new Set(opts.exclude ?? []));
+  const utxosPromise = getCandidateUtxos(opts.from, new Set(opts.exclude ?? []));
 
   if (opts.asset === "tsd") {
     // Omni reads the recipient from a legacy output — a bech32 (txc1…) target
@@ -248,19 +240,15 @@ export async function buildUnsignedSend(opts: {
 
 
   const psbt = new bitcoin.Psbt({ network });
-  const used: Utxo[] = [];
-  let inputSats = 0;
-
   const vsizeFor = (n: number) =>
     10 + 148 * n + 34 * 2 + (opReturnScript ? 10 + opReturnLen : 0);
 
   // Pick coins first (no network), then fetch every prev-tx hex in parallel.
-  for (const u of utxos) {
-    used.push(u);
-    inputSats += u.value;
-    const estFee = vsizeFor(used.length) * FEE_SATS_PER_VBYTE;
-    if (inputSats >= recipientSats + estFee + DUST_SATS) break;
-  }
+  const used = await selectPaymentCoins(utxos,
+    (total, count) => total >= recipientSats + vsizeFor(count) * FEE_SATS_PER_VBYTE + DUST_SATS,
+    isUnspent);
+  if (!used.length) throw new Error("This address has no unspent TXC to pay the network fee. Please retry.");
+  const inputSats = used.reduce((total, coin) => total + coin.value, 0);
 
   const hexes = await Promise.all(used.map((u) => getTxHex(u.txid)));
   used.forEach((u, i) => {
@@ -303,7 +291,7 @@ export async function buildUnsignedSplitSend(opts: {
   if (n < 1 || n > 10) throw new Error("A split payment needs 1–10 recipients");
   const id = tsdPropertyId();
   const feeRatePromise = getFeeRate();
-  const utxosPromise = getSpendableUtxos(opts.from, new Set(opts.exclude ?? []));
+  const utxosPromise = getCandidateUtxos(opts.from, new Set(opts.exclude ?? []));
   const data = Buffer.alloc(13 + n * 9);
   data.write("omni", 0, "ascii");
   data.writeUInt16BE(7, 6);
@@ -324,13 +312,11 @@ export async function buildUnsignedSplitSend(opts: {
   const rate = await feeRatePromise;
   const outSats = DUST_SATS * n;
   const vsizeFor = (k: number) => 10 + 148 * k + 34 * (n + 1) + 11 + data.length;
-  const used: Utxo[] = [];
-  let inputSats = 0;
-  for (const u of utxos) {
-    used.push(u);
-    inputSats += u.value;
-    if (inputSats >= outSats + vsizeFor(used.length) * rate + DUST_SATS) break;
-  }
+  const used = await selectPaymentCoins(utxos,
+    (total, count) => total >= outSats + vsizeFor(count) * rate + DUST_SATS,
+    isUnspent);
+  if (!used.length) throw new Error("This address has no unspent TXC to pay the network fee. Please retry.");
+  const inputSats = used.reduce((total, coin) => total + coin.value, 0);
   const psbt = new bitcoin.Psbt({ network });
   const hexes = await Promise.all(used.map((u) => getTxHex(u.txid)));
   used.forEach((u, i) => {

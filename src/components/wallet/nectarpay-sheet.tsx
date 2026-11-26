@@ -27,6 +27,7 @@ import { giveSplitFor } from "@/lib/give/split-rule";
 import { CHOSEN_CHARITY_KEY, parseSignedCauses, parseSignedProgramAddress, type Charity } from "@/lib/give/charities";
 import { getSignedCauses } from "@/lib/give/causes.functions";
 import { getGiveRecipient } from "@/lib/give/recipient.functions";
+import { readCheckoutGive } from "@/lib/give/checkout-read";
 import { ownerEnvelope } from "@/lib/wallet/nfc-cards";
 import { reservedOutpoints, reserveOutpoints } from "@/lib/wallet/spent-outpoints";
 import { validateSend, validateSplitSend } from "@/lib/wallet/transaction-policy";
@@ -40,13 +41,8 @@ import { getCheckoutRewards, payWithRewards } from "@/lib/store-rewards.function
 import { redeemMessage, type InvoiceRewardOptions, type RewardKind } from "@/lib/store-rewards";
 import type { SendSource } from "./send-sheet";
 import { popFireworks, shopNameSize } from "@/lib/wallet/fireworks";
-
-/** A store checkout: a NectarPay invoice link, or a store's plain pay code (address + amount + name). */
-export type StoreRequest =
-  | { invoiceId: string; nonce: string | null }
-  | { direct: { to: string; amount: number | null; merchant: string | null; memo: string | null } }
-  | { sticker: { code: string } }
-  | { qr: { invoiceId: string | null; to: string; amount: number | null; merchant: string | null; memo: string | null } };
+import type { StoreRequest } from "@/lib/nectarpay-checkout";
+export type { StoreRequest } from "@/lib/nectarpay-checkout";
 
 type Stage = "loading" | "review" | "paying" | "waiting" | "paid" | "error";
 
@@ -105,9 +101,24 @@ export function NectarPaySheet({
   const [txid, setTxid] = useState<string | null>(null);
   const [pop, setPop] = useState(0);
   const pollRef = useRef<number | null>(null);
+  const giveRead = useRef<Promise<Awaited<ReturnType<typeof readCheckoutGive>>> | null>(null);
+
+  function loadGiveChoice() {
+    if (!mnemonic) return null;
+    let fallback: string | null = null;
+    try { fallback = localStorage.getItem(CHOSEN_CHARITY_KEY); } catch { /* storage is optional */ }
+    return readCheckoutGive(
+      () => getGiveRecipient({ data: ownerEnvelope(mnemonic, "give-get", {}) }),
+      () => getSignedCauses(),
+      fallback,
+    );
+  }
 
   useEffect(() => {
     if (!request) return;
+    // Start independent Give reads while NectarPay loads the scanned sale.
+    // This promise belongs to this checkout only; confirmation always re-reads.
+    giveRead.current = "direct" in request ? null : loadGiveChoice();
     let cancelled = false;
     setStage("loading");
     setReview(null);
@@ -211,7 +222,7 @@ export function NectarPaySheet({
     return () => {
       cancelled = true;
     };
-  }, [request, fetchInvoice, fetchRewardOpts, lookupSticker, lookupQr, onSwitch, address]);
+  }, [request, fetchInvoice, fetchRewardOpts, lookupSticker, lookupQr, onSwitch, address, mnemonic]);
 
   /** Every store payment: ask NectarPay by transaction until it has seen the sale, then show POP + rewards. */
   async function chaseReward(tx: string, payer: string) {
@@ -269,7 +280,8 @@ export function NectarPaySheet({
           if (!r.invoiceId || !r.tsdAmount) throw new Error("NectarPay didn't start the bill. Don't send; try again.");
           b = { code: sticker.code, amount: want, id: r.invoiceId, address: r.address, tsdAmount: r.tsdAmount, egiving: r.egiving };
           stickerBill.current = b;
-          setInv((cur) => cur && { ...cur, id: b!.id, fiatAmount: want, egiving: b!.egiving });
+          const startedBill = b;
+          setInv((cur) => cur && { ...cur, id: startedBill.id, fiatAmount: want, egiving: startedBill.egiving });
         }
         invId = b.id;
         bill = want;
@@ -297,19 +309,19 @@ export function NectarPaySheet({
       const from = sources.find((s) => (s.balances.tsd ?? 0) >= amount)?.address ?? address;
       // The account's saved Give choice (same one card taps use) wins over this phone's copy,
       // which is wiped when the app is reinstalled.
-      let recipientCode = localStorage.getItem(CHOSEN_CHARITY_KEY);
-      if (!direct) {
+      const give = direct ? null : await (confirm ? loadGiveChoice() : giveRead.current ?? loadGiveChoice());
+      let recipientCode = give?.code ?? null;
+      if (give?.savedChoice) {
         try {
-          const r = await getGiveRecipient({ data: ownerEnvelope(mnemonic, "give-get", {}) });
-          recipientCode = r.code;
-          if (r.code) localStorage.setItem(CHOSEN_CHARITY_KEY, r.code); else localStorage.removeItem(CHOSEN_CHARITY_KEY);
-        } catch { /* offline: fall back to this phone's copy */ }
+          if (recipientCode) localStorage.setItem(CHOSEN_CHARITY_KEY, recipientCode); else localStorage.removeItem(CHOSEN_CHARITY_KEY);
+        } catch { /* storage is optional */ }
       }
       // Cause wallets come fresh from NectarPay's signed list every payment; never saved.
       let causes: Charity[] | null = null;
       let programAddress: string | null = null;
-      if (!direct && recipientCode) {
-        try { const signed = await getSignedCauses(); causes = parseSignedCauses(signed); programAddress = parseSignedProgramAddress(signed); } catch { causes = null; programAddress = null; }
+      if (recipientCode && give?.signed) {
+        causes = parseSignedCauses(give.signed);
+        programAddress = parseSignedProgramAddress(give.signed);
       }
       let res: { txid: string } | null = null;
       for (let attempt = 0; attempt < 2 && !res; attempt++) {

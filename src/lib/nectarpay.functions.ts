@@ -101,11 +101,11 @@ export const getNectarInvoice = createServerFn({ method: "GET" })
       const raw = await fetchJson(invoiceUrl(data.id, data.nonce));
       const invoice = normalize(raw);
       if (invoice.id && !["paid", "confirmed", "settled", "complete", "completed"].includes(invoice.status.toLowerCase())) {
-        const { afterResponseWithin } = await import("./background.server");
-        await afterResponseWithin(async () => {
+        const { afterResponse } = await import("./background.server");
+        afterResponse(async () => {
           const { notifyPayingProgress } = await import("./nectarpay-progress.server");
           await notifyPayingProgress(invoice.id);
-        }, 1500, "NectarPay paying");
+        }, "NectarPay paying");
       }
       return { invoice, error: null };
     } catch (e) {
@@ -338,11 +338,11 @@ export const startNectarSticker = createServerFn({ method: "POST" })
     const r = await callSticker("invoice", { code: data.code, amount: Math.round(data.amount * 100) / 100 });
     if (!("error" in r) && r.invoiceId) {
       const invoiceId = r.invoiceId;
-      const { afterResponseWithin } = await import("./background.server");
-      await afterResponseWithin(async () => {
+      const { afterResponse } = await import("./background.server");
+      afterResponse(async () => {
         const { notifyPayingProgress } = await import("./nectarpay-progress.server");
         await notifyPayingProgress(invoiceId);
-      }, 1500, "NectarPay paying");
+      }, "NectarPay paying");
     }
     return r;
   });

@@ -2,234 +2,148 @@ import { useEffect, useState } from "react";
 import { Download, Share, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { isNative } from "@/lib/native/platform";
-
-type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
+import { tryBrowserInstall, type BrowserInstallEvent } from "@/lib/home-screen-install";
 
 const DISMISS_KEY = "cp-install-dismissed";
 const MODAL_SHOWN_KEY = "cp-install-modal-shown";
+let deferred: BrowserInstallEvent | null = null;
+let listening = false;
 
-let deferred: BIPEvent | null = null;
-if (typeof window !== "undefined") {
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    deferred = e as BIPEvent;
+function initInstallEvents() {
+  if (listening) return;
+  listening = true;
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferred = event as BrowserInstallEvent;
+    window.dispatchEvent(new Event("cp-install-ready"));
+  });
+  window.addEventListener("appinstalled", () => {
+    deferred = null;
     window.dispatchEvent(new Event("cp-install-ready"));
   });
 }
 
-function isStandalone(): boolean {
-  return (
-    window.matchMedia("(display-mode: standalone)").matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true
-  );
+function isStandalone() {
+  return window.matchMedia("(display-mode: standalone)").matches ||
+    window.matchMedia("(display-mode: fullscreen)").matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true;
 }
 
 function platform(): "ios" | "android" | "other" {
-  const ua = navigator.userAgent;
-  if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
-  if (/Android/i.test(ua)) return "android";
-  return "other";
+  if (/iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) return "ios";
+  return /Android/i.test(navigator.userAgent) ? "android" : "other";
 }
 
-/** Chad-style modal: manual install instructions when the browser won't offer its own prompt. */
-function InstallInstructionsDialog({ os, onClose }: { os: "ios" | "android"; onClose: () => void }) {
+function useInstallation() {
+  const [available, setAvailable] = useState(false);
+  const [os, setOs] = useState<"ios" | "android" | "other">("other");
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    initInstallEvents();
+    setOs(platform());
+    const update = () => setAvailable(!isNative() && !isStandalone());
+    update();
+    window.addEventListener("cp-install-ready", update);
+    return () => window.removeEventListener("cp-install-ready", update);
+  }, []);
+  async function install() {
+    if (busy) return;
+    try { localStorage.setItem(MODAL_SHOWN_KEY, "1"); } catch { /* storage is optional */ }
+    window.dispatchEvent(new Event("cp-install-opened"));
+    setBusy(true);
+    const event = deferred;
+    deferred = null; // Browser install prompts are single-use, even if dismissed.
+    const result = await tryBrowserInstall(event);
+    if (result === "instructions") setShow(true);
+    if (result === "accepted") setAvailable(false);
+    setBusy(false);
+  }
+  return { available, os, show, setShow, busy, install };
+}
+
+function InstallInstructionsDialog({ os, onClose }: { os: "ios" | "android" | "other"; onClose: () => void }) {
+  const embedded = window.self !== window.top;
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Add POP Wallet to your home screen"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-background/70 p-6 backdrop-blur-sm"
-      onClick={onClose}
-    >
-      <div
-        className="relative w-full max-w-sm rounded-3xl border border-neon-lime/40 bg-card p-6 shadow-[0_0_60px_-10px_var(--neon-purple)]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          type="button"
-          aria-label="Close"
-          onClick={onClose}
-          className="absolute right-4 top-4 rounded-full p-1.5 text-muted-foreground hover:text-foreground"
-        >
-          <X className="h-5 w-5" />
-        </button>
-        <div className="flex items-start gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-neon-purple/25">
-            <Download className="h-7 w-7 text-neon-lime" />
-          </div>
-          <div className="min-w-0">
-            <p className="font-display text-2xl uppercase leading-tight tracking-wide text-neon-lime">
-              Add POP Wallet to your home screen
-            </p>
-            {os === "android" ? (
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                In Chrome, open the browser menu and choose{" "}
-                <span className="font-semibold text-foreground">Install app</span>. Do not choose{" "}
-                <span className="font-semibold text-foreground">Create shortcut</span> — that only makes a
-                bookmark and may show the wrong icon.
-              </p>
-            ) : (
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                In Safari, tap <Share className="inline h-3.5 w-3.5" />{" "}
-                <span className="font-semibold text-foreground">Share</span>, then{" "}
-                <span className="font-semibold text-foreground">Add to Home Screen</span>.
-              </p>
-            )}
-          </div>
-        </div>
-        <Button className="mt-6 w-full rounded-full font-display text-lg uppercase tracking-wide" onClick={onClose}>
-          Got it
-        </Button>
-      </div>
-    </div>
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent className="max-w-[calc(100%_-_2rem)] rounded-lg bg-card sm:max-w-sm">
+        <DialogHeader>
+          <Download className="mb-2 h-7 w-7 text-primary" />
+          <DialogTitle className="pr-5 font-display text-xl leading-snug">Install NectarGIVE</DialogTitle>
+          <DialogDescription>Add NectarGIVE to your home screen.</DialogDescription>
+        </DialogHeader>
+        {embedded ? (
+          <>
+            <p className="text-sm text-muted-foreground">Open the wallet website in your phone’s browser to install it.</p>
+            <Button asChild><a href="https://wallet.give.nectar-pay.com" target="_blank" rel="noopener noreferrer">Open NectarGIVE</a></Button>
+          </>
+        ) : os === "ios" ? (
+          <p className="text-sm leading-relaxed text-muted-foreground">In Safari, tap <Share className="inline h-4 w-4" /> <strong className="text-foreground">Share</strong>, then <strong className="text-foreground">Add to Home Screen</strong> and <strong className="text-foreground">Add</strong>. If you don’t see that option, open this website in Safari first.</p>
+        ) : os === "android" ? (
+          <p className="text-sm leading-relaxed text-muted-foreground">In Chrome, tap the <strong className="text-foreground">⋮ menu</strong>, then <strong className="text-foreground">Add to Home screen</strong> or <strong className="text-foreground">Install app</strong>, and confirm. If the option is missing, open this website directly in Chrome.</p>
+        ) : (
+          <p className="text-sm leading-relaxed text-muted-foreground">In Chrome or Edge, use the install icon beside the address bar or the browser menu’s <strong className="text-foreground">Install NectarGIVE</strong> option. On a phone, open this website in Safari or Chrome and choose <strong className="text-foreground">Add to Home Screen</strong>.</p>
+        )}
+        <Button variant="outline" onClick={onClose}>Got it</Button>
+      </DialogContent>
+    </Dialog>
   );
 }
 
-/**
- * Auto-showing install how-to popup, mounted once at the app root.
- * Only for Android browsers where Chrome never fired beforeinstallprompt
- * (e.g. no service worker yet); shows once per device.
- */
-export function InstallInstructionsAutoPopup() {
-  const [show, setShow] = useState(false);
+/** Shared action for the homepage, wallet and settings. */
+export function InstallButton() {
+  const i = useInstallation();
+  if (!i.available) return null;
+  return <>
+    <Button variant="outline" size="sm" disabled={i.busy} onClick={() => void i.install()}><Download /> Install</Button>
+    {i.show && <InstallInstructionsDialog os={i.os} onClose={() => i.setShow(false)} />}
+  </>;
+}
 
+export function InstallInstructionsAutoPopup() {
+  const i = useInstallation();
   useEffect(() => {
-    if (isNative() || isStandalone() || platform() !== "android" || deferred) return;
+    if (!i.available || i.os !== "android" || deferred || window.self !== window.top) return;
     const timer = window.setTimeout(() => {
       if (deferred || isStandalone()) return;
       try {
         if (localStorage.getItem(MODAL_SHOWN_KEY)) return;
         localStorage.setItem(MODAL_SHOWN_KEY, "1");
-      } catch {
-        /* ignore */
-      }
-      setShow(true);
+      } catch { /* storage is optional */ }
+      i.setShow(true);
     }, 1500);
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  if (!show) return null;
-  return <InstallInstructionsDialog os="android" onClose={() => setShow(false)} />;
+    const cancelAutomatic = () => { window.clearTimeout(timer); i.setShow(false); };
+    window.addEventListener("cp-install-opened", cancelAutomatic);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("cp-install-opened", cancelAutomatic);
+    };
+  }, [i.available, i.os, i.setShow]);
+  return i.show ? <InstallInstructionsDialog os={i.os} onClose={() => i.setShow(false)} /> : null;
 }
 
-/** One-line "add to home screen" hint for the welcome screen. */
 export function InstallHintLine() {
-  const [os, setOs] = useState<"ios" | "android" | null>(null);
-
-  useEffect(() => {
-    if (isNative() || isStandalone()) return;
-    const p = platform();
-    if (p === "ios") setOs("ios");
-    else if (p === "android") setOs("android");
-  }, []);
-
-  if (!os) return null;
-
-  return (
-    <p className="mt-4 block text-center text-xs text-muted-foreground">
-      {os === "ios" ? (
-        <>
-          In Safari, tap <Share className="inline h-3 w-3" /> Share, then{" "}
-          <span className="font-semibold text-foreground">Add to Home Screen</span> to install POP
-          Wallet.
-        </>
-      ) : (
-        <>
-          In Chrome, tap the ⋮ menu, then{" "}
-          <span className="font-semibold text-foreground">Install app</span> to put POP Wallet on
-          your home screen.
-        </>
-      )}
-    </p>
-  );
+  const i = useInstallation();
+  if (!i.available || i.os === "other") return null;
+  return <p className="mt-4 text-center text-xs text-muted-foreground">{i.os === "ios" ? <>In Safari, tap <Share className="inline h-3 w-3" /> Share, then Add to Home Screen.</> : <>In Chrome, open the ⋮ menu, then Add to Home screen or Install app.</>}</p>;
 }
 
-/** "Add POP Wallet to your home screen" card for iPhone and Android browsers. */
 export function InstallAppPrompt({ dismissible = true }: { dismissible?: boolean }) {
-  const [mode, setMode] = useState<"hidden" | "ios" | "other">("hidden");
-  const [showDialog, setShowDialog] = useState(false);
-
+  const i = useInstallation();
+  const [dismissed, setDismissed] = useState(false);
   useEffect(() => {
-    if (isNative()) return;
-    if (isStandalone()) return;
-    if (dismissible) {
-      try {
-        if (localStorage.getItem(DISMISS_KEY)) return;
-      } catch {
-        /* ignore */
-      }
-    }
-    const os = platform();
-    const pick = () => setMode(os === "ios" ? "ios" : os === "android" ? "other" : "hidden");
-    pick();
-    window.addEventListener("cp-install-ready", pick);
-    return () => window.removeEventListener("cp-install-ready", pick);
+    if (!dismissible) return;
+    try { setDismissed(!!localStorage.getItem(DISMISS_KEY)); } catch { /* storage is optional */ }
   }, [dismissible]);
-
-  const dismiss = () => {
-    try {
-      localStorage.setItem(DISMISS_KEY, "1");
-    } catch {
-      /* ignore */
-    }
-    setMode("hidden");
-  };
-
-  const dialogOs = platform() === "ios" ? "ios" : "android";
-
-  return (
-    <>
-      {showDialog && <InstallInstructionsDialog os={dialogOs} onClose={() => setShowDialog(false)} />}
-      {mode !== "hidden" && (
-        <Card className="relative border-primary/30 bg-primary/10 p-4 text-sm">
-          {dismissible && (
-            <button
-              type="button"
-              aria-label="Hide"
-              onClick={dismiss}
-              className="absolute right-2 top-2 rounded-full p-1.5 text-muted-foreground hover:text-foreground"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
-          <p className="flex items-center gap-2 pr-8 font-display text-base uppercase">
-            <Download className="h-4 w-4 text-primary" /> Put POP Wallet on your home screen
-          </p>
-          {mode === "ios" && (
-            <>
-              <p className="mt-1 text-muted-foreground">
-                In Safari, tap <Share className="inline h-3.5 w-3.5" /> Share, then{" "}
-                <span className="font-semibold text-foreground">Add to Home Screen</span>.
-              </p>
-              <Button
-                size="sm"
-                variant="outline"
-                className="mt-3 w-full rounded-full"
-                onClick={() => setShowDialog(true)}
-              >
-                Show me how
-              </Button>
-            </>
-          )}
-          {mode === "other" && (
-            <>
-              <p className="mt-1 text-muted-foreground">
-                In Chrome, tap the ⋮ menu, then <span className="font-semibold text-foreground">Install app</span>{" "}
-                (not “Create shortcut”).
-              </p>
-              <Button
-                size="sm"
-                variant="outline"
-                className="mt-3 w-full rounded-full"
-                onClick={() => setShowDialog(true)}
-              >
-                Show me how
-              </Button>
-            </>
-          )}
-        </Card>
-      )}
-    </>
-  );
+  if (!i.available || dismissed) return null;
+  return <>
+    {i.show && <InstallInstructionsDialog os={i.os} onClose={() => i.setShow(false)} />}
+    <Card className="relative border-primary/30 bg-primary/10 p-4 text-sm">
+      {dismissible && <Button variant="ghost" size="icon" aria-label="Hide install suggestion" className="absolute right-1 top-1" onClick={() => { try { localStorage.setItem(DISMISS_KEY, "1"); } catch { /* storage is optional */ } setDismissed(true); }}><X className="h-4 w-4" /></Button>}
+      <p className="flex items-center gap-2 pr-8 font-display text-base"><Download className="h-4 w-4 text-primary" /> Put NectarGIVE on your home screen</p>
+      <Button size="sm" variant="outline" className="mt-3 w-full" disabled={i.busy} onClick={() => void i.install()}><Download /> Install NectarGIVE</Button>
+    </Card>
+  </>;
 }

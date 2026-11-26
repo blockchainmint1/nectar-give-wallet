@@ -111,6 +111,7 @@ function GivePage() {
           <p className="mt-3 text-xs text-muted-foreground">
             When you pay at a store in the giving program, 8% goes to your cause, 2% supports the program, and the store gets 90%. It's paid in full.
             With no cause picked, your payments go fully to the store.
+            {" "}At the usual 10% store discount, purchases must be at least $0.50 so both giving shares reach one cent. A store may set a higher minimum.
           </p>
           {current && (
             <Button size="sm" variant="ghost" className="mt-2 px-0" disabled={saving} onClick={() => void save(null)}>

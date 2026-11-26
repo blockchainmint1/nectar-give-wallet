@@ -4,6 +4,8 @@ November 25, 2026. This addendum supersedes the source wallet's LIVE labels and 
 
 ## November 26 — installation and quicker checkout
 
+- Missing-split investigation: the latest settled sale was **$0.33**, with a signed 10% Give discount and $0.30 merchant minimum. The existing minimum for both giving shares to reach one cent is **$0.50**; therefore this payment correctly went fully to the store. The previous **$1.11** sale was a real three-way transaction: **$1.01 store / $0.08 Monson / $0.02 program**. Speed changes did not remove splitting. Payment review now explains an under-minimum payment before confirmation, and the Give selection page explains the basic $0.50 threshold and possible higher merchant minimum. No thresholds, percentages, saved selections, or settled records changed.
+
 - The homepage now has an **Install** action. The homepage, unlocked wallet and Settings use the browser's own install prompt when available, or show platform-specific instructions otherwise. A dismissed/used prompt is never reused. iPhone/iPad instructions use Safari's Share → Add to Home Screen; Android instructions use Chrome's menu. Embedded previews offer the canonical published website. No new offline caching or service worker was added.
 - The home-screen title is **NectarGIVE**, not POP Wallet. Installation still belongs to the browser: a headless browser test cannot prove a physical phone completed installation.
 - Both the main wallet scanner and the scanner inside **Send** route merchant payment codes, NectarPay invoice links and printed stickers to the same verified merchant checkout. Plain peer addresses remain in Send.

@@ -7,6 +7,23 @@ const P = "TnrA8dWd4eYZekRVHXZjmwMznEDsVGdpsg";
 const causes = [{ code: "CCV", name: "Christ Church of the Valley", city: "", blurb: "", address: "TrWxgEwo2HuhCSEJXfhD2fJnJbUzpTnU9t", featured: false }];
 
 describe("Give split happens only when store is in Give AND payer picked a recipient", () => {
+  it("the screenshot's $0.22 purchase cannot split because its 2% share rounds to zero", () => {
+    expect(giveSplitFor({ egiving: inGive, recipientCode: "CCV", causes, programAddress: P, total: 0.22, merchant: M })).toBeNull();
+  });
+  it("the latest $0.33 purchase cannot split because its 2% share rounds to zero", () => {
+    expect(giveSplitFor({ egiving: { ...inGive, merchantMinimumUsd: 0.3 }, recipientCode: "CCV", causes, programAddress: P, total: 0.33, merchant: M })).toBeNull();
+  });
+  it("a $0.50 purchase meets the 10% discount minimum with both giving shares funded", () => {
+    const split = giveSplitFor({ egiving: { ...inGive, merchantMinimumUsd: 0.3 }, recipientCode: "CCV", causes, programAddress: P, total: 0.5, merchant: M });
+    expect(split?.recipients).toEqual([{ to: M, amount: 0.45 }, { to: causes[0]?.address, amount: 0.04 }, { to: P, amount: 0.01 }]);
+  });
+  it("the previous $1.11 purchase splits into $1.01 / $0.08 / $0.02", () => {
+    const split = giveSplitFor({ egiving: inGive, recipientCode: "CCV", causes, programAddress: P, total: 1.11, merchant: M });
+    expect(split?.recipients).toEqual([{ to: M, amount: 1.01 }, { to: causes[0]?.address, amount: 0.08 }, { to: P, amount: 0.02 }]);
+  });
+  it("a higher merchant minimum still prevents a smaller purchase from splitting", () => {
+    expect(giveSplitFor({ egiving: { ...inGive, merchantMinimumUsd: 1.62 }, recipientCode: "CCV", causes, programAddress: P, total: 1.11, merchant: M })).toBeNull();
+  });
   it("store in Give + recipient CCV splits $100 into 90 / 8 / 2", () => {
     const s = giveSplitFor({ egiving: inGive, recipientCode: "CCV", causes, programAddress: P, total: 100, merchant: M })!;
     expect(s.recipients).toEqual([

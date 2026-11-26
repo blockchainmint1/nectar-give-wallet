@@ -23,14 +23,14 @@ import {
 } from "@/lib/nectarpay.functions";
 import { isPaidStatus, nectarReceiptUrl, type NectarInvoice } from "@/lib/nectarpay";
 import { prepareSend, prepareSplitSend, broadcastSignedTx } from "@/lib/send.functions";
-import { giveSplitFor } from "@/lib/give/split-rule";
+import { giveSplitFor, resolveRecipient } from "@/lib/give/split-rule";
 import { CHOSEN_CHARITY_KEY, parseSignedCauses, parseSignedProgramAddress, type Charity } from "@/lib/give/charities";
 import { getSignedCauses } from "@/lib/give/causes.functions";
 import { getGiveRecipient } from "@/lib/give/recipient.functions";
 import { readCheckoutGive } from "@/lib/give/checkout-read";
 import { ownerEnvelope } from "@/lib/wallet/nfc-cards";
 import { reservedOutpoints, reserveOutpoints } from "@/lib/wallet/spent-outpoints";
-import { validateSend, validateSplitSend } from "@/lib/wallet/transaction-policy";
+import { givingMinimumUsd, validateSend, validateSplitSend } from "@/lib/wallet/transaction-policy";
 import { deriveTxcAddress, deriveLegacyTxcAddress } from "@/lib/wallet";
 import { derivePrivateKey, derivePrivateKeyAtPath, signPsbt, signSplitPsbt } from "@/lib/wallet/sign";
 import { approvePayment, notApprovedMessage } from "@/lib/wallet/payment-approval";
@@ -94,7 +94,7 @@ export function NectarPaySheet({
   const [earned, setEarned] = useState<{ amount: number; storeName: string } | null>(null);
   const [paidWithRewards, setPaidWithRewards] = useState<number | null>(null);
 
-  const [review, setReview] = useState<{ built: { psbtBase64: string; feeSats: number; inputs: string[] }; from: string; to: string; amount: number; feeSats: number; split: ReturnType<typeof giveSplitFor> } | null>(null);
+  const [review, setReview] = useState<{ built: { psbtBase64: string; feeSats: number; inputs: string[] }; from: string; to: string; amount: number; feeSats: number; split: ReturnType<typeof giveSplitFor>; minimumGiveUsd: number | null } | null>(null);
   const [stage, setStage] = useState<Stage>("loading");
   const [inv, setInv] = useState<NectarInvoice | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -323,11 +323,16 @@ export function NectarPaySheet({
         causes = parseSignedCauses(give.signed);
         programAddress = parseSignedProgramAddress(give.signed);
       }
+      const egiving = (sel.invoice as Partial<NectarInvoice>).egiving ?? inv.egiving;
+      const pct = egiving?.discountPct;
+      const minimumGiveUsd = !direct && egiving?.accepted && pct != null && pct >= 1 && pct <= 50 && resolveRecipient(recipientCode, causes)
+        ? Math.max(givingMinimumUsd(pct), egiving.merchantMinimumUsd ?? 0)
+        : null;
       let res: { txid: string } | null = null;
       for (let attempt = 0; attempt < 2 && !res; attempt++) {
         // Give: split only if this store is in Give AND the payer picked a recipient.
         const split = direct ? null : giveSplitFor({
-          egiving: (sel.invoice as Partial<NectarInvoice>).egiving ?? inv.egiving,
+          egiving,
           recipientCode,
           causes,
           programAddress,
@@ -342,7 +347,7 @@ export function NectarPaySheet({
           : splitIntent ? await prepareSplit({ data: { ...splitIntent, exclude: reservedOutpoints() } })
           : await prepare({ data: { asset: "tsd", from, to: sel.invoice.address, amount, exclude: reservedOutpoints() } });
         const checked = splitIntent ? validateSplitSend(built.psbtBase64, splitIntent, owned) : validateSend(built.psbtBase64, intent, owned);
-        const next = { built, from, to: sel.invoice.address, amount, feeSats: checked.feeSats, split };
+        const next = { built, from, to: sel.invoice.address, amount, feeSats: checked.feeSats, split, minimumGiveUsd };
         if (!confirm) { setReview(next); setStage("review"); return; }
         if (!review || review.to !== sel.invoice.address || review.amount !== amount || review.from !== from || !sameSplit(review.split, split) || checked.feeSats > review.feeSats) {
           setReview(next);
@@ -543,6 +548,11 @@ export function NectarPaySheet({
                   {review.split && (
                     <p className="text-sm">
                       💛 Store {review.split.merchant.toFixed(2)} · {review.split.recipientName} {review.split.church.toFixed(2)} · Give program {review.split.platform.toFixed(2)}
+                    </p>
+                  )}
+                  {!review.split && review.minimumGiveUsd !== null && review.amount < review.minimumGiveUsd && (
+                    <p className="text-sm text-muted-foreground" role="status">
+                      Give splits start at ${review.minimumGiveUsd.toFixed(2)} for this store. This ${review.amount.toFixed(2)} payment goes fully to the store; your charity choice stays saved.
                     </p>
                   )}
                   <p className="text-sm">Network fee: {(review.feeSats / 1e8).toFixed(8)} TXC</p>

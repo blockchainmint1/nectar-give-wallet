@@ -1,4 +1,8 @@
 # Roadmap
+## Give split regression (Nov 26)
+- [x] Diagnose screenshots ($0.22) and signed settled sale ($0.33): below existing $0.50 minimum at 10% discount; previous $1.11 transaction split $1.01 / $0.08 / $0.02. Preserve speed, settings and settled records.
+- [x] Add under-minimum explanation to payment review and Give page; regression tests, phone layout check and auditor handoff prepared.
+- [ ] Owner phone check of the new review explanation and publication — needs Bobby's next checkout and independent auditor approval; no funds sent by assistant.
 ## Give checkout and installation (Nov 26)
 - [x] Reduce Review → Confirm waits: prefetch/parallel Give reads, nonblocking optional notices and selected-input coin checks; unsigned preparation measured 1,334 → 874 ms without signing or sending.
 - [x] Repair shared Install action/fallback; verify Android/iPhone/desktop, unlocked wallet and Settings.

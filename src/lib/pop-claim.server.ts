@@ -175,8 +175,71 @@ export async function startClaim(opts: { txid: string; wallet: string; payers: s
   return r;
 }
 
+/**
+ * An award row left "pending" with no transaction on it means the mint never
+ * finished recording — the reward is stranded, because the claim beside it
+ * already reads "awarded" and the timer only revisits unawarded claims.
+ * Anything younger than this may still be minting right now, so it is left be.
+ */
+export const STALLED_AWARD_MS = 10 * 60 * 1000;
+
+export type StalledAwardRow = {
+  id: string;
+  status: string | null;
+  tx_hash: string | null;
+  created_at: string | null;
+  source_id?: string | null;
+};
+
+/**
+ * Which ledger rows are stalled: still pending, no transaction written, and
+ * old enough that a live mint would have finished by now.
+ */
+export function stalledAwardPlan(rows: StalledAwardRow[], nowMs: number, staleMs = STALLED_AWARD_MS) {
+  return rows
+    .filter((r) => r.status === "pending" && !r.tx_hash && r.created_at && nowMs - Date.parse(r.created_at) > staleMs)
+    .map((r) => ({ awardId: r.id, invoiceId: r.source_id ?? null }));
+}
+
+/**
+ * Put stalled awards back in line: mark the row failed (so the next claim
+ * attempt re-sends it instead of calling it a duplicate) and re-open the sale
+ * it belongs to so the timer chases it again.
+ */
+export async function recoverStalledAwards(limit = 5) {
+  const sb = await db();
+  const now = Date.now();
+  const { data } = await sb
+    .from("pop_awards")
+    .select("id, status, tx_hash, created_at, source, source_id")
+    .eq("status", "pending")
+    .is("tx_hash", null)
+    .lt("created_at", new Date(now - STALLED_AWARD_MS).toISOString())
+    .limit(limit);
+  for (const r of stalledAwardPlan((data ?? []) as StalledAwardRow[], now)) {
+    // Conditional on the row still being pending and transaction-free, so a
+    // mint that lands while we look always wins and nothing is sent twice.
+    const { data: flipped } = await sb
+      .from("pop_awards")
+      .update({ status: "failed", error: "stalled: no mint recorded" })
+      .eq("id", r.awardId)
+      .eq("status", "pending")
+      .is("tx_hash", null)
+      .select("id");
+    if (!flipped?.length) continue;
+    if (r.invoiceId) {
+      await sb
+        .from("pop_claims")
+        .update({ status: "pending", reason: "send_failed", next_try_at: new Date().toISOString() })
+        .eq("invoice_id", r.invoiceId)
+        .eq("status", "awarded");
+    }
+  }
+}
+
 /** Retry a few queued claims whose time has come. */
 export async function retryDueClaims(limit = 5) {
+  await recoverStalledAwards().catch((e) => console.error("[pop award recovery]", e));
   const sb = await db();
   const { data } = await sb.from("pop_claims").select("txid").in("status", ["pending", "held"])
     .lte("next_try_at", new Date().toISOString()).order("next_try_at").limit(limit);

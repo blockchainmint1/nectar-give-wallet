@@ -1,4 +1,10 @@
 # Roadmap
+## POP reward delivery (Nov 26)
+- [x] $8 purchase verified: 8 POP minted and confirmed on-chain (block 388255) to the wallet address; the "1 POP" on screen belonged to an earlier small sale.
+- [x] Found a stranded reward: the 1 POP for invoice 1fa62aa2 was left pending with no transaction written, while its sale already read "awarded" — so the 10-minute timer never revisited it.
+- [x] Added a recovery sweep to the same timer (10-minute guard, conditional flip so a live mint always wins, sale re-opened for re-claim) with 5 regression tests; 274/274 tests pass, typecheck clean, build OK.
+- [ ] Trigger the sweep and confirm the stranded 1 POP reaches the wallet on-chain.
+- [ ] Publication awaits independent auditor approval; no code is live yet.
 ## Give split regression (Nov 26)
 - [x] Diagnose screenshots ($0.22) and signed settled sale ($0.33): below existing $0.50 minimum at 10% discount; previous $1.11 transaction split $1.01 / $0.08 / $0.02. Preserve speed, settings and settled records.
 - [x] Add under-minimum explanation to payment review and Give page; regression tests, phone layout check and auditor handoff prepared.

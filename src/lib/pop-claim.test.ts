@@ -1,5 +1,39 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { interpretClaim, claimHeaders, purchaseLabel, SHOPPER_DAILY_POP_CAP } from "./pop-claim.server";
+import {
+  interpretClaim,
+  claimHeaders,
+  purchaseLabel,
+  SHOPPER_DAILY_POP_CAP,
+  STALLED_AWARD_MS,
+  stalledAwardPlan,
+} from "./pop-claim.server";
+
+const NOW = Date.parse("2026-11-26T03:20:00Z");
+const ago = (ms: number) => new Date(NOW - ms).toISOString();
+const row = (over: Record<string, unknown> = {}) => ({
+  id: "a1",
+  status: "pending",
+  tx_hash: null,
+  created_at: ago(20 * 60 * 1000),
+  source_id: "inv1",
+  ...over,
+});
+
+describe("stalled reward recovery", () => {
+  it("an award stuck pending with no transaction is put back in line", () => {
+    expect(stalledAwardPlan([row()], NOW)).toEqual([{ awardId: "a1", invoiceId: "inv1" }]);
+  });
+  it("a mint still in flight is left alone", () => {
+    expect(stalledAwardPlan([row({ created_at: ago(2 * 60 * 1000) })], NOW)).toEqual([]);
+  });
+  it("an award whose transaction was written is not re-sent", () => {
+    expect(stalledAwardPlan([row({ tx_hash: "ff".repeat(32) })], NOW)).toEqual([]);
+  });
+  it("a sent award is not re-sent", () => {
+    expect(stalledAwardPlan([row({ status: "sent" })], NOW)).toEqual([]);
+  });
+  it("recovery waits longer than a mint takes", () => expect(STALLED_AWARD_MS).toBeGreaterThanOrEqual(600_000));
+});
 afterEach(() => vi.unstubAllEnvs());
 
 describe("NectarPay POP claims", () => {

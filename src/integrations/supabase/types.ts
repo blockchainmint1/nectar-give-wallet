@@ -169,6 +169,36 @@ export type Database = {
           },
         ]
       }
+      bridge_customers: {
+        Row: {
+          created_at: string
+          customer_id: string
+          destination_address: string | null
+          destination_rail: string | null
+          owner_address: string
+          updated_at: string
+          virtual_account_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          customer_id: string
+          destination_address?: string | null
+          destination_rail?: string | null
+          owner_address: string
+          updated_at?: string
+          virtual_account_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string
+          destination_address?: string | null
+          destination_rail?: string | null
+          owner_address?: string
+          updated_at?: string
+          virtual_account_id?: string | null
+        }
+        Relationships: []
+      }
       checkin_adjustments: {
         Row: {
           actor_id: string

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { AutoTopupPanel } from "./auto-topup-panel";
+import { BridgeBankPanel } from "./bridge-bank-panel";
 import { useWallet } from "@/lib/wallet/wallet-context";
 import { useAuth } from "@/hooks/use-auth";
 import { derivePrivateKey } from "@/lib/wallet/sign";
@@ -322,6 +323,7 @@ export function BridgeTopUpSheet({ open, onOpenChange, address }: {
               <p className="break-all text-xs text-muted-foreground">TSD destination: {connection.receivingAddress}</p>
             </div>
           </>}
+          {canDeposit && (() => { const n = (connection.networks.find(n => n.chain === "base" && n.tokens.some(t => t.symbol.toUpperCase() === "USDC")) ?? connection.networks.find(n => n.chain === "ethereum" && n.tokens.some(t => t.symbol.toUpperCase() === "USDC"))); return n ? <BridgeBankPanel depositAddress={connection.depositAddress} rail={n.chain} /> : null; })()}
           <section className="space-y-3">
             <h2 className="font-display text-xl uppercase">Top-up progress</h2>
             {connection.orders.length === 0 && <p className="text-muted-foreground">Waiting for a stablecoin transfer.</p>}

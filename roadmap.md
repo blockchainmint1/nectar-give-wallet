@@ -91,4 +91,4 @@
 - [ ] Bobby: register 1110' "CryptoPOP NFC cards" in HME path list
 
 ## Bridge top-up (Nov 29)
-- [ ] Bridge (bridge.xyz, live key `bridge_api`) inside Top Up: terms → Bridge-hosted ID check → per-user deposit details; USDC delivered to the user's tsd.honest.money deposit address, TSD mints to their wallet (non-custodial). Waiting on: pay-method choice; Bobby's approval before any live customer/money test.
+- [x] (built, awaiting live test + audit) Bridge (bridge.xyz, live key `bridge_api`) inside Top Up: terms → Bridge-hosted ID check → per-user deposit details; USDC delivered to the user's tsd.honest.money deposit address, TSD mints to their wallet (non-custodial). Waiting on: pay-method choice; Bobby's approval before any live customer/money test.

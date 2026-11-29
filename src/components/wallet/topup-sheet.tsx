@@ -179,28 +179,21 @@ export function TopUpSheet({
           {step === "intro" && (
             <div className="space-y-4">
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>• VectorPay, our licensed partner, handles identity checks and your bank.</li>
+                <li>• Bridge, our licensed partner, handles identity checks and bank transfers.</li>
                 <li>• NectarGIVE never holds your crypto or your bank credentials.</li>
-                <li>• Service fee is 1% of the order.</li>
                 <li>• Bank settlement takes 1–3 business days.</li>
-                <li>
-                  • Orders from ${ORDER_MIN_USD} to ${ORDER_MAX_USD}. Larger amounts go through our
-                  trade desk — email desk@cryptopop.org.
-                </li>
               </ul>
-              <Button
-                className="h-12 w-full rounded-full opacity-50"
-                onClick={() =>
-                  toast.info("Bank top-ups are coming soon", {
-                    description: "We're finishing up with our banking partner — you can already top up with USDC or PYUSD below.",
-                  })
-                }
-              >
-                Pay from my bank
-                <span className="ml-auto rounded-full border border-white/20 px-2 py-0.5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
-                  Coming soon
-                </span>
-              </Button>
+              {side === "buy" && (
+                <Button
+                  className="h-12 w-full rounded-full"
+                  onClick={() => {
+                    onOpenChange(false);
+                    setBridgeOpen(true);
+                  }}
+                >
+                  Pay from my bank (ACH or wire)
+                </Button>
+              )}
               {side === "buy" && (
                 <Button
                   variant="secondary"

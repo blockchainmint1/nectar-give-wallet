@@ -1,0 +1,1 @@
+- Bridge (bridge.xyz) calls are owner-envelope signed; the virtual account sends USDC only to the wallet's own TSD deposit address from the verified TSD connection; bridge_customers stores ids only. Why: non-custodial, no identity data held. Plaid is link-only and Bridge has no card pay-in, so neither is offered.

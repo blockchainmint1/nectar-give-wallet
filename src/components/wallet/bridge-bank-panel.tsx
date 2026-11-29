@@ -1,0 +1,110 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Copy, ExternalLink, Landmark, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useWallet } from "@/lib/wallet/wallet-context";
+import { ownerEnvelope } from "@/lib/wallet/nfc-cards";
+import { bridgeStart, bridgeStatus, bridgeTosLink } from "@/lib/bridge/bridge.functions";
+
+type Status = Awaited<ReturnType<typeof bridgeStatus>>;
+
+/** Bank (ACH/wire) top-up through Bridge. Dollars become USDC sent to this
+ *  wallet's own TSD deposit address, then TSD mints into the wallet. */
+export function BridgeBankPanel({ depositAddress, rail }: { depositAddress: string; rail: "base" | "ethereum" }) {
+  const { mnemonic } = useWallet();
+  const tos = useServerFn(bridgeTosLink), start = useServerFn(bridgeStart), status = useServerFn(bridgeStatus);
+  const [st, setSt] = useState<Status | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [agreementId, setAgreementId] = useState<string | null>(null);
+  const [form, setForm] = useState({ firstName: "", lastName: "", email: "" });
+  const popup = useRef<Window | null>(null);
+
+  const refresh = useCallback(async () => {
+    if (!mnemonic) return;
+    setBusy(true); setErr(null);
+    try { setSt(await status({ data: ownerEnvelope(mnemonic, "bridge-status", { depositAddress, rail }) })); }
+    catch (e) { setErr(e instanceof Error ? e.message : "Couldn't reach Bridge"); }
+    finally { setBusy(false); }
+  }, [mnemonic, depositAddress, rail, status]);
+
+  useEffect(() => { void refresh(); }, [refresh]);
+
+  useEffect(() => {
+    const onMsg = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin || e.source !== popup.current) return;
+      const d = e.data as { type?: string; agreementId?: unknown };
+      if (d?.type === "bridge-tos-accepted" && typeof d.agreementId === "string" && /^[0-9a-f-]{36}$/i.test(d.agreementId)) setAgreementId(d.agreementId);
+    };
+    window.addEventListener("message", onMsg);
+    return () => window.removeEventListener("message", onMsg);
+  }, []);
+
+  async function openTerms() {
+    if (!mnemonic) return;
+    const w = window.open("about:blank", "bridge-tos", "width=480,height=760");
+    popup.current = w;
+    setBusy(true); setErr(null);
+    try {
+      const r = await tos({ data: ownerEnvelope(mnemonic, "bridge-tos", { returnUrl: `${window.location.origin}/bridge-return` }) });
+      if (w) w.location.href = r.url; else window.open(r.url, "bridge-tos");
+    } catch (e) { w?.close(); setErr(e instanceof Error ? e.message : "Couldn't open Bridge"); }
+    finally { setBusy(false); }
+  }
+
+  async function submit() {
+    if (!mnemonic || !agreementId) return;
+    setBusy(true); setErr(null);
+    try {
+      const r = await start({ data: ownerEnvelope(mnemonic, "bridge-start", { ...form, agreementId }) });
+      window.open(r.kycUrl, "_blank", "noopener");
+      await refresh();
+    } catch (e) { setErr(e instanceof Error ? e.message : "Couldn't start verification"); setBusy(false); }
+  }
+
+  const copy = (v: string, label: string) => { void navigator.clipboard.writeText(v); toast.success(`${label} copied`); };
+
+  return <section className="space-y-3 rounded-2xl border border-border bg-card p-4">
+    <div className="flex items-center gap-2"><Landmark className="h-5 w-5 shrink-0 text-primary" /><h3 className="font-display text-lg uppercase">Pay from your bank</h3></div>
+    <p className="text-muted-foreground">Bank transfer through Bridge, our licensed partner. Dollars turn into TSD in this wallet. NectarGIVE never holds your money or your ID.</p>
+    {err && <p role="alert" className="rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-destructive">{err}</p>}
+    {!st && busy && <Loader2 className="h-5 w-5 animate-spin" />}
+
+    {st?.stage === "new" && !agreementId && <Button className="h-12 w-full rounded-full" disabled={busy} onClick={openTerms}>Step 1 · Accept Bridge's terms <ExternalLink className="ml-2 h-4 w-4" /></Button>}
+    {st?.stage === "new" && agreementId && <div className="space-y-3">
+      <p>Step 2 · Your legal name and email, as on your ID. Bridge checks your identity on its own secure page next.</p>
+      <div className="grid grid-cols-2 gap-2">
+        <div><Label htmlFor="b-first">First name</Label><Input id="b-first" autoComplete="given-name" value={form.firstName} onChange={e => setForm({ ...form, firstName: e.target.value })} /></div>
+        <div><Label htmlFor="b-last">Last name</Label><Input id="b-last" autoComplete="family-name" value={form.lastName} onChange={e => setForm({ ...form, lastName: e.target.value })} /></div>
+      </div>
+      <div><Label htmlFor="b-email">Email</Label><Input id="b-email" type="email" autoComplete="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} /></div>
+      <Button className="h-12 w-full rounded-full" disabled={busy || !form.firstName || !form.lastName || !form.email} onClick={submit}>Verify my identity with Bridge</Button>
+    </div>}
+
+    {st?.stage === "verifying" && <div className="space-y-2">
+      <p role="status">Bridge is checking your identity ({st.status.replace(/_/g, " ")}). This usually takes a minute or two.</p>
+      {st.kycUrl && <Button variant="outline" className="w-full rounded-full" onClick={() => window.open(st.kycUrl!, "_blank", "noopener")}>Continue identity check <ExternalLink className="ml-2 h-4 w-4" /></Button>}
+      <Button variant="ghost" className="w-full rounded-full" disabled={busy} onClick={refresh}>Check again</Button>
+    </div>}
+    {st?.stage === "blocked" && <p role="status" className="rounded-lg border border-border bg-muted p-3">Bridge can't open bank top-ups for this account right now ({st.status}). Please contact Bridge support.</p>}
+    {st?.stage === "needs-tsd" && <p role="status">Verified. Connect your TSD account above to get your bank details.</p>}
+
+    {st?.stage === "ready" && <div className="space-y-3">
+      {st.destinationChanged && <p role="alert" className="rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-destructive">Your TSD deposit address changed since these bank details were made. Don't send money until this is fixed — contact support.</p>}
+      {st.instructions ? <>
+        <p>Send a bank transfer ({st.instructions.rails.map(r => r.replace("_push", "").toUpperCase()).join(", ") || "ACH or wire"}) from a US account in <strong>your own name</strong> to:</p>
+        <dl className="space-y-2">
+          {([["Bank", st.instructions.bankName], ["Routing number", st.instructions.routingNumber], ["Account number", st.instructions.accountNumber], ["Beneficiary", st.instructions.beneficiaryName], ["Bank address", st.instructions.bankAddress]] as const).filter(([, v]) => v).map(([k, v]) =>
+            <div key={k} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg bg-muted p-2">
+              <div className="min-w-0"><dt className="text-xs text-muted-foreground">{k}</dt><dd className="break-all font-mono text-sm">{v}</dd></div>
+              <Button size="icon" variant="ghost" className="shrink-0" aria-label={`Copy ${k}`} onClick={() => copy(v, k)}><Copy className="h-4 w-4" /></Button>
+            </div>)}
+        </dl>
+        <p className="text-xs text-muted-foreground">These details are yours to reuse. ACH usually lands in 1–3 business days; TSD then appears here.</p>
+      </> : <p role="status">Bridge is preparing your bank details. Check again shortly.</p>}
+    </div>}
+  </section>;
+}

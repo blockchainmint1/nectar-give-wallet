@@ -2,6 +2,15 @@
 
 November 25, 2026. This addendum supersedes the source wallet's LIVE labels and hostnames for this remix's sign-in, card, payment and reward readiness. Other source-guide statuses are historical, not verified NectarGIVE launch claims.
 
+## December 6 — iPhone installed icon opens the wallet
+
+- Bobby confirmed that **every tap** of the installed iPhone icon landed on the public homepage. The install settings explicitly used `/` as their launch page; there was no evidence of a wallet-session restore failure.
+- New installations now launch at `/wallet`. A compatibility redirect handles an existing installed icon that still has the old homepage launch address saved by the phone.
+- The redirect applies only to the initial launch of an installed app. Ordinary Safari homepage visits and the in-app **NectarGIVE home** link still open the public homepage. The check runs once per loaded app session so it cannot trap someone in a homepage/wallet loop.
+- Wallet security is unchanged: this does not save an unlocked session, bypass a password or Face ID, or keep the wallet unlocked after a reload. Someone with a locked wallet sees the normal unlock screen; someone without a wallet sees setup.
+- Verification: **283 tests across 37 files passed**, including nine installed-launch checks. In an iPhone-sized standalone browser run, the old homepage icon path opened `/wallet`, direct `/wallet` launch worked, ordinary Safari stayed on the homepage, and the in-app homepage link stayed on the homepage with no browser errors. A physical iPhone and the published icon have not been tested.
+- This change is **not published** and requires independent audit approval. After publication, Bobby should test the existing Home Screen icon; reinstalling should not be necessary because of the compatibility redirect.
+
 ## November 26 — installation and quicker checkout
 
 - Missing-split investigation: the latest settled sale was **$0.33**, with a signed 10% Give discount and $0.30 merchant minimum. The existing minimum for both giving shares to reach one cent is **$0.50**; therefore this payment correctly went fully to the store. The previous **$1.11** sale was a real three-way transaction: **$1.01 store / $0.08 Monson / $0.02 program**. Speed changes did not remove splitting. Payment review now explains an under-minimum payment before confirmation, and the Give selection page explains the basic $0.50 threshold and possible higher merchant minimum. No thresholds, percentages, saved selections, or settled records changed.

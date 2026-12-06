@@ -2,7 +2,7 @@
   "name": "NectarGIVE Wallet",
   "short_name": "NectarGIVE",
   "description": "Your NectarGIVE wallet: TSD, POP rewards and events.",
-  "start_url": "/",
+  "start_url": "/wallet",
   "scope": "/",
   "display": "standalone",
   "display_override": ["fullscreen", "standalone", "minimal-ui"],

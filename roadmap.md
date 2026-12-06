@@ -1,4 +1,8 @@
 # Roadmap
+## iPhone installed-app startup (Dec 6)
+- [x] Diagnosed every installed-icon tap opening `/`: manifest now starts at `/wallet`; a one-time standalone-launch redirect covers existing icons without trapping in-app homepage links. Vault locking and payment checks unchanged.
+- [x] Nine launch regressions and full 283-test suite pass; iPhone-sized standalone/browser flows verified without errors; feature guide and independent-audit handoff prepared.
+- [ ] Bobby's physical-iPhone check of the existing icon and publication — requires independent auditor approval and publication first; no real-device test claimed.
 ## POP reward delivery (Nov 26)
 - [x] $8 purchase verified: 8 POP minted and confirmed on-chain (block 388255) to the wallet address; the "1 POP" on screen belonged to an earlier small sale.
 - [x] Found a stranded reward: the 1 POP for invoice 1fa62aa2 was left pending with no transaction written, while its sale already read "awarded" — so the 10-minute timer never revisited it.

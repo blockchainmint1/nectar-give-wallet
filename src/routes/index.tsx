@@ -1,11 +1,15 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Heart, Store, CalendarDays, Wallet, HelpCircle } from "lucide-react";
+import { installedWalletLaunch } from "@/lib/installed-app-launch";
 import { Button } from "@/components/ui/button";
 import { BottomNav, BottomNavSpacer } from "@/components/bottom-nav";
 import { useWallet } from "@/lib/wallet/wallet-context";
 import logo from "@/assets/cryptopop-logo.png";
 import community from "@/assets/nectargive-community.jpg";
 import { InstallButton } from "@/components/install-app-prompt";
+
+let installedLaunchChecked = false;
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -31,6 +35,19 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const { status } = useWallet();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (installedLaunchChecked) return;
+    installedLaunchChecked = true;
+    const navigationEntry = window.performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    const standalone = window.matchMedia("(display-mode: standalone)").matches ||
+      window.matchMedia("(display-mode: fullscreen)").matches ||
+      (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+    const target = installedWalletLaunch(window.location.href, navigationEntry?.name, standalone);
+    if (target) void navigate({ to: target, replace: true });
+  }, [navigate]);
+
   const walletLabel = status === "locked" ? "Unlock wallet" : status === "none" ? "Set up wallet" : "Open wallet";
   return (
     <div className="min-h-screen bg-background text-foreground">

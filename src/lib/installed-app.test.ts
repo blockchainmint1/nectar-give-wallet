@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { installedWalletLaunch } from "./installed-app-launch";
 
 /**
  * The home-screen app is installed from Chrome, so the manifest decides what
@@ -11,6 +12,8 @@ import { describe, expect, it } from "vitest";
 function manifest() {
   const raw = readFileSync(new URL("../../public/manifest.json", import.meta.url), "utf8");
   return JSON.parse(raw) as {
+    start_url: string;
+    scope: string;
     display: string;
     display_override?: string[];
     theme_color: string;
@@ -19,6 +22,12 @@ function manifest() {
 }
 
 describe("installed app manifest", () => {
+  it("opens the wallet when the Home Screen icon is tapped", () => {
+    const m = manifest();
+    expect(m.start_url).toBe("/wallet");
+    expect(m.scope).toBe("/");
+  });
+
   it("asks for immersive fullscreen first, then falls back to standalone", () => {
     const m = manifest();
     expect(m.display_override?.[0]).toBe("fullscreen");
@@ -30,5 +39,31 @@ describe("installed app manifest", () => {
     const m = manifest();
     expect(m.theme_color).toBe("#0D1B33");
     expect(m.background_color).toBe("#0D1B33");
+  });
+});
+
+describe("existing installed icons with the old homepage start URL", () => {
+  it("opens the wallet on the initial standalone homepage launch", () => {
+    expect(installedWalletLaunch("https://wallet.example/", "https://wallet.example/", true)).toBe("/wallet");
+  });
+
+  it("does not redirect an ordinary browser homepage visit", () => {
+    expect(installedWalletLaunch("https://wallet.example/", "https://wallet.example/", false)).toBeNull();
+  });
+
+  it("does not redirect an installed app already opening the wallet", () => {
+    expect(installedWalletLaunch("https://wallet.example/wallet", "https://wallet.example/wallet", true)).toBeNull();
+  });
+
+  it("keeps an in-app link to the public homepage on the homepage", () => {
+    expect(installedWalletLaunch("https://wallet.example/", "https://wallet.example/wallet", true)).toBeNull();
+  });
+
+  it("does not redirect again after the old icon's launch was handled", () => {
+    expect(installedWalletLaunch("https://wallet.example/", "https://wallet.example/", true, true)).toBeNull();
+  });
+
+  it("does not follow a cross-origin navigation entry", () => {
+    expect(installedWalletLaunch("https://wallet.example/", "https://other.example/", true)).toBeNull();
   });
 });

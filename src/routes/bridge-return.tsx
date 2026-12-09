@@ -1,25 +1,36 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { KYC_CHANNEL } from "@/lib/bridge/bridge-presentation";
 
-// Bridge's terms page returns here (in the popup) with signed_agreement_id.
-// Hand it to the wallet window on this exact origin, then close.
+// Bridge's pages return here. Terms: hand the agreement id to the wallet window
+// on this exact origin, then close. Identity check: tell the wallet it finished
+// (it re-reads the real status from Bridge itself) and close or go back.
 export const Route = createFileRoute("/bridge-return")({
-  head: () => ({ meta: [{ title: "Bridge terms accepted — NectarGIVE" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Returning to your wallet — NectarGIVE" }, { name: "robots", content: "noindex" }] }),
   component: BridgeReturn,
 });
 
 function BridgeReturn() {
-  const [done, setDone] = useState(false);
+  const [mode, setMode] = useState<"terms" | "kyc" | null>(null);
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get("signed_agreement_id");
+    const q = new URLSearchParams(window.location.search);
+    const id = q.get("signed_agreement_id");
     if (id && window.opener) {
       window.opener.postMessage({ type: "bridge-tos-accepted", agreementId: id }, window.location.origin);
-      setDone(true);
+      setMode("terms");
       setTimeout(() => window.close(), 400);
+    } else if (q.has("kyc")) {
+      setMode("kyc");
+      if (typeof BroadcastChannel !== "undefined") {
+        const ch = new BroadcastChannel(KYC_CHANNEL);
+        ch.postMessage({ type: "bridge-kyc-done" });
+        setTimeout(() => { ch.close(); window.close(); }, 600);
+      }
     }
   }, []);
   return <main className="mx-auto max-w-md p-6 text-center">
-    <h1 className="font-display text-2xl uppercase">{done ? "Thanks — terms accepted" : "Bridge terms"}</h1>
-    <p className="mt-2 text-muted-foreground">{done ? "You can close this window and return to your wallet." : "Return to your wallet to continue."}</p>
+    <h1 className="font-display text-2xl uppercase">{mode === "terms" ? "Thanks — terms accepted" : mode === "kyc" ? "Identity check sent" : "Bridge"}</h1>
+    <p className="mt-2 text-muted-foreground">{mode === "kyc" ? "Taking you back to your wallet. If this window stays open, use the button below." : "You can close this window and return to your wallet."}</p>
+    {mode !== "terms" && <Link to="/wallet" className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 font-medium text-primary-foreground">Back to my wallet</Link>}
   </main>;
 }

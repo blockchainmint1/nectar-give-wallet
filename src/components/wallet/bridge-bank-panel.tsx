@@ -8,7 +8,9 @@ import { Label } from "@/components/ui/label";
 import { useWallet } from "@/lib/wallet/wallet-context";
 import { ownerEnvelope } from "@/lib/wallet/nfc-cards";
 import { bridgeStart, bridgeStatus, bridgeTosLink } from "@/lib/bridge/bridge.functions";
-import { canShowBankInstructions } from "@/lib/bridge/bridge-presentation";
+import { canShowBankInstructions, KYC_CHANNEL } from "@/lib/bridge/bridge-presentation";
+
+const kycReturnUrl = () => `${window.location.origin}/bridge-return?kyc=1`;
 
 type Status = Awaited<ReturnType<typeof bridgeStatus>>;
 
@@ -26,11 +28,12 @@ export function BridgeBankPanel({ depositAddress, rail, onConnect, connecting = 
   const [agreementId, setAgreementId] = useState<string | null>(null);
   const [form, setForm] = useState({ firstName: "", lastName: "", email: "" });
   const popup = useRef<Window | null>(null);
+  const kycWin = useRef<Window | null>(null);
 
   const refresh = useCallback(async () => {
     if (!mnemonic) return;
     setBusy(true); setErr(null);
-    try { setSt(await status({ data: ownerEnvelope(mnemonic, "bridge-status", { depositAddress, rail }) })); }
+    try { setSt(await status({ data: ownerEnvelope(mnemonic, "bridge-status", { depositAddress, rail, returnUrl: kycReturnUrl() }) })); }
     catch (e) { setErr(e instanceof Error ? e.message : "Couldn't reach Bridge"); }
     finally { setBusy(false); }
   }, [mnemonic, depositAddress, rail, status]);
@@ -47,6 +50,33 @@ export function BridgeBankPanel({ depositAddress, rail, onConnect, connecting = 
     return () => window.removeEventListener("message", onMsg);
   }, []);
 
+  // Identity check finished in the other window: close it and move on.
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const ch = new BroadcastChannel(KYC_CHANNEL);
+    ch.onmessage = (e) => {
+      if ((e.data as { type?: string } | null)?.type !== "bridge-kyc-done") return;
+      try { kycWin.current?.close(); } catch { /* already closed */ }
+      kycWin.current = null;
+      void refresh();
+    };
+    return () => ch.close();
+  }, [refresh]);
+
+  /** Open inside the tap (phones block later popups) and cut the link back to
+   *  this wallet page so the identity site can never steer it. */
+  function openKycWindow(): Window | null {
+    const w = window.open("about:blank", "bridge-kyc");
+    if (w) { try { w.opener = null; } catch { /* ignore */ } }
+    kycWin.current = w;
+    return w;
+  }
+
+  function continueKyc(url: string) {
+    const w = openKycWindow();
+    if (w) w.location.href = url; else window.location.assign(url);
+  }
+
   async function openTerms() {
     if (!mnemonic) return;
     const w = window.open("about:blank", "bridge-tos", "width=480,height=760");
@@ -61,12 +91,13 @@ export function BridgeBankPanel({ depositAddress, rail, onConnect, connecting = 
 
   async function submit() {
     if (!mnemonic || !agreementId) return;
+    const w = openKycWindow();
     setBusy(true); setErr(null);
     try {
-      const r = await start({ data: ownerEnvelope(mnemonic, "bridge-start", { ...form, agreementId }) });
-      window.open(r.kycUrl, "_blank", "noopener");
+      const r = await start({ data: ownerEnvelope(mnemonic, "bridge-start", { ...form, agreementId, returnUrl: kycReturnUrl() }) });
+      if (w) w.location.href = r.kycUrl; else window.location.assign(r.kycUrl);
       await refresh();
-    } catch (e) { setErr(e instanceof Error ? e.message : "Couldn't start verification"); setBusy(false); }
+    } catch (e) { w?.close(); setErr(e instanceof Error ? e.message : "Couldn't start verification"); setBusy(false); }
   }
 
   const copy = (v: string, label: string) => { void navigator.clipboard.writeText(v); toast.success(`${label} copied`); };
@@ -93,7 +124,7 @@ export function BridgeBankPanel({ depositAddress, rail, onConnect, connecting = 
 
     {st?.stage === "verifying" && <div className="space-y-2">
       <p role="status">Bridge is checking your identity ({st.status.replace(/_/g, " ")}). This usually takes a minute or two.</p>
-      {st.kycUrl && <Button variant="outline" className="w-full rounded-full" onClick={() => { if (st.kycUrl) window.open(st.kycUrl, "_blank", "noopener"); }}>Continue identity check <ExternalLink className="ml-2 h-4 w-4" /></Button>}
+      {st.kycUrl && <Button variant="outline" className="w-full rounded-full" onClick={() => { if (st.kycUrl) continueKyc(st.kycUrl); }}>Continue identity check <ExternalLink className="ml-2 h-4 w-4" /></Button>}
       <Button variant="ghost" className="w-full rounded-full" disabled={busy} onClick={refresh}>Check again</Button>
     </div>}
     {st?.stage === "blocked" && <p role="status" className="rounded-lg border border-border bg-muted p-3">Bridge can't open bank top-ups for this account right now ({st.status}). Please contact Bridge support.</p>}

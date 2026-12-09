@@ -18,10 +18,8 @@ export const bridgeTosLink = createServerFn({ method: "POST" })
     const s = await import("@/lib/nfc-card.server");
     s.verifyOwner(data, "bridge-tos");
     const { returnUrl } = z.object({ returnUrl: z.string().url().max(200) }).parse(JSON.parse(data.body));
-    const allowed = ["https://wallet.give.nectar-pay.com", "https://nectar-give-wallet.lovable.app"];
-    const origin = new URL(returnUrl).origin;
-    if (!allowed.includes(origin) && !origin.endsWith(".lovable.app") && origin !== "http://localhost:8080") throw new Error("Unexpected return page");
-    const { bridge } = await import("./bridge.server");
+    const { bridge, allowedReturnUrl } = await import("./bridge.server");
+    allowedReturnUrl(returnUrl);
     const r = await bridge<{ url: string }>("/customers/tos_links", { method: "POST" });
     const u = new URL(r.url);
     if (u.protocol !== "https:" || !u.hostname.endsWith("bridge.xyz")) throw new Error("Unexpected Bridge link");
@@ -38,8 +36,9 @@ export const bridgeStart = createServerFn({ method: "POST" })
     const b = z.object({
       firstName: z.string().trim().min(1).max(80), lastName: z.string().trim().min(1).max(80),
       email: z.string().trim().email().max(160), agreementId: z.string().uuid(),
+      returnUrl: z.string().url().max(200).optional(),
     }).parse(JSON.parse(data.body));
-    const { bridge } = await import("./bridge.server");
+    const { bridge, kycLinkWithReturn } = await import("./bridge.server");
     const sb = await s.admin();
     const { data: row } = await sb.from("bridge_customers").select("customer_id").eq("owner_address", data.owner).maybeSingle();
     let id = row?.customer_id;
@@ -53,7 +52,7 @@ export const bridgeStart = createServerFn({ method: "POST" })
       if (error) throw new Error("Couldn't save your Bridge account");
     }
     const k = await bridge<{ url: string }>(`/customers/${encodeURIComponent(id)}/kyc_link`);
-    return { kycUrl: k.url };
+    return { kycUrl: kycLinkWithReturn(k.url, b.returnUrl) };
   });
 
 /** Step 3: status; once verified, create (once) the bank account that delivers USDC to TSD. */
@@ -62,8 +61,8 @@ export const bridgeStatus = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const s = await import("@/lib/nfc-card.server");
     s.verifyOwner(data, "bridge-status");
-    const b = z.object({ depositAddress: Evm.nullable(), rail: z.enum(["base", "ethereum"]).nullable() }).parse(JSON.parse(data.body));
-    const { bridge, toInstructions } = await import("./bridge.server");
+    const b = z.object({ depositAddress: Evm.nullable(), rail: z.enum(["base", "ethereum"]).nullable(), returnUrl: z.string().url().max(200).optional() }).parse(JSON.parse(data.body));
+    const { bridge, toInstructions, kycLinkWithReturn } = await import("./bridge.server");
     const sb = await s.admin();
     const { data: row } = await sb.from("bridge_customers").select("*").eq("owner_address", data.owner).maybeSingle();
     if (!row) return { stage: "new" as const };
@@ -72,7 +71,7 @@ export const bridgeStatus = createServerFn({ method: "POST" })
     if (status !== "active") {
       if (["rejected", "offboarded", "paused"].includes(status)) return { stage: "blocked" as const, status };
       const k = await bridge<{ url: string }>(`/customers/${encodeURIComponent(row.customer_id)}/kyc_link`).catch(() => null);
-      return { stage: "verifying" as const, status, kycUrl: k?.url ?? null };
+      return { stage: "verifying" as const, status, kycUrl: k ? kycLinkWithReturn(k.url, b.returnUrl) : null };
     }
     if (row.virtual_account_id) {
       const va = await bridge<{ source_deposit_instructions?: Record<string, unknown> }>(

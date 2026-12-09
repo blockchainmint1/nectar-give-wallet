@@ -42,3 +42,22 @@ export function toInstructions(i: Record<string, unknown> | undefined): DepositI
     rails: Array.isArray(i.payment_rails) ? (i.payment_rails as unknown[]).filter((x): x is string => typeof x === "string") : [],
   };
 }
+
+const RETURN_ORIGINS = ["https://wallet.give.nectar-pay.com", "https://nectar-give-wallet.lovable.app", "http://localhost:8080"];
+
+/** Only our own /bridge-return page may be used as a return address. */
+export function allowedReturnUrl(returnUrl: string): string {
+  const u = new URL(returnUrl);
+  const ok = RETURN_ORIGINS.includes(u.origin) || (u.protocol === "https:" && u.hostname.endsWith(".lovable.app"));
+  if (!ok || u.pathname !== "/bridge-return") throw new Error("Unexpected return page");
+  return u.toString();
+}
+
+/** Bridge's hosted identity check sends the person back to our return page when it finishes. */
+export function kycLinkWithReturn(kycUrl: string, returnUrl: string | undefined): string {
+  const u = new URL(kycUrl);
+  const host = u.hostname;
+  if (u.protocol !== "https:" || !(host === "bridge.withpersona.com" || host === "bridge.xyz" || host.endsWith(".bridge.xyz"))) throw new Error("Unexpected Bridge link");
+  if (returnUrl) u.searchParams.set("redirect-uri", allowedReturnUrl(returnUrl));
+  return u.toString();
+}

@@ -85,6 +85,12 @@ November 25, 2026. This addendum supersedes the source wallet's LIVE labels and 
 8. Only after separate funds approval, run a small normal merchant payment and confirm NectarPay settlement plus POP history.
 9. **Do not test a funded Give card split yet:** inherited fixed program-wallet validation requires correction and third-party review first.
 
+## December 9 — return to wallet after Bridge identity check
+
+- When Bridge's identity check finishes, its page sends the person back to NectarGIVE; the wallet closes that window and re-reads the real status from Bridge. If the window can't close itself, it shows **Back to my wallet**.
+- The return page never decides anything: verification status always comes from Bridge.
+- Still to come: delivering TSD without the separate honest.money/TSD connection window (waiting on the TSD service).
+
 ## Never promise yet
 
 - That all remixed production payments or POP grants work.

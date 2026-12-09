@@ -10,3 +10,5 @@ export function canShowBankInstructions(
     connectedRail && bankAddress && !destinationChanged &&
     connectedAddress.toLowerCase() === bankAddress.toLowerCase() && connectedRail === bankRail);
 }
+/** Same-site channel the identity-check return page uses to wake the wallet. */
+export const KYC_CHANNEL = "nectargive-bridge-kyc";

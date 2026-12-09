@@ -1,5 +1,8 @@
 # Roadmap
 ## TSD connection approval and pilot (Dec 9)
+- [ ] Bobby's wallet `TmSZvzH7H95eDzvz2nytm54tXS8oQHvBnc`: safely link his existing personal ID-checked Bridge customer without creating a duplicate; blocked on Bobby identifying his customer ID because the live Bridge lookup returns two active, bank-transfer-approved customers. Wallet currently has no customer link or pilot approval; nothing linked yet.
+- [x] Dec 9 late-evening check: TSD snapshot `f9cc5300` records auditor acceptance and Bobby's publication of `4d025d2ec094` at 22:43 UTC; a fresh authenticated nonce request here returned HTTP 200 with a nonce. Earlier disabled-gate notes below are historical, not current readiness.
+- [ ] Dec 9 23:45 UTC TSD requests owner-signed registration for that fresh wallet, followed by its five registration checks; blocked on verified Bridge customer linkage and Bobby signing through his unlocked wallet. No wallet signature or money transfer may be fabricated; capture displayed addresses, terms and minimum only after a successful approved run. A bank deposit still requires separate Bridge hosted-destination clearance and owner approval.
 - [x] Prepare the two-sided auditor sign-off checklist for TSD receive-only reference 26d3a8a and wallet 9ed2c773; legacy connections stay unchanged and the new route refuses them.
 - [ ] Independent auditor: clear the exact release candidates and receiving-account database/custody/processing evidence before activation; current TSD snapshot is later than the reference version.
 - [ ] After clearance: securely save the matching new np-give shared password on both sides and coordinate approved-version activation; blocked on auditor and TSD release owner.

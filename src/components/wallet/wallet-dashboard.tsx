@@ -76,7 +76,7 @@ import { TopUpSheet } from "./topup-sheet";
 import { InstallAppPrompt } from "@/components/install-app-prompt";
 import { StoreRewardsCard } from "./store-rewards-card";
 import { TapToPayCard } from "./tap-to-pay-card";
-import coin from "@/assets/cryptopop-coin.png";
+import logo from "@/assets/cryptopop-logo.png";
 import { BottomNav } from "@/components/bottom-nav";
 
 
@@ -338,7 +338,7 @@ export function WalletDashboard() {
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           </button>
-          <img src={coin} alt="" aria-hidden className="mx-auto h-12 w-12" />
+          <img src={logo} alt="" aria-hidden className="mx-auto h-12 w-12 object-contain" />
           <p className="mt-3 font-mono text-xs uppercase tracking-[0.3em] text-muted-foreground">
             Total balance
           </p>

@@ -9,6 +9,7 @@
 - [x] Direct entry verified with unlocked unfunded wallet on phone and desktop: real new-customer status read, Bridge terms visible, zero stablecoin provider buttons or TSD popup; 286 wallet tests pass, build OK; audit handoff prepared.
 - [ ] Live identity/bank/settlement acceptance and publication require Bobby's own approvals and independent audit; no funds test authorized.
 ## Homepage tile imagery (Dec 9)
+- [x] Bobby asked for the Find your cause tile to show a youth group raising money: replaced the food-pantry picture with a little league team at a bake-sale fundraiser.
 - [x] Replace the two icon panels and repeated gathering picture with separate content-matched local-shop, cause-volunteer and community-gathering images; uploaded screenshot confirms the three Life together tiles.
 - [x] All three images load at phone (393px) and desktop (1081px) widths; crops inspected, no horizontal overflow or browser errors, build OK; review handoff prepared. Publication requires independent audit approval.
 ## iPhone installed-app startup (Dec 6)

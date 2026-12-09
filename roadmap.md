@@ -122,3 +122,10 @@
 - [x] Dec 9 review follow-ups (R2–R4): popup route stops creating bank details once one-tap delivery is configured; TSD nonce needs an existing Bridge account; old `pop-wallet` automatic setup retired.
 - [ ] Ask TSD: is the one-tap landing address the same as the popup (member inbox) address for the same wallet?
 - [ ] Real member/popup/Bridge ID-check and bank-detail acceptance needs Bobby's unlocked wallet and hosted identity approval; no customer created or money sent. Independent audit approval remains required before publication and funded testing.
+
+## Auditor follow-up small fixes (Dec 9)
+- [x] Bridge approved-wallet list and used-request log: outside roles revoked
+- [x] One-tap button offered to wallets with popup-made bank details
+- [x] README lists src/lib/bridge instead of the removed tsd-partner files
+- [ ] Waiting on TSD: same landing address on both routes; networks list layout
+- [ ] Waiting on Bridge: USDC delivery to TSD address allowed

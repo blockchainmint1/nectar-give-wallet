@@ -43,6 +43,13 @@
       "when": 1796780923020,
       "tag": "0005_bridge_pilot_and_single_use",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796828282986,
+      "tag": "0006_bridge_tables_revoke_public_roles",
+      "breakpoints": true
     }
   ]
 }

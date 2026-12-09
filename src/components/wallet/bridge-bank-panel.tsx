@@ -11,7 +11,7 @@ import { bridgeReceive, bridgeReceiveNonce, bridgeStart, bridgeStatus, bridgeTos
 import { receivingMessage, registeredForWallet } from "@/lib/bridge/tsd-receiving";
 import { derivePrivateKey } from "@/lib/wallet/sign";
 import { signTxcMessage, verifyTxcMessage } from "@/lib/wallet/txc-message";
-import { canShowBankInstructions, KYC_CHANNEL } from "@/lib/bridge/bridge-presentation";
+import { canShowBankInstructions, KYC_CHANNEL, offerOneTap } from "@/lib/bridge/bridge-presentation";
 
 const kycReturnUrl = () => `${window.location.origin}/bridge-return?kyc=1`;
 
@@ -129,7 +129,7 @@ export function BridgeBankPanel({ depositAddress, rail, onConnect, connecting = 
   const copy = (v: string, label: string) => { void navigator.clipboard.writeText(v); toast.success(`${label} copied`); };
 
   const showInstructions = st?.stage === "ready" && !st.destinationChanged && (canShowBankInstructions(depositAddress, rail, st.destination, st.rail, st.destinationChanged) || registeredForWallet(st.receivingDestination, address));
-  const auto = st?.stage === "needs-tsd" && st.auto;
+  const auto = offerOneTap(st ?? null, Boolean(showInstructions));
   const needsConnection = st?.stage === "needs-tsd" || (st?.stage === "ready" && !showInstructions);
 
   return <section className="space-y-3">

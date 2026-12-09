@@ -128,7 +128,7 @@ src/
 │   ├── nectarpay*.ts       Signed NectarPay proxy (stickers, QR lookup, claims)
 │   ├── pop-claim.server.ts POP reward claims and minting
 │   ├── nfc-card.server.ts  Card pocket keys and tap-to-pay
-│   └── tsd-partner*.ts     TSD bridge top-ups
+│   └── bridge/             Bridge bank top-ups, receiving-only TSD delivery
 ├── components/             UI, including wallet sheets and dialogs
 └── styles.css              Brand tokens (colors, fonts, effects)
 supabase/migrations/        Database schema history (72 migrations)

@@ -84,7 +84,7 @@ export const bridgeStatus = createServerFn({ method: "POST" })
       // A changed landing address means these bank details must not be used: withhold them.
       const va = changed ? null : await bridge<{ source_deposit_instructions?: Record<string, unknown> }>(
         `/customers/${encodeURIComponent(row.customer_id)}/virtual_accounts/${encodeURIComponent(row.virtual_account_id)}`);
-      return { stage: "ready" as const, instructions: va ? toInstructions(va.source_deposit_instructions) : null, destination: row.destination_address, rail: row.destination_rail, destinationChanged: changed, receivingDestination: row.receiving_destination, limits: null as Limits | null };
+      return { stage: "ready" as const, instructions: va ? toInstructions(va.source_deposit_instructions) : null, destination: row.destination_address, rail: row.destination_rail, destinationChanged: changed, receivingDestination: row.receiving_destination, limits: null as Limits | null, auto };
     }
     // Once one-tap delivery is configured it is the only route that creates bank details.
     if (!popupMayCreate(auto, b.depositAddress, b.rail)) return { stage: "needs-tsd" as const, auto };
@@ -94,7 +94,7 @@ export const bridgeStatus = createServerFn({ method: "POST" })
         body: { source: { currency: "usd" }, destination: { currency: "usdc", payment_rail: b.rail, address: b.depositAddress } },
       });
     await sb.from("bridge_customers").update({ virtual_account_id: va.id, destination_address: b.depositAddress, destination_rail: b.rail, updated_at: new Date().toISOString() }).eq("owner_address", data.owner);
-    return { stage: "ready" as const, instructions: toInstructions(va.source_deposit_instructions), destination: b.depositAddress as string | null, rail: b.rail as string | null, destinationChanged: false, receivingDestination: null as string | null, limits: null as Limits | null };
+    return { stage: "ready" as const, instructions: toInstructions(va.source_deposit_instructions), destination: b.depositAddress as string | null, rail: b.rail as string | null, destinationChanged: false, receivingDestination: null as string | null, limits: null as Limits | null, auto };
   });
 
 /** One-time nonce from TSD Bridge for the wallet's receiving-only approval. */
@@ -149,7 +149,7 @@ export const bridgeReceive = createServerFn({ method: "POST" })
         if (error) return no("Couldn't save your receiving wallet. Try again.");
       }
       const va = await bridge<{ source_deposit_instructions?: Record<string, unknown> }>(`/customers/${cust}/virtual_accounts/${encodeURIComponent(row.virtual_account_id)}`);
-      return { stage: "ready" as const, instructions: toInstructions(va.source_deposit_instructions), destination: row.destination_address, rail: row.destination_rail, destinationChanged: false, receivingDestination: b.destination as string | null, limits: limits as Limits | null };
+      return { stage: "ready" as const, instructions: toInstructions(va.source_deposit_instructions), destination: row.destination_address, rail: row.destination_rail, destinationChanged: false, receivingDestination: b.destination as string | null, limits: limits as Limits | null, auto: true };
     }
     const va = await bridge<{ id: string; source_deposit_instructions?: Record<string, unknown> }>(`/customers/${cust}/virtual_accounts`, {
       method: "POST", idem: `nectargive-va-${data.owner}`,
@@ -157,5 +157,5 @@ export const bridgeReceive = createServerFn({ method: "POST" })
     });
     const { error } = await sb.from("bridge_customers").update({ virtual_account_id: va.id, destination_address: reg.depositAddress, destination_rail: reg.rail, receiving_destination: b.destination, updated_at: new Date().toISOString() }).eq("owner_address", data.owner);
     if (error) return no("Couldn't save your bank details. Try again.");
-    return { stage: "ready" as const, instructions: toInstructions(va.source_deposit_instructions), destination: reg.depositAddress as string | null, rail: reg.rail as string | null, destinationChanged: false, receivingDestination: b.destination as string | null, limits: limits as Limits | null };
+    return { stage: "ready" as const, instructions: toInstructions(va.source_deposit_instructions), destination: reg.depositAddress as string | null, rail: reg.rail as string | null, destinationChanged: false, receivingDestination: b.destination as string | null, limits: limits as Limits | null, auto: true };
   });

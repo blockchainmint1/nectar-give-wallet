@@ -12,7 +12,9 @@ function key(): string {
 export async function bridge<T>(path: string, init: { method?: string; body?: unknown; idem?: string } = {}): Promise<T> {
   const headers: Record<string, string> = { "Api-Key": key(), Accept: "application/json" };
   if (init.body !== undefined) headers["Content-Type"] = "application/json";
-  if (init.method === "POST") headers["Idempotency-Key"] = init.idem ?? crypto.randomUUID();
+  // The key follows the request body, so a corrected retry is a new request
+  // while an identical retry is still safely de-duplicated.
+  if (init.method === "POST") headers["Idempotency-Key"] = init.idem ? await idemKey(init.idem, init.body) : crypto.randomUUID();
   const res = await fetch(`${API}${path}`, {
     method: init.method ?? "GET", headers,
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
@@ -43,21 +45,77 @@ export function toInstructions(i: Record<string, unknown> | undefined): DepositI
   };
 }
 
-const RETURN_ORIGINS = ["https://wallet.give.nectar-pay.com", "https://nectar-give-wallet.lovable.app", "http://localhost:8080"];
+// Our own addresses only. Any other *.lovable.app site is someone else's.
+const RETURN_ORIGINS = [
+  "https://wallet.give.nectar-pay.com", "https://nectar-give-wallet.lovable.app",
+  "https://id-preview--c7bb009f-8558-4091-867b-65807fa0748b.lovable.app", "http://localhost:8080",
+];
 
 /** Only our own /bridge-return page may be used as a return address. */
 export function allowedReturnUrl(returnUrl: string): string {
   const u = new URL(returnUrl);
-  const ok = RETURN_ORIGINS.includes(u.origin) || (u.protocol === "https:" && u.hostname.endsWith(".lovable.app"));
-  if (!ok || u.pathname !== "/bridge-return") throw new Error("Unexpected return page");
+  if (!RETURN_ORIGINS.includes(u.origin) || u.pathname !== "/bridge-return") throw new Error("Unexpected return page");
   return u.toString();
 }
 
-/** Bridge's hosted identity check sends the person back to our return page when it finishes. */
-export function kycLinkWithReturn(kycUrl: string, returnUrl: string | undefined): string {
+/** True only for bridge.xyz itself or one of its subdomains, over https. */
+export function isBridgeHost(u: URL): boolean {
+  return u.protocol === "https:" && (u.hostname === "bridge.xyz" || u.hostname.endsWith(".bridge.xyz"));
+}
+
+/** Bridge's identity link is used exactly as returned; the host check is a defence only. */
+export function checkedKycLink(kycUrl: string): string {
   const u = new URL(kycUrl);
-  const host = u.hostname;
-  if (u.protocol !== "https:" || !(host === "bridge.withpersona.com" || host === "bridge.xyz" || host.endsWith(".bridge.xyz"))) throw new Error("Unexpected Bridge link");
-  if (returnUrl) u.searchParams.set("redirect-uri", allowedReturnUrl(returnUrl));
-  return u.toString();
+  if (!(isBridgeHost(u) || (u.protocol === "https:" && u.hostname === "bridge.withpersona.com"))) throw new Error("Unexpected Bridge link");
+  return kycUrl;
+}
+
+/** Path that asks Bridge for an identity link which returns to our own page. */
+export function kycLinkPath(customerId: string, returnUrl: string | undefined): string {
+  const q = returnUrl ? `?redirect_uri=${encodeURIComponent(allowedReturnUrl(returnUrl))}` : "";
+  return `/customers/${encodeURIComponent(customerId)}/kyc_link${q}`;
+}
+
+export async function idemKey(prefix: string, body: unknown): Promise<string> {
+  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(body ?? null))));
+  return `${prefix}-${Array.from(d.slice(0, 12), (b) => b.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/** Bank pay-in needs more than a verified identity: the customer must not be
+ *  restricted and Bridge must have approved its "base" (US dollar) endorsement. */
+export type CustomerGate = "blocked" | "verifying" | "ready";
+export function customerGate(c: { status?: unknown; endorsements?: unknown }): CustomerGate {
+  const status = typeof c.status === "string" ? c.status : "";
+  if (["rejected", "offboarded", "paused", "deposits_restricted"].includes(status)) return "blocked";
+  if (status !== "active") return "verifying";
+  const base = Array.isArray(c.endorsements)
+    ? (c.endorsements as unknown[]).find((e) => (e as { name?: unknown } | null)?.name === "base") as { status?: unknown } | undefined
+    : undefined;
+  return base?.status === "approved" ? "ready" : "verifying";
+}
+
+/** Pilot: only approved wallets (or ones already signed up) may start with Bridge. */
+export const BRIDGE_PILOT_ONLY = true;
+/** Ceiling on brand-new Bridge sign-ups across all wallets in any 24 hours. */
+export const DAILY_NEW_CUSTOMER_CAP = 25;
+export function underDailyCap(createdLast24h: number | null): boolean {
+  return createdLast24h !== null && createdLast24h < DAILY_NEW_CUSTOMER_CAP;
+}
+
+type Env = { owner: string; ts: number; action: string; body: string; sig: string };
+/** Verify the owner's signed request and burn it: each one works exactly once. */
+export async function openEnvelope(data: Env, action: string) {
+  const s = await import("@/lib/nfc-card.server");
+  s.verifyOwner(data, action);
+  const sb = await s.admin();
+  const { error } = await sb.from("bridge_used_envelopes").insert({ sig: data.sig });
+  if (error) throw new Error(error.code === "23505" ? "That request was already used. Please try again." : "Couldn't check that request. Please try again.");
+  if (Math.random() < 0.05) await sb.from("bridge_used_envelopes").delete().lt("used_at", new Date(Date.now() - 15 * 60_000).toISOString());
+  return sb;
+}
+
+export async function pilotAllowed(sb: Awaited<ReturnType<typeof openEnvelope>>, owner: string, hasCustomer: boolean): Promise<boolean> {
+  if (!BRIDGE_PILOT_ONLY || hasCustomer) return true;
+  const { data } = await sb.from("bridge_pilot_wallets").select("owner_address").eq("owner_address", owner).maybeSingle();
+  return Boolean(data);
 }

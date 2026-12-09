@@ -1,4 +1,9 @@
 # Roadmap
+## Bridge audit fixes (Dec 9)
+- [x] Accepted and done: M2 (pay-in approval + restricted), L7 (retry keys), H1 (withhold on change, no re-point), M4 (single-use requests), L5/L6/N3 (exact hosts), N1 (return address asked of Bridge), N2 (no navigating away), M3 (approved wallets + daily cap of 25).
+- [ ] Bobby: ask Bridge whether delivering USDC to TSD's address is allowed and whether travel-rule details are needed (L10); Bridge's fee and whether NectarGIVE takes one (L9); TSD's written word that landing addresses never change.
+- [ ] Bobby: name the wallets to approve for the pilot, and confirm the daily ceiling (25 is a placeholder).
+- [ ] Not verified live: Bridge's return to the wallet after the identity check (N1) — needs a real identity run.
 ## Seamless Bridge-to-wallet delivery (Dec 9)
 - [x] Return to the wallet after Bridge's identity check: return address added to the identity link (own /bridge-return page only), wallet closes the check window and refreshes; opener link to the identity site is cut.
 - [x] Wallet side of TSD's receiving-only contract (handoff 183d585) built and kept inert: one-tap "Get my bank details", strict reply checks, permanent wallet binding; 7 new tests.

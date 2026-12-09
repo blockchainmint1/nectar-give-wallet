@@ -12,18 +12,21 @@ const Envelope = z.object({
 const Evm = z.string().regex(/^0x[0-9a-fA-F]{40}$/);
 type Limits = { minUsd: number; maxUsd: number; feeBps: number };
 
+const PILOT = "Bridge Topup is open to approved wallets only for now.";
+
 /** Step 1: a Bridge terms link that returns to our page with the agreement id. */
 export const bridgeTosLink = createServerFn({ method: "POST" })
   .inputValidator((d) => Envelope.parse(d))
   .handler(async ({ data }) => {
-    const s = await import("@/lib/nfc-card.server");
-    s.verifyOwner(data, "bridge-tos");
+    const { bridge, allowedReturnUrl, isBridgeHost, openEnvelope, pilotAllowed } = await import("./bridge.server");
+    const sb = await openEnvelope(data, "bridge-tos");
     const { returnUrl } = z.object({ returnUrl: z.string().url().max(200) }).parse(JSON.parse(data.body));
-    const { bridge, allowedReturnUrl } = await import("./bridge.server");
     allowedReturnUrl(returnUrl);
+    const { data: row } = await sb.from("bridge_customers").select("customer_id").eq("owner_address", data.owner).maybeSingle();
+    if (!(await pilotAllowed(sb, data.owner, Boolean(row)))) throw new Error(PILOT);
     const r = await bridge<{ url: string }>("/customers/tos_links", { method: "POST" });
     const u = new URL(r.url);
-    if (u.protocol !== "https:" || !u.hostname.endsWith("bridge.xyz")) throw new Error("Unexpected Bridge link");
+    if (!isBridgeHost(u)) throw new Error("Unexpected Bridge link");
     u.searchParams.set("redirect_uri", returnUrl);
     return { url: u.toString() };
   });
@@ -32,18 +35,19 @@ export const bridgeTosLink = createServerFn({ method: "POST" })
 export const bridgeStart = createServerFn({ method: "POST" })
   .inputValidator((d) => Envelope.parse(d))
   .handler(async ({ data }) => {
-    const s = await import("@/lib/nfc-card.server");
-    s.verifyOwner(data, "bridge-start");
+    const { bridge, checkedKycLink, kycLinkPath, openEnvelope, pilotAllowed, underDailyCap } = await import("./bridge.server");
+    const sb = await openEnvelope(data, "bridge-start");
     const b = z.object({
       firstName: z.string().trim().min(1).max(80), lastName: z.string().trim().min(1).max(80),
       email: z.string().trim().email().max(160), agreementId: z.string().uuid(),
       returnUrl: z.string().url().max(200).optional(),
     }).parse(JSON.parse(data.body));
-    const { bridge, kycLinkWithReturn } = await import("./bridge.server");
-    const sb = await s.admin();
     const { data: row } = await sb.from("bridge_customers").select("customer_id").eq("owner_address", data.owner).maybeSingle();
     let id = row?.customer_id;
     if (!id) {
+      if (!(await pilotAllowed(sb, data.owner, false))) throw new Error(PILOT);
+      const { count } = await sb.from("bridge_customers").select("owner_address", { count: "exact", head: true }).gt("created_at", new Date(Date.now() - 86_400_000).toISOString());
+      if (!underDailyCap(count)) throw new Error("Bridge sign-ups are full for today. Please try again tomorrow.");
       const c = await bridge<{ id: string }>("/customers", {
         method: "POST", idem: `nectargive-${data.owner}`,
         body: { type: "individual", first_name: b.firstName, last_name: b.lastName, email: b.email, signed_agreement_id: b.agreementId },
@@ -52,35 +56,35 @@ export const bridgeStart = createServerFn({ method: "POST" })
       const { error } = await sb.from("bridge_customers").insert({ owner_address: data.owner, customer_id: id });
       if (error) throw new Error("Couldn't save your Bridge account");
     }
-    const k = await bridge<{ url: string }>(`/customers/${encodeURIComponent(id)}/kyc_link`);
-    return { kycUrl: kycLinkWithReturn(k.url, b.returnUrl) };
+    const k = await bridge<{ url: string }>(kycLinkPath(id, b.returnUrl));
+    return { kycUrl: checkedKycLink(k.url) };
   });
 
-/** Step 3: status; once verified, create (once) the bank account that delivers USDC to TSD. */
+/** Step 3: status; once Bridge approves bank pay-in, create (once) the bank account that delivers USDC to TSD. */
 export const bridgeStatus = createServerFn({ method: "POST" })
   .inputValidator((d) => Envelope.parse(d))
   .handler(async ({ data }) => {
-    const s = await import("@/lib/nfc-card.server");
-    s.verifyOwner(data, "bridge-status");
+    const { bridge, toInstructions, checkedKycLink, kycLinkPath, customerGate, openEnvelope, pilotAllowed } = await import("./bridge.server");
+    const sb = await openEnvelope(data, "bridge-status");
     const b = z.object({ depositAddress: Evm.nullable(), rail: z.enum(["base", "ethereum"]).nullable(), returnUrl: z.string().url().max(200).optional() }).parse(JSON.parse(data.body));
-    const { bridge, toInstructions, kycLinkWithReturn } = await import("./bridge.server");
     const { receivingConfigured } = await import("./tsd-receiving.server");
     const auto = receivingConfigured();
-    const sb = await s.admin();
     const { data: row } = await sb.from("bridge_customers").select("*").eq("owner_address", data.owner).maybeSingle();
-    if (!row) return { stage: "new" as const };
-    const c = await bridge<{ status?: string }>(`/customers/${encodeURIComponent(row.customer_id)}`);
+    if (!row) return { stage: "new" as const, allowed: await pilotAllowed(sb, data.owner, false), pilotCode: data.owner };
+    const c = await bridge<{ status?: string; endorsements?: unknown }>(`/customers/${encodeURIComponent(row.customer_id)}`);
     const status = c.status ?? "unknown";
-    if (status !== "active") {
-      if (["rejected", "offboarded", "paused"].includes(status)) return { stage: "blocked" as const, status };
-      const k = await bridge<{ url: string }>(`/customers/${encodeURIComponent(row.customer_id)}/kyc_link`).catch(() => null);
-      return { stage: "verifying" as const, status, kycUrl: k ? kycLinkWithReturn(k.url, b.returnUrl) : null };
+    const gate = customerGate(c);
+    if (gate === "blocked") return { stage: "blocked" as const, status };
+    if (gate === "verifying") {
+      const k = await bridge<{ url: string }>(kycLinkPath(row.customer_id, b.returnUrl)).catch(() => null);
+      return { stage: "verifying" as const, status: status === "active" ? "bank_transfers_awaiting_approval" : status, kycUrl: k ? checkedKycLink(k.url) : null };
     }
     if (row.virtual_account_id) {
-      const va = await bridge<{ source_deposit_instructions?: Record<string, unknown> }>(
+      const changed = Boolean(b.depositAddress && b.depositAddress.toLowerCase() !== (row.destination_address ?? "").toLowerCase());
+      // A changed landing address means these bank details must not be used: withhold them.
+      const va = changed ? null : await bridge<{ source_deposit_instructions?: Record<string, unknown> }>(
         `/customers/${encodeURIComponent(row.customer_id)}/virtual_accounts/${encodeURIComponent(row.virtual_account_id)}`);
-      const changed = b.depositAddress && b.depositAddress.toLowerCase() !== (row.destination_address ?? "").toLowerCase();
-      return { stage: "ready" as const, instructions: toInstructions(va.source_deposit_instructions), destination: row.destination_address, rail: row.destination_rail, destinationChanged: Boolean(changed), receivingDestination: row.receiving_destination, limits: null as Limits | null };
+      return { stage: "ready" as const, instructions: va ? toInstructions(va.source_deposit_instructions) : null, destination: row.destination_address, rail: row.destination_rail, destinationChanged: changed, receivingDestination: row.receiving_destination, limits: null as Limits | null };
     }
     if (!b.depositAddress || !b.rail) return { stage: "needs-tsd" as const, auto };
     const va = await bridge<{ id: string; source_deposit_instructions?: Record<string, unknown> }>(
@@ -96,8 +100,8 @@ export const bridgeStatus = createServerFn({ method: "POST" })
 export const bridgeReceiveNonce = createServerFn({ method: "POST" })
   .inputValidator((d) => Envelope.parse(d))
   .handler(async ({ data }) => {
-    const s = await import("@/lib/nfc-card.server");
-    s.verifyOwner(data, "bridge-receive-nonce");
+    const { openEnvelope } = await import("./bridge.server");
+    await openEnvelope(data, "bridge-receive-nonce");
     const { getReceivingNonce } = await import("./tsd-receiving.server");
     return getReceivingNonce();
   });
@@ -108,8 +112,8 @@ export const bridgeReceiveNonce = createServerFn({ method: "POST" })
 export const bridgeReceive = createServerFn({ method: "POST" })
   .inputValidator((d) => Envelope.parse(d))
   .handler(async ({ data }) => {
-    const s = await import("@/lib/nfc-card.server");
-    s.verifyOwner(data, "bridge-receive");
+    const { bridge, toInstructions, customerGate, openEnvelope } = await import("./bridge.server");
+    const sb = await openEnvelope(data, "bridge-receive");
     const no = (reason: string) => ({ stage: "unavailable" as const, reason });
     const b = z.object({
       destination: Addr, nonce: z.string().regex(/^[A-Za-z0-9_-]{8,128}$/),
@@ -121,14 +125,12 @@ export const bridgeReceive = createServerFn({ method: "POST" })
     const message = receivingMessage(b.destination, b.nonce, b.issuedAt);
     const { verifyTxcMessage } = await import("@/lib/wallet/txc-message");
     if (!verifyTxcMessage(b.destination, message, b.signature)) return no("Your wallet's approval didn't check out. Try again.");
-    const { bridge, toInstructions } = await import("./bridge.server");
-    const sb = await s.admin();
     const { data: row } = await sb.from("bridge_customers").select("*").eq("owner_address", data.owner).maybeSingle();
     if (!row) return no("Finish Bridge's identity check first.");
     // Saved bank details stay bound to their wallet for good; never repoint.
     if (row.receiving_destination && row.receiving_destination !== b.destination) return no("These bank details belong to a different wallet.");
-    const c = await bridge<{ status?: string }>(`/customers/${encodeURIComponent(row.customer_id)}`);
-    if (c.status !== "active") return no("Finish Bridge's identity check first.");
+    const c = await bridge<{ status?: string; endorsements?: unknown }>(`/customers/${encodeURIComponent(row.customer_id)}`);
+    if (customerGate(c) !== "ready") return no("Bridge hasn't approved bank transfers for this account yet.");
     const { registerReceiving } = await import("./tsd-receiving.server");
     const reg = await registerReceiving({ ...b, message });
     if (!reg.ok) return no(reg.reason);

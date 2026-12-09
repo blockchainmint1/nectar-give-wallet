@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowedReturnUrl, kycLinkWithReturn, toInstructions } from "./bridge.server";
+import { allowedReturnUrl, checkedKycLink, customerGate, DAILY_NEW_CUSTOMER_CAP, idemKey, isBridgeHost, kycLinkPath, toInstructions, underDailyCap } from "./bridge.server";
 
 describe("Bridge deposit instructions", () => {
   it("returns nothing when account or routing number is missing", () => {
@@ -12,18 +12,53 @@ describe("Bridge deposit instructions", () => {
 
 describe("Bridge identity-check return address", () => {
   const back = "https://wallet.give.nectar-pay.com/bridge-return?kyc=1";
-  it("adds our return page to Bridge's identity link", () => {
-    const u = new URL(kycLinkWithReturn("https://bridge.withpersona.com/verify?reference-id=x", back));
-    expect(u.searchParams.get("redirect-uri")).toBe(back);
-    expect(u.searchParams.get("reference-id")).toBe("x");
+  it("asks Bridge for the return address and leaves its link untouched", () => {
+    expect(kycLinkPath("cust 1", back)).toBe(`/customers/cust%201/kyc_link?redirect_uri=${encodeURIComponent(back)}`);
+    expect(kycLinkPath("c", undefined)).toBe("/customers/c/kyc_link");
+    const link = "https://bridge.withpersona.com/verify?reference-id=x";
+    expect(checkedKycLink(link)).toBe(link);
   });
   it("refuses a return address on another site or page", () => {
     expect(() => allowedReturnUrl("https://evil.example/bridge-return")).toThrow();
     expect(() => allowedReturnUrl("https://wallet.give.nectar-pay.com/wallet")).toThrow();
     expect(() => allowedReturnUrl("https://wallet.give.nectar-pay.com.evil.example/bridge-return")).toThrow();
+    expect(() => kycLinkPath("c", "https://evil.example/bridge-return")).toThrow();
   });
-  it("refuses an identity link that is not Bridge's", () => {
-    expect(() => kycLinkWithReturn("https://withpersona.com.evil.example/verify", back)).toThrow();
-    expect(() => kycLinkWithReturn("http://bridge.withpersona.com/verify", back)).toThrow();
+  it("accepts only our own lovable.app addresses, not anyone's", () => {
+    expect(() => allowedReturnUrl("https://someone-else.lovable.app/bridge-return")).toThrow();
+    expect(allowedReturnUrl("https://id-preview--c7bb009f-8558-4091-867b-65807fa0748b.lovable.app/bridge-return")).toContain("/bridge-return");
+  });
+  it("refuses links that are not Bridge's", () => {
+    expect(() => checkedKycLink("https://withpersona.com.evil.example/verify")).toThrow();
+    expect(() => checkedKycLink("http://bridge.withpersona.com/verify")).toThrow();
+    expect(isBridgeHost(new URL("https://notbridge.xyz/tos"))).toBe(false);
+    expect(isBridgeHost(new URL("https://dashboard.bridge.xyz/tos"))).toBe(true);
+  });
+});
+
+describe("Bridge bank pay-in readiness", () => {
+  const base = (status: string) => [{ name: "base", status }];
+  it("needs an approved base endorsement, not just a verified identity", () => {
+    expect(customerGate({ status: "active" })).toBe("verifying");
+    expect(customerGate({ status: "active", endorsements: base("incomplete") })).toBe("verifying");
+    expect(customerGate({ status: "active", endorsements: [{ name: "sepa", status: "approved" }] })).toBe("verifying");
+    expect(customerGate({ status: "active", endorsements: base("approved") })).toBe("ready");
+  });
+  it("blocks restricted, rejected, paused and offboarded customers", () => {
+    for (const s of ["deposits_restricted", "rejected", "paused", "offboarded"]) expect(customerGate({ status: s, endorsements: base("approved") })).toBe("blocked");
+    expect(customerGate({ status: "under_review", endorsements: base("approved") })).toBe("verifying");
+  });
+});
+
+describe("Bridge retries and sign-up limits", () => {
+  it("changes the retry key when the details change, and only then", async () => {
+    const a = await idemKey("nectargive-T1", { email: "a@x.com" });
+    expect(a).toBe(await idemKey("nectargive-T1", { email: "a@x.com" }));
+    expect(a).not.toBe(await idemKey("nectargive-T1", { email: "b@x.com" }));
+  });
+  it("stops new sign-ups at the daily ceiling or when the count is unknown", () => {
+    expect(underDailyCap(DAILY_NEW_CUSTOMER_CAP - 1)).toBe(true);
+    expect(underDailyCap(DAILY_NEW_CUSTOMER_CAP)).toBe(false);
+    expect(underDailyCap(null)).toBe(false);
   });
 });

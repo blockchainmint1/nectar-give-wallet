@@ -206,6 +206,41 @@ export type Database = {
         }
         Relationships: []
       }
+      bridge_pilot_wallets: {
+        Row: {
+          created_at: string
+          note: string | null
+          owner_address: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          note?: string | null
+          owner_address: string
+        }
+        Update: {
+          created_at?: string
+          note?: string | null
+          owner_address?: string
+        }
+        Relationships: []
+      }
+      bridge_used_envelopes: {
+        Row: {
+          sig: string
+          used_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          sig: string
+          used_at?: string
+        }
+        Update: {
+          sig?: string
+          used_at?: string
+        }
+        Relationships: []
+      }
       checkin_adjustments: {
         Row: {
           actor_id: string

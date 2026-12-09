@@ -31,7 +31,8 @@ export function pocketKeyHex(mnemonic: string, index: number): string {
 export function ownerEnvelope(mnemonic: string, action: "link" | "list" | "update" | "kill" | "give-set" | "give-get" | "bridge-tos" | "bridge-start" | "bridge-status" | "bridge-receive-nonce" | "bridge-receive", body: object) {
   const owner = deriveTxcAddressAtPath(mnemonic, NFC_OWNER_PATH);
   const ts = Math.floor(Date.now() / 1000);
-  const b = JSON.stringify(body);
+  // Bridge requests are single-use on the server, so each one carries a fresh random tag.
+  const b = JSON.stringify(action.startsWith("bridge-") ? { ...body, n: crypto.randomUUID() } : body);
   const sig = signTxcMessage(derivePrivateKeyAtPath(mnemonic, NFC_OWNER_PATH), `cp-card|${action}|${ts}|${b}`);
   return { owner, ts, action, body: b, sig };
 }

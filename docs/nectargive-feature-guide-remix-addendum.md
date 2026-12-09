@@ -106,3 +106,12 @@ November 25, 2026. This addendum supersedes the source wallet's LIVE labels and 
 - Today: nothing changes on screen. TSD Bridge has not switched on its side, so the existing "Connect TSD receiving account" window is still the way through.
 - Safety: bank details are created only from TSD's complete, verified answer for that exact wallet, and are shown only to that wallet. They are never moved to another wallet.
 - Support note: if someone sees "Automatic TSD delivery isn't switched on yet", they should use the Connect button shown beneath it.
+
+## December 9 — Bridge Topup safety updates after the independent review
+
+- Pilot: only approved wallets can start a new Bridge sign-up. Anyone else sees "open to approved wallets only" with a wallet code and a Copy button; they send that code to NectarGIVE to be added. Wallets already signed up carry on as before.
+- A ceiling on new sign-ups per day is in place for when the pilot opens up.
+- "Verified" is not the last step: bank details appear only after Bridge also approves bank transfers for the account. Until then the screen says Bridge is still approving bank transfers.
+- If a browser blocks the identity window, the wallet now asks the person to allow pop-ups and tap again instead of leaving the wallet (which used to lock it).
+- If the delivery address behind saved bank details ever changes, the bank details are hidden and a "don't send money" warning shows.
+

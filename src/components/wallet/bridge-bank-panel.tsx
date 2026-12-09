@@ -79,7 +79,8 @@ export function BridgeBankPanel({ depositAddress, rail, onConnect, connecting = 
 
   function continueKyc(url: string) {
     const w = openKycWindow();
-    if (w) w.location.href = url; else window.location.assign(url);
+    // Never send this wallet page away: that would lock the wallet.
+    if (w) w.location.href = url; else setErr("Your browser blocked the identity window. Allow pop-ups for this site, then tap again.");
   }
 
   async function openTerms() {
@@ -100,7 +101,7 @@ export function BridgeBankPanel({ depositAddress, rail, onConnect, connecting = 
     setBusy(true); setErr(null);
     try {
       const r = await start({ data: ownerEnvelope(mnemonic, "bridge-start", { ...form, agreementId, returnUrl: kycReturnUrl() }) });
-      if (w) w.location.href = r.kycUrl; else window.location.assign(r.kycUrl);
+      if (w) w.location.href = r.kycUrl;
       await refresh();
     } catch (e) { w?.close(); setErr(e instanceof Error ? e.message : "Couldn't start verification"); setBusy(false); }
   }
@@ -137,8 +138,13 @@ export function BridgeBankPanel({ depositAddress, rail, onConnect, connecting = 
     {err && <p role="alert" className="rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-destructive">{err}</p>}
     {!st && busy && <Loader2 className="h-5 w-5 animate-spin" />}
 
-    {st?.stage === "new" && !agreementId && <Button className="h-12 w-full rounded-full" disabled={busy} onClick={openTerms}>Step 1 · Accept Bridge's terms <ExternalLink className="ml-2 h-4 w-4" /></Button>}
-    {st?.stage === "new" && agreementId && <div className="space-y-3">
+    {st?.stage === "new" && !st.allowed && <div role="status" className="space-y-2 rounded-lg border border-border bg-muted p-3">
+      <p>Bridge Topup is open to approved wallets only for now. To be added, share this wallet code with NectarGIVE:</p>
+      <p className="break-all font-mono text-xs">{st.pilotCode}</p>
+      <Button variant="outline" className="w-full rounded-full" onClick={() => copy(st.pilotCode, "Wallet code")}><Copy className="mr-2 h-4 w-4" />Copy wallet code</Button>
+    </div>}
+    {st?.stage === "new" && st.allowed && !agreementId && <Button className="h-12 w-full rounded-full" disabled={busy} onClick={openTerms}>Step 1 · Accept Bridge's terms <ExternalLink className="ml-2 h-4 w-4" /></Button>}
+    {st?.stage === "new" && st.allowed && agreementId && <div className="space-y-3">
       <p>Step 2 · Your legal name and email, as on your ID. Bridge checks your identity on its own secure page next.</p>
       <div className="grid grid-cols-2 gap-2">
         <div><Label htmlFor="b-first">First name</Label><Input id="b-first" autoComplete="given-name" value={form.firstName} onChange={e => setForm({ ...form, firstName: e.target.value })} /></div>
@@ -149,7 +155,7 @@ export function BridgeBankPanel({ depositAddress, rail, onConnect, connecting = 
     </div>}
 
     {st?.stage === "verifying" && <div className="space-y-2">
-      <p role="status">Bridge is checking your identity ({st.status.replace(/_/g, " ")}). This usually takes a minute or two.</p>
+      <p role="status">{st.status === "bank_transfers_awaiting_approval" ? "Your identity is verified. Bridge is still approving bank transfers for your account — check again shortly." : `Bridge is checking your identity (${st.status.replace(/_/g, " ")}). This usually takes a minute or two.`}</p>
       {st.kycUrl && <Button variant="outline" className="w-full rounded-full" onClick={() => { if (st.kycUrl) continueKyc(st.kycUrl); }}>Continue identity check <ExternalLink className="ml-2 h-4 w-4" /></Button>}
       <Button variant="ghost" className="w-full rounded-full" disabled={busy} onClick={refresh}>Check again</Button>
     </div>}

@@ -46,3 +46,18 @@ describe("TSD receiving-only registration", () => {
     expect(registeredForWallet(null, dest)).toBe(false);
   });
 });
+
+describe("TSD Bridge compatibility (26d3a8a)", () => {
+  it("dates the approval behind the server clock, never ahead", async () => {
+    const { receivingIssuedAt } = await import("./tsd-receiving");
+    const now = Date.parse("2026-12-09T16:00:00.000Z");
+    expect(receivingIssuedAt(now)).toBe("2026-12-09T15:59:55.000Z");
+    expect(Date.parse(receivingIssuedAt(now))).toBeLessThan(now);
+  });
+  it("explains a wallet TSD already knows instead of a generic failure", async () => {
+    const { reasonFor } = await import("./tsd-receiving.server");
+    expect(reasonFor(409, { error: "binding_conflict" })).toMatch(/already set up with TSD/);
+    expect(reasonFor(503, { error: "unavailable" })).toMatch(/Don't send money/);
+    expect(reasonFor(429, { error: "rate_limited" })).toMatch(/Too many tries/);
+  });
+});

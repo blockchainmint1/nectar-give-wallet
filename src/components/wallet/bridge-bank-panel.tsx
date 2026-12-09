@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { useWallet } from "@/lib/wallet/wallet-context";
 import { ownerEnvelope } from "@/lib/wallet/nfc-cards";
 import { bridgeReceive, bridgeReceiveNonce, bridgeStart, bridgeStatus, bridgeTosLink } from "@/lib/bridge/bridge.functions";
-import { receivingMessage, registeredForWallet } from "@/lib/bridge/tsd-receiving";
+import { receivingIssuedAt, receivingMessage, registeredForWallet } from "@/lib/bridge/tsd-receiving";
 import { derivePrivateKey } from "@/lib/wallet/sign";
 import { signTxcMessage, verifyTxcMessage } from "@/lib/wallet/txc-message";
 import { canShowBankInstructions, KYC_CHANNEL, offerOneTap } from "@/lib/bridge/bridge-presentation";
@@ -115,7 +115,7 @@ export function BridgeBankPanel({ depositAddress, rail, onConnect, connecting = 
     try {
       const n = await receiveNonce({ data: ownerEnvelope(mnemonic, "bridge-receive-nonce", {}) });
       if (!("nonce" in n)) { setAutoNote(n.reason); return; }
-      const issuedAt = new Date().toISOString();
+      const issuedAt = receivingIssuedAt(n.now);
       const message = receivingMessage(address, n.nonce, issuedAt);
       key = derivePrivateKey(mnemonic);
       const signature = signTxcMessage(key, message);

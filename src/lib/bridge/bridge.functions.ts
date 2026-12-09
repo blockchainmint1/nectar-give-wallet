@@ -107,7 +107,8 @@ export const bridgeReceiveNonce = createServerFn({ method: "POST" })
     const { data: row } = await sb.from("bridge_customers").select("customer_id").eq("owner_address", data.owner).maybeSingle();
     if (!row) return { reason: "Finish Bridge's identity check first." };
     const { getReceivingNonce } = await import("./tsd-receiving.server");
-    return getReceivingNonce();
+    const n = await getReceivingNonce();
+    return "nonce" in n ? { ...n, now: Date.now() } : n;
   });
 
 /** Register the wallet's own address with TSD Bridge (no popup, no member login),

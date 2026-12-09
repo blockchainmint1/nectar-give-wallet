@@ -65,8 +65,11 @@ const REASONS: Record<string, string> = {
   partner_disabled: OFF,
   bad_signature: "Your wallet's approval didn't check out. Try again.",
   replay: "That approval was already used. Try again.",
+  binding_conflict: "This wallet is already set up with TSD another way, so one-tap delivery can't be added to it. Nothing was changed.",
+  unavailable: "TSD Bridge isn't ready to receive right now. Don't send money yet.",
+  rate_limited: "Too many tries. Wait a minute and try again.",
 };
-function reasonFor(status: number, raw: unknown): string {
+export function reasonFor(status: number, raw: unknown): string {
   const code = (raw as { error?: unknown } | null)?.error;
   if (typeof code === "string" && REASONS[code]) return REASONS[code];
   if (status === 404) return OFF;

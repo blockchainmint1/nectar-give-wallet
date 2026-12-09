@@ -117,7 +117,7 @@ export const bridgeReceiveNonce = createServerFn({ method: "POST" })
 export const bridgeReceive = createServerFn({ method: "POST" })
   .inputValidator((d) => Envelope.parse(d))
   .handler(async ({ data }) => {
-    const { bridge, toInstructions, customerGate, openEnvelope } = await import("./bridge.server");
+    const { bridge, toInstructions, customerGate, openEnvelope, claimReceivingWallet, WALLET_TAKEN } = await import("./bridge.server");
     const sb = await openEnvelope(data, "bridge-receive");
     const no = (reason: string) => ({ stage: "unavailable" as const, reason });
     const b = z.object({
@@ -134,6 +134,12 @@ export const bridgeReceive = createServerFn({ method: "POST" })
     if (!row) return no("Finish Bridge's identity check first.");
     // Saved bank details stay bound to their wallet for good; never repoint.
     if (row.receiving_destination && row.receiving_destination !== b.destination) return no("These bank details belong to a different wallet.");
+    // One wallet, one Bridge identity: refuse before TSD or Bridge is asked for anything.
+    if (!row.receiving_destination) {
+      const { data: taken, error: takenErr } = await sb.from("bridge_customers").select("owner_address").eq("receiving_destination", b.destination).neq("owner_address", data.owner).limit(1);
+      if (takenErr) return no("Couldn't check your receiving wallet. Try again.");
+      if (taken.length) return no(WALLET_TAKEN);
+    }
     const c = await bridge<{ status?: string; endorsements?: unknown }>(`/customers/${encodeURIComponent(row.customer_id)}`);
     if (customerGate(c) !== "ready") return no("Bridge hasn't approved bank transfers for this account yet.");
     const { registerReceiving } = await import("./tsd-receiving.server");
@@ -146,11 +152,17 @@ export const bridgeReceive = createServerFn({ method: "POST" })
         (row.destination_rail === "base" || row.destination_rail === "ethereum") && reg.rails.includes(row.destination_rail);
       if (!same) return no("Your saved bank details point somewhere else. Don't send money — contact support.");
       if (!row.receiving_destination) {
-        const { error } = await sb.from("bridge_customers").update({ receiving_destination: b.destination, updated_at: new Date().toISOString() }).eq("owner_address", data.owner);
-        if (error) return no("Couldn't save your receiving wallet. Try again.");
+        const refused = await claimReceivingWallet(sb, data.owner, b.destination);
+        if (refused) return no(refused);
       }
       const va = await bridge<{ source_deposit_instructions?: Record<string, unknown> }>(`/customers/${cust}/virtual_accounts/${encodeURIComponent(row.virtual_account_id)}`);
       return { stage: "ready" as const, instructions: toInstructions(va.source_deposit_instructions), destination: row.destination_address, rail: row.destination_rail, destinationChanged: false, receivingDestination: b.destination as string | null, limits: limits as Limits | null, auto: true };
+    }
+    // Bind the wallet first: the database refuses a wallet another identity holds,
+    // so no bank account is ever made for a second identity.
+    if (!row.receiving_destination) {
+      const refused = await claimReceivingWallet(sb, data.owner, b.destination);
+      if (refused) return no(refused);
     }
     const va = await bridge<{ id: string; source_deposit_instructions?: Record<string, unknown> }>(`/customers/${cust}/virtual_accounts`, {
       method: "POST", idem: `nectargive-va-${data.owner}`,

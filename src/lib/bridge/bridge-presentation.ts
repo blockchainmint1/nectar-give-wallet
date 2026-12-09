@@ -20,5 +20,13 @@ export function offerOneTap(st: {
   if (st.stage === "needs-tsd") return true;
   return st.stage === "ready" && !showingInstructions && !st.destinationChanged && !st.receivingDestination;
 }
+/** Wallets already bound to their bank details can ask TSD again that the
+ *  landing address is unchanged. Only when one-tap delivery is configured. */
+export function offerRecheck(st: {
+  stage: string; auto?: boolean; destinationChanged?: boolean; receivingDestination?: string | null;
+} | null, walletAddress: string | null | undefined): boolean {
+  return Boolean(st && st.auto === true && st.stage === "ready" && !st.destinationChanged &&
+    st.receivingDestination && walletAddress && st.receivingDestination === walletAddress);
+}
 /** Same-site channel the identity-check return page uses to wake the wallet. */
 export const KYC_CHANNEL = "nectargive-bridge-kyc";

@@ -11,7 +11,7 @@ import { bridgeReceive, bridgeReceiveNonce, bridgeStart, bridgeStatus, bridgeTos
 import { receivingIssuedAt, receivingMessage, registeredForWallet } from "@/lib/bridge/tsd-receiving";
 import { derivePrivateKey } from "@/lib/wallet/sign";
 import { signTxcMessage, verifyTxcMessage } from "@/lib/wallet/txc-message";
-import { canShowBankInstructions, KYC_CHANNEL, offerOneTap } from "@/lib/bridge/bridge-presentation";
+import { canShowBankInstructions, KYC_CHANNEL, offerOneTap, offerRecheck } from "@/lib/bridge/bridge-presentation";
 
 const kycReturnUrl = () => `${window.location.origin}/bridge-return?kyc=1`;
 
@@ -27,6 +27,7 @@ export function BridgeBankPanel({ depositAddress, rail, onConnect, connecting = 
   const tos = useServerFn(bridgeTosLink), start = useServerFn(bridgeStart), status = useServerFn(bridgeStatus);
   const receiveNonce = useServerFn(bridgeReceiveNonce), receive = useServerFn(bridgeReceive);
   const [autoNote, setAutoNote] = useState<string | null>(null);
+  const [recheck, setRecheck] = useState<"ok" | "failed" | null>(null);
   const [st, setSt] = useState<Status | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -110,7 +111,8 @@ export function BridgeBankPanel({ depositAddress, rail, onConnect, connecting = 
    *  device, and the server sets up bank details from TSD's validated reply. */
   async function autoReceive() {
     if (!mnemonic || !address) return;
-    setBusy(true); setErr(null); setAutoNote(null);
+    const bound = offerRecheck(st, address);
+    setBusy(true); setErr(null); setAutoNote(null); setRecheck(null);
     let key: Uint8Array | null = null;
     try {
       const n = await receiveNonce({ data: ownerEnvelope(mnemonic, "bridge-receive-nonce", {}) });
@@ -121,16 +123,19 @@ export function BridgeBankPanel({ depositAddress, rail, onConnect, connecting = 
       const signature = signTxcMessage(key, message);
       if (!verifyTxcMessage(address, message, signature)) throw new Error("This wallet couldn't approve its own receiving address.");
       const r = await receive({ data: ownerEnvelope(mnemonic, "bridge-receive", { destination: address, nonce: n.nonce, issuedAt, signature }) });
-      if (r.stage === "ready") setSt(r); else setAutoNote(r.reason);
-    } catch (e) { setErr(e instanceof Error ? e.message : "Couldn't set up delivery"); }
+      if (r.stage === "ready") { setSt(r); if (bound) setRecheck("ok"); }
+      else { setAutoNote(r.reason); if (bound) setRecheck("failed"); }
+    } catch (e) { if (bound) setRecheck("failed"); setErr(e instanceof Error ? e.message : "Couldn't set up delivery"); }
     finally { key?.fill(0); setBusy(false); }
   }
 
   const copy = (v: string, label: string) => { void navigator.clipboard.writeText(v); toast.success(`${label} copied`); };
 
-  const showInstructions = st?.stage === "ready" && !st.destinationChanged && (canShowBankInstructions(depositAddress, rail, st.destination, st.rail, st.destinationChanged) || registeredForWallet(st.receivingDestination, address));
-  const auto = offerOneTap(st ?? null, Boolean(showInstructions));
-  const needsConnection = st?.stage === "needs-tsd" || (st?.stage === "ready" && !showInstructions);
+  const bankDetailsOk = st?.stage === "ready" && !st.destinationChanged && (canShowBankInstructions(depositAddress, rail, st.destination, st.rail, st.destinationChanged) || registeredForWallet(st.receivingDestination, address));
+  const showInstructions = bankDetailsOk && recheck !== "failed";
+  const auto = offerOneTap(st ?? null, Boolean(bankDetailsOk));
+  const canRecheck = offerRecheck(st, address);
+  const needsConnection = st?.stage === "needs-tsd" || (st?.stage === "ready" && !bankDetailsOk);
 
   return <section className="space-y-3">
     <div className="flex items-center gap-2"><Landmark className="h-5 w-5 shrink-0 text-primary" /><h3 className="font-display text-lg uppercase">Pay from your bank</h3></div>
@@ -186,6 +191,11 @@ export function BridgeBankPanel({ depositAddress, rail, onConnect, connecting = 
         {st.limits && <p className="text-xs text-muted-foreground">Minimum ${st.limits.minUsd} · Maximum ${st.limits.maxUsd} · TSD conversion fee {st.limits.feeBps / 100}%</p>}
         <p className="text-xs text-muted-foreground">These details are yours to reuse. ACH usually lands in 1–3 business days; TSD then appears here.</p>
       </> : showInstructions ? <p role="status">Bridge is preparing your bank details. Check again shortly.</p> : null}
+      {canRecheck && <>
+        {recheck === "ok" && <p role="status" className="rounded-lg border border-border bg-muted p-3">Checked with TSD just now: your bank details still deliver to this wallet.</p>}
+        {recheck === "failed" && <p role="alert" className="rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-destructive">{autoNote ?? "We couldn't confirm delivery with TSD."} Your bank details are hidden until this check passes.</p>}
+        <Button variant="ghost" className="min-h-11 w-full rounded-full" disabled={busy} onClick={autoReceive}>{busy ? "Checking…" : "Re-check delivery"}</Button>
+      </>}
     </div>}
   </section>;
 }

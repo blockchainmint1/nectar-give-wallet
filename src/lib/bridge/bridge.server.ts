@@ -123,3 +123,13 @@ export async function pilotAllowed(sb: Awaited<ReturnType<typeof openEnvelope>>,
 /** The popup route may create bank details only while one-tap delivery is not configured. */
 export const popupMayCreate = (auto: boolean, depositAddress: string | null, rail: string | null) =>
   !auto && Boolean(depositAddress && rail);
+
+export const WALLET_TAKEN = "That wallet already receives for another account.";
+type ClaimDb = Pick<Awaited<ReturnType<typeof openEnvelope>>, "from">;
+/** Bind a receiving wallet to this owner's Bridge identity before any bank
+ *  account is made. The database allows each wallet one identity only. */
+export async function claimReceivingWallet(sb: ClaimDb, owner: string, destination: string): Promise<string | null> {
+  const { error } = await sb.from("bridge_customers").update({ receiving_destination: destination, updated_at: new Date().toISOString() }).eq("owner_address", owner);
+  if (!error) return null;
+  return error.code === "23505" ? WALLET_TAKEN : "Couldn't save your receiving wallet. Try again.";
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowedReturnUrl, checkedKycLink, customerGate, DAILY_NEW_CUSTOMER_CAP, idemKey, isBridgeHost, kycLinkPath, popupMayCreate, toInstructions, underDailyCap } from "./bridge.server";
+import { allowedReturnUrl, claimReceivingWallet, WALLET_TAKEN, checkedKycLink, customerGate, DAILY_NEW_CUSTOMER_CAP, idemKey, isBridgeHost, kycLinkPath, popupMayCreate, toInstructions, underDailyCap } from "./bridge.server";
 
 describe("Bridge deposit instructions", () => {
   it("returns nothing when account or routing number is missing", () => {
@@ -68,5 +68,32 @@ describe("Bank-detail creation route", () => {
     expect(popupMayCreate(false, "0x" + "a".repeat(40), "base")).toBe(true);
     expect(popupMayCreate(false, null, "base")).toBe(false);
     expect(popupMayCreate(true, "0x" + "a".repeat(40), "base")).toBe(false);
+  });
+});
+
+describe("One wallet receives for one Bridge identity", () => {
+  // Stand-in for the unique rule on bridge_customers.receiving_destination.
+  const db = () => {
+    const rows = new Map<string, string | null>([["ownerA", null], ["ownerB", null]]);
+    return { rows, from: () => ({ update: (v: { receiving_destination: string }) => ({ eq: async (_c: string, owner: string) => {
+      for (const [o, d] of rows) if (o !== owner && d === v.receiving_destination) return { error: { code: "23505" } };
+      rows.set(owner, v.receiving_destination); return { error: null };
+    } }) }) };
+  };
+  it("binds the first identity and refuses a second identity for the same wallet", async () => {
+    const sb = db();
+    expect(await claimReceivingWallet(sb as never, "ownerA", "TWalletOne")).toBeNull();
+    expect(await claimReceivingWallet(sb as never, "ownerB", "TWalletOne")).toBe(WALLET_TAKEN);
+    expect(sb.rows.get("ownerB")).toBeNull();
+  });
+  it("lets the same identity repeat and a different wallet bind elsewhere", async () => {
+    const sb = db();
+    expect(await claimReceivingWallet(sb as never, "ownerA", "TWalletOne")).toBeNull();
+    expect(await claimReceivingWallet(sb as never, "ownerA", "TWalletOne")).toBeNull();
+    expect(await claimReceivingWallet(sb as never, "ownerB", "TWalletTwo")).toBeNull();
+  });
+  it("reports other save failures without calling the wallet taken", async () => {
+    const sb = { from: () => ({ update: () => ({ eq: async () => ({ error: { code: "08006" } }) }) }) };
+    expect(await claimReceivingWallet(sb as never, "ownerA", "TWalletOne")).toBe("Couldn't save your receiving wallet. Try again.");
   });
 });

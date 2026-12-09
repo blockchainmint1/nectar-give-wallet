@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canShowBankInstructions, offerOneTap } from "./bridge-presentation";
+import { canShowBankInstructions, offerOneTap, offerRecheck } from "./bridge-presentation";
 
 const address = `0x${"a".repeat(40)}`;
 describe("direct Bridge bank instruction visibility", () => {
@@ -33,5 +33,21 @@ describe("one-tap delivery offer", () => {
     expect(offerOneTap({ ...popupEra, destinationChanged: true }, false)).toBe(false);
     expect(offerOneTap({ ...popupEra, receivingDestination: "Tother" }, false)).toBe(false);
     expect(offerOneTap(null, false)).toBe(false);
+  });
+});
+
+describe("re-check delivery for wallets that already have bank details", () => {
+  const wallet = "TWalletOne";
+  const bound = { stage: "ready", auto: true, destinationChanged: false, receivingDestination: wallet };
+  it("is offered to the bound wallet when one-tap delivery is configured", () => {
+    expect(offerRecheck(bound, wallet)).toBe(true);
+  });
+  it("is not offered to another wallet, an unbound wallet, a changed address, or without one-tap", () => {
+    expect(offerRecheck(bound, "TWalletTwo")).toBe(false);
+    expect(offerRecheck({ ...bound, receivingDestination: null }, wallet)).toBe(false);
+    expect(offerRecheck({ ...bound, destinationChanged: true }, wallet)).toBe(false);
+    expect(offerRecheck({ ...bound, auto: false }, wallet)).toBe(false);
+    expect(offerRecheck({ ...bound, stage: "needs-tsd" }, wallet)).toBe(false);
+    expect(offerRecheck(null, wallet)).toBe(false);
   });
 });

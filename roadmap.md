@@ -144,3 +144,9 @@
 - [ ] Now that it is public: tell NectarPay, TSD and Honest Money the full history is readable (the earlier request asked for approval before the flip); owner or helper disables the two older Maps browser keys in Google Cloud if still active; confirm the two earlier backend projects are gone or locked down (one still answers, the other did not respond); switch on GitHub secret scanning with push protection, dependency alerts and branch protection — all need the owner's Google Cloud / GitHub access.
 - [ ] Later, low priority: rename the used-signature table, which now also holds card and Give signatures (auditor note, not blocking).
 - [ ] Not done: capacitor app id and assetlinks placeholder still carry old names (native boundary; needs a rebuilt binary to change).
+
+## Auditor Gate 1 conditions for the TSD connection (Dec 9)
+- [x] Condition 1: one wallet can receive for only one Bridge identity (unique rule + plain refusal).
+- [x] Condition 2: "Re-check delivery" action for wallets that already have bank details.
+- [ ] Condition 3: outsider refusals done live; signed-in REST attempt not possible (public sign-up is off, throwaway account refused) — live privilege listing supplied instead; auditor to accept or owner to supply a member session.
+- [ ] Condition 4: shared TSD password — not saved yet; waits on TSD's side being cleared.

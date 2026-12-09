@@ -132,7 +132,9 @@
 
 ## Public repository preparation (Dec 9)
 - [x] Owner chose to make this repository public as it is: names, a transaction id and an invoice id removed from tracked notes; twelve audit and partner handoffs moved out of the repository to private Files; README corrected (live address, no editor link, ecosystem section).
-- [x] MIT license added (owner's choice). Copyright line reads "NectarGIVE Wallet contributors" until the owner names the legal holder.
+- [x] MIT license added (owner's choice); copyright holder is NectarPay LLC (owner's answer).
+- [x] Auditor's replay check: a test proves a repeated card or Give-cause request is refused, and one real repeated card-list request was refused by the running app.
 - [x] Card and Give-cause owner requests are single-use like the Bridge ones; every owner request carries a random tag. Card list, card page and Give page checked on a phone-sized screen with an unfunded test wallet; no failed calls.
-- [ ] Before flipping: auditor review of this change; partner sign-off (NectarPay, TSD, Honest Money); Maps key restriction confirmed. Past history stays visible after the flip, including the removed notes.
+- [ ] Before flipping (owner confirmed: flip this repository, not a fresh copy): written approval from NectarPay, TSD and Honest Money covering the full history, since removed notes stay visible in earlier versions and cannot be reliably erased afterwards; a secret scan run against the GitHub repository itself (needs GitHub access); any older Maps keys found there disabled.
+- [ ] Later, low priority: rename the used-signature table, which now also holds card and Give signatures (auditor note, not blocking).
 - [ ] Not done: capacitor app id and assetlinks placeholder still carry old names (native boundary; needs a rebuilt binary to change).

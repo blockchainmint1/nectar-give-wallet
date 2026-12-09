@@ -6,12 +6,13 @@
 
 **A non-custodial wallet for paying local NectarPay merchants in Texas Stable Dollars, earning POP rewards, and giving to good causes as you go.**
 
-[Open the wallet](https://app.cryptopop.org) · [Help center](https://app.cryptopop.org/help) · [Manifesto](https://app.cryptopop.org/manifesto) · Part of the [honest.money](https://honest.money) ecosystem
+[Open the wallet](https://wallet.give.nectar-pay.com) · [Help center](https://wallet.give.nectar-pay.com/help) · [Manifesto](https://wallet.give.nectar-pay.com/manifesto) · Part of the [honest.money](https://honest.money) ecosystem
 
-![Web app](https://img.shields.io/badge/ships_as-installable_web_app-FF3DBE?style=flat-square)
-![Non-custodial](https://img.shields.io/badge/keys-stay_on_your_device-00E5FF?style=flat-square)
-![Safety tests](https://img.shields.io/badge/safety_tests-181_passing-CCF695?style=flat-square)
-![Network](https://img.shields.io/badge/network-TEXITcoin_%2B_Omni-8B3DFF?style=flat-square)
+![Web app](https://img.shields.io/badge/ships_as-installable_web_app-F6A21E?style=flat-square&labelColor=0D1B33)
+![Non-custodial](https://img.shields.io/badge/keys-stay_on_your_device-F9C33E?style=flat-square&labelColor=0D1B33)
+![Safety tests](https://img.shields.io/badge/safety_tests-run_on_every_push-1E9E6A?style=flat-square&labelColor=0D1B33)
+![Network](https://img.shields.io/badge/network-TEXITcoin_%2B_Omni-E8880C?style=flat-square&labelColor=0D1B33)
+![License](https://img.shields.io/badge/license-MIT-FAF8F3?style=flat-square&labelColor=0D1B33)
 
 </div>
 
@@ -29,7 +30,7 @@ It does three things well:
 | **Earn POP** | Every confirmed purchase at a NectarPay merchant earns **1 POP per $1**, rounded up, with fireworks when it lands. POP is a reward and not a currency to trade. |
 | **Give while you shop** | If the store is in the Give program and you've picked a cause, one payment splits on the spot: **90% to the store, 8% to your cause, 2% to the Give program**. NectarPay still records the sale as paid in full. |
 
-On top of that: tap-to-pay NFC cards, Face ID or fingerprint unlock, a merchant map, an in-app Help center, and a top-up path from the TSD bridge.
+On top of that: tap-to-pay NFC cards, Face ID or fingerprint unlock, a merchant map, an in-app Help center, and bank or stablecoin top-ups that land as TSD in your own wallet.
 
 > **Your keys, your money.** The 12-word recovery phrase is created on your device and encrypted with your password. It never reaches our servers. Reloading the page locks the wallet.
 
@@ -104,7 +105,7 @@ Architecture rules and the reasons behind them live in [`AGENTS.md`](./AGENTS.md
 | Backend | Lovable Cloud (Postgres with row-level security, auth, storage, scheduled jobs) |
 | Crypto | `@noble/curves`, `@noble/hashes`, `@scure/bip32`/`bip39`, `bitcoinjs-lib`, plus Omni layer encoding |
 | Install | Progressive Web App: manifest, service worker, offline page, home-screen install guidance |
-| Tests | Vitest, with 181 tests across 24 files |
+| Tests | Vitest wallet safety suite, run on every push |
 
 ---
 
@@ -113,7 +114,8 @@ Architecture rules and the reasons behind them live in [`AGENTS.md`](./AGENTS.md
 ```text
 src/
 ├── routes/                 Pages and API endpoints (file-based routing)
-│   ├── index.tsx           Wallet home
+│   ├── index.tsx           Community home
+│   ├── wallet.index.tsx    Wallet home
 │   ├── my-pop.tsx          POP balance, history, ways to earn
 │   ├── give.tsx            Pick a cause to support
 │   ├── nfc*.tsx            Tap-to-pay cards
@@ -131,8 +133,8 @@ src/
 │   └── bridge/             Bridge bank top-ups, receiving-only TSD delivery
 ├── components/             UI, including wallet sheets and dialogs
 └── styles.css              Brand tokens (colors, fonts, effects)
-supabase/migrations/        Database schema history (72 migrations)
-docs/                       Partner and audit handoff notes
+drizzle/migrations/         Database schema history
+docs/                       Living feature guide
 ```
 
 ---
@@ -168,16 +170,7 @@ The browser only gets publishable values, which come from `.env`. Private keys a
 | Honest Money ecosystem | `HME_ECOSYSTEM`, `ECOSYSTEM_SITES_URL` |
 | Maps, alerts, email | `GOOGLE_MAPS_SERVER_KEY`, `TELEGRAM_API_KEY`, `AWS_SES_*` |
 
-This remix uses Honest Money site identity **`np-give`** for sign-in, trusted-site reads, backups and member activity; its canonical wallet origin is **https://wallet.give.nectar-pay.com**. NectarPay signing is isolated to this wallet's own key and UUID: the original wallet's legacy key and NectarPay's default partner are never used as fallbacks. POP remains the existing managed property **#37**; `MINTER_WIF` (preferred) or `TXC_WIF` must be a dedicated authorized POP issuer key, never a shopper's savings key. No new token is created by onboarding.
-
-### Remix readiness — November 25, 2026
-
-- Card linking, saved limits and card shutdown were exercised in the running app with an **unfunded** test pocket; its encrypted server key was removed on shutdown. Physical phone NFC reads and funded payments remain unverified.
-- The signed Honest Money trusted-site list verified for `np-give` (**47 sites**). This is not proof of a real-member sign-in, affiliate or backup round trip.
-- **NectarGIVE Notifications** (`@nectar_give_bot`) is connected; its protected receiver accepted a harmless signed update and rejected unsigned requests. The receiver is registered on this project's stable development host; migrate deliberately to the audited production release, then complete wallet `/start` enrollment and a real approval reply test.
-- NectarPay's partner key and the dedicated POP minting secret are saved securely. The partner UUID is still needed from NectarPay's own project; issuer authority/funding and successful reward delivery must be verified before promising rewards.
-- The carried-over NFC Give platform-address check remains a release blocker for funded Give taps. Do not fund a test expecting a Give split until the signed program-wallet path is reviewed and corrected.
-- Third-party audit approval is required before publishing these changes. Setup checks are not a payment acceptance test.
+The values above belong to each deployment. If you run your own copy, you need your own partner credentials from NectarPay and Honest Money, and your own keys for everything else; nothing in this repository grants access to the live service.
 
 ---
 
@@ -191,35 +184,45 @@ The suite covers what matters most: transaction signing policy, split-payment ch
 
 ---
 
-## Deploying
+## Releases
 
-Changes made in [Lovable](https://lovable.dev/projects/b8b9779f-344d-4518-a3e5-793851a03a68) are committed to this repo automatically, and pushes to `main` sync back into Lovable. Publishing goes out from Lovable to:
+The live wallet is at **https://wallet.give.nectar-pay.com**. Work lands on `main` as it is written, so `main` can be ahead of the live site. Every release gets a third-party security review before it goes live.
 
-- **https://app.cryptopop.org**
-- **https://wallet.cryptopop.org**
-- https://cryptopop-wallet.lovable.app
-
-Every release gets a third-party security review before it goes live.
+Found a security problem? Please report it privately to the maintainers rather than opening a public issue.
 
 ---
 
-## Ecosystem
+## The Honest Money Ecosystem
 
-NectarGIVE is part of the **[Honest Money Ecosystem](https://honest.money)** (HME), the umbrella for the TXC, ISK and ZCU networks and the tools built on them.
+NectarGIVE is part of the **[Honest Money Ecosystem](https://honest.money)** (HME): the networks, coins, wallets and tools built around one idea, that money should be honest and stay in the hands of the people who earn it.
 
-- TEXITcoin and Omni layer 2: [texitcoin.org/build](https://texitcoin.org/build)
-- ZCU: [zerochill.com/build](https://zerochill.com/build)
-- Ecosystem integration: [honest.money/api](https://honest.money/api)
-- Payments partner: [NectarPay](https://app.nectar-pay.com)
+| Coin | Network | Notes |
+|---|---|---|
+| **TXC** | TEXITcoin | The base coin this wallet runs on. SLIP-44 coin type `696969'`. Omni layer 2 carries TSD and POP. |
+| **ISK** | ISK | A sister network to TEXITcoin, with coin type `969696'`. |
+| **ZCU** | ZCU | See [zerochill.com/build](https://zerochill.com/build). |
+
+The family of tools this wallet works with:
+
+- **[honest.money](https://honest.money)**: ecosystem sign-in, the signed list of trusted sites, and the integration guide at [honest.money/api](https://honest.money/api)
+- **[NectarPay](https://app.nectar-pay.com)**: checkout for local merchants, and the Give program's signed list of causes
+- **[TSD bridge](https://tsd.honest.money)**: turns stablecoins into Texas Stable Dollars
+- **TEXITcoin and Omni layer 2**: build docs at [texitcoin.org/build](https://texitcoin.org/build)
+
+---
+
+## License
+
+[MIT](./LICENSE). Use it, learn from it, build on it.
 
 ---
 
 <div align="center">
 
 Part of the [honest.money](https://honest.money) ecosystem ·
-[Terms](https://app.cryptopop.org/terms) ·
-[Privacy](https://app.cryptopop.org/privacy) ·
-[Manifesto](https://app.cryptopop.org/manifesto)
+[Terms](https://wallet.give.nectar-pay.com/terms) ·
+[Privacy](https://wallet.give.nectar-pay.com/privacy) ·
+[Manifesto](https://wallet.give.nectar-pay.com/manifesto)
 
 <sub>Built with care for real communities. Never financial advice. POP is a reward and not an investment.</sub>
 

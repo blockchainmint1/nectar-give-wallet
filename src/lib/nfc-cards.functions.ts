@@ -40,8 +40,9 @@ const UpdateBody = z.object({
 const IdBody = z.object({ id: z.string().uuid() });
 
 async function open<T extends z.ZodTypeAny>(env: Env, action: Env["action"], schema: T): Promise<z.infer<T>> {
-  const s = await import("./nfc-card.server");
-  s.verifyOwner(env, action);
+  // Verified and burned: a captured request cannot be sent a second time.
+  const { openEnvelope } = await import("./bridge/bridge.server");
+  await openEnvelope(env, action);
   return schema.parse(JSON.parse(env.body));
 }
 

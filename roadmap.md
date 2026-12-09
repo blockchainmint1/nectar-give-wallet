@@ -1,44 +1,44 @@
 # Roadmap
 ## Bridge audit fixes (Dec 9)
 - [x] Accepted and done: M2 (pay-in approval + restricted), L7 (retry keys), H1 (withhold on change, no re-point), M4 (single-use requests), L5/L6/N3 (exact hosts), N1 (return address asked of Bridge), N2 (no navigating away), M3 (approved wallets + daily cap of 25).
-- [ ] Bobby: ask Bridge whether delivering USDC to TSD's address is allowed and whether travel-rule details are needed (L10); Bridge's fee and whether NectarGIVE takes one (L9); TSD's written word that landing addresses never change.
-- [ ] Bobby: name the wallets to approve for the pilot, and confirm the daily ceiling (25 is a placeholder).
+- [ ] Owner: ask Bridge whether delivering USDC to TSD's address is allowed and whether travel-rule details are needed (L10); Bridge's fee and whether NectarGIVE takes one (L9); TSD's written word that landing addresses never change.
+- [ ] Owner: name the wallets to approve for the pilot, and confirm the daily ceiling (25 is a placeholder).
 - [ ] Not verified live: Bridge's return to the wallet after the identity check (N1) — needs a real identity run.
 ## Seamless Bridge-to-wallet delivery (Dec 9)
 - [x] Return to the wallet after Bridge's identity check: return address added to the identity link (own /bridge-return page only), wallet closes the check window and refreshes; opener link to the identity site is cut.
 - [x] Wallet side of TSD's receiving-only contract (handoff 183d585) built and kept inert: one-tap "Get my bank details", strict reply checks, permanent wallet binding; 7 new tests.
-- [ ] Switch it on: needs TSD Bridge to finish and enable its side (answers 401 today), the shared np-give credential saved as TSD_PARTNER_SECRET, TSD to confirm the exact shape of `networks`, then a real identity → bank → USDC → TSD test Bobby approves. Popup fallback stays until then.
+- [ ] Switch it on: needs TSD Bridge to finish and enable its side (answers 401 today), the shared np-give credential saved as TSD_PARTNER_SECRET, TSD to confirm the exact shape of `networks`, then a real identity → bank → USDC → TSD test the owner approves. Popup fallback stays until then.
 - [ ] Remove the honest.money/TSD popup from bank top-ups: needs TSD Bridge to offer a permanent USDC landing address for a wallet-signed TSD address (request written: nectargive-tsd-seamless-delivery-request.md). Wallet side waits on that contract and the shared partner secret.
-- [ ] Bobby's Bridge account: identity active; Bridge still lists bank pay-in as pending on its side. Recheck before a live deposit test.
+- [ ] The owner's Bridge account: identity active; Bridge still lists bank pay-in as pending on its side. Recheck before a live deposit test.
 ## Direct Bridge Topup entry (Dec 9)
-- [x] Bobby requested fast, accessible, easy top-ups: remove the irrelevant stablecoin guides and legacy readiness notice from the bank path; retain mandatory verification and receiving-address checks.
+- [x] The owner requested fast, accessible, easy top-ups: remove the irrelevant stablecoin guides and legacy readiness notice from the bank path; retain mandatory verification and receiving-address checks.
 - [x] Separate Bridge Topup from stablecoin guides; show Bridge terms/identity first, request verified TSD receiving connection only after Bridge verification. Keep saved bank instructions hidden without a matching verified connection.
 - [x] Direct entry verified with unlocked unfunded wallet on phone and desktop: real new-customer status read, Bridge terms visible, zero stablecoin provider buttons or TSD popup; 286 wallet tests pass, build OK; audit handoff prepared.
-- [ ] Live identity/bank/settlement acceptance and publication require Bobby's own approvals and independent audit; no funds test authorized.
+- [ ] Live identity/bank/settlement acceptance and publication require the owner's own approvals and independent audit; no funds test authorized.
 ## Homepage tile imagery (Dec 9)
-- [x] Bobby asked for the Find your cause tile to show a youth group raising money: replaced the food-pantry picture with a little league team at a bake-sale fundraiser.
+- [x] The owner asked for the Find your cause tile to show a youth group raising money: replaced the food-pantry picture with a little league team at a bake-sale fundraiser.
 - [x] Replace the two icon panels and repeated gathering picture with separate content-matched local-shop, cause-volunteer and community-gathering images; uploaded screenshot confirms the three Life together tiles.
 - [x] All three images load at phone (393px) and desktop (1081px) widths; crops inspected, no horizontal overflow or browser errors, build OK; review handoff prepared. Publication requires independent audit approval.
 ## iPhone installed-app startup (Dec 6)
 - [x] Diagnosed every installed-icon tap opening `/`: manifest now starts at `/wallet`; a one-time standalone-launch redirect covers existing icons without trapping in-app homepage links. Vault locking and payment checks unchanged.
 - [x] Nine launch regressions and full 283-test suite pass; iPhone-sized standalone/browser flows verified without errors; feature guide and independent-audit handoff prepared.
-- [ ] Bobby's physical-iPhone check of the existing icon and publication — requires independent auditor approval and publication first; no real-device test claimed.
+- [ ] The owner's physical-iPhone check of the existing icon and publication — requires independent auditor approval and publication first; no real-device test claimed.
 ## POP reward delivery (Nov 26)
 - [x] $8 purchase verified: 8 POP minted and confirmed on-chain (block 388255) to the wallet address; the "1 POP" on screen belonged to an earlier small sale.
-- [x] Found a stranded reward: the 1 POP for invoice 1fa62aa2 was left pending with no transaction written, while its sale already read "awarded" — so the 10-minute timer never revisited it.
+- [x] Found a stranded reward: the 1 POP was left pending with no transaction written, while its sale already read "awarded" — so the 10-minute timer never revisited it.
 - [x] Added a recovery sweep to the same timer (10-minute guard, conditional flip so a live mint always wins, sale re-opened for re-claim) with 5 regression tests; 274/274 tests pass, typecheck clean, build OK.
-- [x] Recovery sweep ran at 03:11 UTC and minted the stranded 1 POP (tx 9c32fe56bb1d8fb0a1470f7470c6e89486d881ef27038abe56442f48e19522a0, read back on-chain to the wallet address); award row now sent, sale reads awarded.
+- [x] Recovery sweep ran at 03:11 UTC and minted the stranded 1 POP (read back on-chain to the wallet address); award row now sent, sale reads awarded.
 - [ ] Publication awaits independent auditor approval; no code is live yet.
 ## Give split regression (Nov 26)
 - [x] Diagnose screenshots ($0.22) and signed settled sale ($0.33): below existing $0.50 minimum at 10% discount; previous $1.11 transaction split $1.01 / $0.08 / $0.02. Preserve speed, settings and settled records.
 - [x] Add under-minimum explanation to payment review and Give page; regression tests, phone layout check and auditor handoff prepared.
-- [ ] Owner phone check of the new review explanation and publication — needs Bobby's next checkout and independent auditor approval; no funds sent by assistant.
+- [ ] Owner phone check of the new review explanation and publication — needs the owner's next checkout and independent auditor approval; no funds sent by assistant.
 ## Give checkout and installation (Nov 26)
 - [x] Reduce Review → Confirm waits: prefetch/parallel Give reads, nonblocking optional notices and selected-input coin checks; unsigned preparation measured 1,334 → 874 ms without signing or sending.
 - [x] Repair shared Install action/fallback; verify Android/iPhone/desktop, unlocked wallet and Settings.
-- [x] Diagnose Give payment: Monson saved; latest $1.80 payment confirmed as valid three-way type-7 transaction ($1.63 / $0.14 / $0.03); no settled record changed. Both wallet scanners now share verified merchant checkout.
+- [x] Diagnose Give payment: cause saved; latest $1.80 payment confirmed as valid three-way type-7 transaction ($1.63 / $0.14 / $0.03); no settled record changed. Both wallet scanners now share verified merchant checkout.
 - [x] Run 264 safety tests (36 files), update the feature guide and prepare auditor handoff; do not publish.
-- [ ] Owner phone acceptance and publication — requires independent auditor approval and Bobby's real Review → Confirm/installation tests; no unpaid QR supplied for full phone timing.
+- [ ] Owner phone acceptance and publication — requires independent auditor approval and the owner's real Review → Confirm/installation tests; no unpaid QR supplied for full phone timing.
 ## NFC card readiness (Nov 25)
 - [x] Check saved partner authorization with a signed read-only NectarPay lookup: 401 Invalid partner signature; handoff prepared for NectarPay to verify its active entry/matching key.
 - [x] Add Android Chrome card URL programming with signed owner/UID check and URL/UID read-back; simulate writer against a real unfunded test card; limits saved/read back and test card retired.
@@ -52,20 +52,20 @@
 - [x] NFC settings: tables and saved encryption key present; unfunded card linked, settings read back, card shut down and key removed; NectarGIVE Notifications connected and protected receiver registered/checked. No existing card data imported or encryption key rotated.
 - [x] NectarPay request isolation: own key saved; every signed outbound request requires explicit partner UUID; removed legacy/default-wallet fallback and credential-derived logging.
 - [ ] NectarPay live authorization — partner UUID now saved; signed harmless lookup returns 401 Invalid partner signature. NectarPay must verify active partner entry/matching credentials; no cross-project database access here.
-- [x] POP retained by Bobby; property #37 confirmed on configured node; dedicated MINTER_WIF saved. No token created, funds moved, or issuer key disclosed.
+- [x] POP retained by the owner; property #37 confirmed on configured node; dedicated MINTER_WIF saved. No token created, funds moved, or issuer key disclosed.
 - [ ] POP reward delivery — needs verified issuer authority/funding, NectarPay partner UUID, and an approved sale test. Schedule tool lists no HTTP jobs; configure audited hourly retry scheduling for this remix after publication.
 - [x] Honest Money identity changed to `np-give` across ticket checks, registry, backup, affiliate and activity calls; signed live registry verified (47 sites); affiliate destination now canonical NectarGIVE origin.
-- [ ] Real-member HME sign-in/backup/affiliate phone test — requires Bobby's member session and confirmed origin/permission settings; registry access alone does not prove it.
+- [ ] Real-member HME sign-in/backup/affiliate phone test — requires the owner's member session and confirmed origin/permission settings; registry access alone does not prove it.
 - [x] Full safety suite 238/238 passed; mobile 390×844 and desktop card setup verified; auditor and partner handoffs prepared.
 - [ ] Funded NFC/Give acceptance and publishing — needs third-party audit, NectarPay partner UUID, real phone tap, wallet Telegram enrollment, and correction/review of inherited fixed program-wallet validation. No funds sent or app published.
 - [x] NectarPay progress audit fixes: native Workers `waitUntil` with ALS fallback and missing-hook warning, 5-min server cache for signed invoice merchant addresses (1.5s lookup fallback with `redirect: "manual"`), 3s inline cap with retries offloaded to background, constant-time HMAC signature checks, no-retry on 4xx, 20/min per-IP rate limit on `lookupNectarQr` and `getNectarInvoice`, and feature guide G2 wording updated.
 - [ ] NectarPay progress live acceptance: NectarPay has instant scan updates ready in its commit 08d2a78, but its live site still identifies the earlier d79a770 build; NectarPay needs publish, CryptoPOP needs audit approval/publish, then jointly approved normal/Give register tests. No funds sent automatically.
 - [x] HME affiliate links: protected UUID-based lookup, wallet-specific invite link and 6 tests; 198-test suite passed
-- [ ] HME affiliate live acceptance: HME profile endpoint returns 401 for pop-wallet site key; Bobby's wallet account also needs Honest Money SSO sign-in. Requires HME profiles:read approval/key verification; no personal code guessed.
+- [ ] HME affiliate live acceptance: HME profile endpoint returns 401 for pop-wallet site key; the owner's wallet account also needs Honest Money SSO sign-in. Requires HME profiles:read approval/key verification; no personal code guessed.
 - [x] Directory: Give participants filter, live NectarPay field verification, tests and updated feature guide (3 participants lack full public listings; no API field needed)
 - [ ] eGiving: remix the giving experience as its own app (the /give page and its leaderboard link were removed from CryptoPOP on 2026-10-28; the card-tap 90/8/2 split still runs here)
 - [x] TSD Bridge: implement receiving-only popup connection, verified wallet signatures, release-gated in-wallet deposit address and progress (54 safety tests; controlled popup flow verified without funds)
-- [ ] TSD Bridge: live new/existing-member acceptance (needs TSD publish, approved-origin member sign-in; any funds test requires Bobby's separate approval)
+- [ ] TSD Bridge: live new/existing-member acceptance (needs TSD publish, approved-origin member sign-in; any funds test requires the owner's separate approval)
 - [x] Audit: independently validate transactions locally before signing (32 tests pass)
 - [ ] Audit: fully local transaction construction and funded end-to-end send (needs funded test wallet)
 - [x] Audit: disable custodial creation/key export and preserve protected historical records
@@ -103,16 +103,16 @@
 - [x] Auditor follow-ups: v1 passkey record support removed (refused in loadPasskeyRecord, HKDF salt always bound to credId); restore-drops-flag documented in brief 2.4
 - [x] Publish requested (Nov 16, 23:28 UTC) — live at https://cryptopop-wallet.lovable.app
 - [x] Live-site check after publish: page serves on phone + desktop, production frame-ancestors confirmed in the real header; release feed found reaching two hosts the CSP/CORS refused, fixed to own origin + database only and re-published
-- [ ] Bobby: real payment on iPhone and Android (incl. iPhone with non-Apple password manager)
+- [ ] Owner: real payment on iPhone and Android (incl. iPhone with non-Apple password manager)
 
 ## NFC tap-to-pay cards
 - [x] /nfc test page: read card (Android Chrome), link, pockets at 1110'/0/N, balances, on/off, fund, lost
 - [x] Server card service: encrypted per-card key, PIN, limits ($100/tap, $500/day)
-- [x] Telegram approvals over limits (code built; bot webhook pending Bobby's OK)
+- [x] Telegram approvals over limits (code built; bot webhook pending the owner's OK)
 - [x] NectarPay tap → pay endpoint /api/public/card/pay
 - [ ] NectarPay builds checkout side + saves NFC_PAY_SECRET
 - [x] Publish so the endpoint is live (requested Nov 16)
-- [ ] Bobby: register 1110' "CryptoPOP NFC cards" in HME path list
+- [ ] Owner: register 1110' "CryptoPOP NFC cards" in HME path list
 
 ## Bridge top-up (Nov 29)
 - [x] Built Bridge bank top-ups: terms → hosted ID check → per-user bank details; USDC delivered to the user's verified TSD deposit address (non-custodial).
@@ -121,7 +121,7 @@
 - [x] All 283 wallet tests pass; iPhone-sized unlocked unfunded wallet displayed the enabled entry and opened the real TSD `/connect` popup without browser errors. No authenticated TSD/Bridge end-to-end acceptance claimed.
 - [x] Dec 9 review follow-ups (R2–R4): popup route stops creating bank details once one-tap delivery is configured; TSD nonce needs an existing Bridge account; old `pop-wallet` automatic setup retired.
 - [ ] Ask TSD: is the one-tap landing address the same as the popup (member inbox) address for the same wallet?
-- [ ] Real member/popup/Bridge ID-check and bank-detail acceptance needs Bobby's unlocked wallet and hosted identity approval; no customer created or money sent. Independent audit approval remains required before publication and funded testing.
+- [ ] Real member/popup/Bridge ID-check and bank-detail acceptance needs the owner's unlocked wallet and hosted identity approval; no customer created or money sent. Independent audit approval remains required before publication and funded testing.
 
 ## Auditor follow-up small fixes (Dec 9)
 - [x] Bridge approved-wallet list and used-request log: outside roles revoked
@@ -129,3 +129,10 @@
 - [x] README lists src/lib/bridge instead of the removed tsd-partner files
 - [ ] Waiting on TSD: same landing address on both routes; networks list layout
 - [ ] Waiting on Bridge: USDC delivery to TSD address allowed
+
+## Public repository preparation (Dec 9)
+- [x] Owner chose to make this repository public as it is: names, a transaction id and an invoice id removed from tracked notes; twelve audit and partner handoffs moved out of the repository to private Files; README corrected (live address, no editor link, ecosystem section).
+- [x] MIT license added (owner's choice). Copyright line reads "NectarGIVE Wallet contributors" until the owner names the legal holder.
+- [x] Card and Give-cause owner requests are single-use like the Bridge ones; every owner request carries a random tag. Card list, card page and Give page checked on a phone-sized screen with an unfunded test wallet; no failed calls.
+- [ ] Before flipping: auditor review of this change; partner sign-off (NectarPay, TSD, Honest Money); Maps key restriction confirmed. Past history stays visible after the flip, including the removed notes.
+- [ ] Not done: capacitor app id and assetlinks placeholder still carry old names (native boundary; needs a rebuilt binary to change).

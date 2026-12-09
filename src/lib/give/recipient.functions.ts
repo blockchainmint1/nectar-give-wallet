@@ -8,19 +8,18 @@ const Envelope = z.object({
   owner: Addr,
   ts: z.number().int(),
   action: z.enum(["give-set", "give-get"]),
-  body: z.string().max(200),
+  body: z.string().max(300),
   sig: z.string().min(40).max(200),
 });
 
 export const setGiveRecipient = createServerFn({ method: "POST" })
   .inputValidator((d) => Envelope.parse(d))
   .handler(async ({ data }) => {
-    const s = await import("@/lib/nfc-card.server");
-    s.verifyOwner(data, "give-set");
+    const { openEnvelope } = await import("@/lib/bridge/bridge.server");
+    const sb = await openEnvelope(data, "give-set");
     const { code } = z.object({ code: z.string().max(64).nullable() }).parse(JSON.parse(data.body));
     const { resolveRecipient } = await import("./split-rule");
     const { fetchVerifiedCauses } = await import("./causes.server");
-    const sb = await s.admin();
     if (code === null) {
       await sb.from("give_recipients").delete().eq("owner_address", data.owner);
       return { code: null };
@@ -38,9 +37,8 @@ export const setGiveRecipient = createServerFn({ method: "POST" })
 export const getGiveRecipient = createServerFn({ method: "POST" })
   .inputValidator((d) => Envelope.parse(d))
   .handler(async ({ data }) => {
-    const s = await import("@/lib/nfc-card.server");
-    s.verifyOwner(data, "give-get");
-    const sb = await s.admin();
+    const { openEnvelope } = await import("@/lib/bridge/bridge.server");
+    const sb = await openEnvelope(data, "give-get");
     const { data: row } = await sb.from("give_recipients").select("charity_code").eq("owner_address", data.owner).maybeSingle();
     return { code: (row?.charity_code as string | undefined) ?? null };
   });

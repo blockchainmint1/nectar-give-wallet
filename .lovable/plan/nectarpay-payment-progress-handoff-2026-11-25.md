@@ -12,5 +12,5 @@
 
 ## Verification and handoff
 - Check NectarPay’s latest published receiver against our request/signing format.
-- Run a no-funds signed test where possible; leave any real purchase for Bobby’s explicit test.
+- Run a no-funds signed test where possible; leave any real purchase for the owner’s explicit test.
 - Update the roadmap and provide an auditor handoff with the exact commit and remaining live-test step.

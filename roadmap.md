@@ -1,6 +1,8 @@
 # Roadmap
 ## Seamless Bridge-to-wallet delivery (Dec 9)
 - [x] Return to the wallet after Bridge's identity check: return address added to the identity link (own /bridge-return page only), wallet closes the check window and refreshes; opener link to the identity site is cut.
+- [x] Wallet side of TSD's receiving-only contract (handoff 183d585) built and kept inert: one-tap "Get my bank details", strict reply checks, permanent wallet binding; 7 new tests.
+- [ ] Switch it on: needs TSD Bridge to finish and enable its side (answers 401 today), the shared np-give credential saved as TSD_PARTNER_SECRET, TSD to confirm the exact shape of `networks`, then a real identity → bank → USDC → TSD test Bobby approves. Popup fallback stays until then.
 - [ ] Remove the honest.money/TSD popup from bank top-ups: needs TSD Bridge to offer a permanent USDC landing address for a wallet-signed TSD address (request written: nectargive-tsd-seamless-delivery-request.md). Wallet side waits on that contract and the shared partner secret.
 - [ ] Bobby's Bridge account: identity active; Bridge still lists bank pay-in as pending on its side. Recheck before a live deposit test.
 ## Direct Bridge Topup entry (Dec 9)

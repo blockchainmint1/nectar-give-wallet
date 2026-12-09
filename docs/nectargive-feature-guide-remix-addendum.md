@@ -99,3 +99,10 @@ November 25, 2026. This addendum supersedes the source wallet's LIVE labels and 
 - That old source-wallet cards/settings were imported; the remix initially had no card rows.
 - That the saved minting key is authorized or funded just because it is set.
 - That a progress notice settles a sale, or that a possibly broadcast transaction is safe to resend.
+
+## December 9 — one-tap TSD delivery for Bridge Topup (prepared, not switched on)
+
+- What it will do: after Bridge's identity check, the person taps **Get my bank details** once. The wallet approves its own address for receiving only, on the device, and bank details appear. No Honest Money window, no sign-in.
+- Today: nothing changes on screen. TSD Bridge has not switched on its side, so the existing "Connect TSD receiving account" window is still the way through.
+- Safety: bank details are created only from TSD's complete, verified answer for that exact wallet, and are shown only to that wallet. They are never moved to another wallet.
+- Support note: if someone sees "Automatic TSD delivery isn't switched on yet", they should use the Connect button shown beneath it.

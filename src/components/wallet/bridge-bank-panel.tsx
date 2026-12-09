@@ -7,7 +7,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useWallet } from "@/lib/wallet/wallet-context";
 import { ownerEnvelope } from "@/lib/wallet/nfc-cards";
-import { bridgeStart, bridgeStatus, bridgeTosLink } from "@/lib/bridge/bridge.functions";
+import { bridgeReceive, bridgeReceiveNonce, bridgeStart, bridgeStatus, bridgeTosLink } from "@/lib/bridge/bridge.functions";
+import { receivingMessage, registeredForWallet } from "@/lib/bridge/tsd-receiving";
+import { derivePrivateKey } from "@/lib/wallet/sign";
+import { signTxcMessage, verifyTxcMessage } from "@/lib/wallet/txc-message";
 import { canShowBankInstructions, KYC_CHANNEL } from "@/lib/bridge/bridge-presentation";
 
 const kycReturnUrl = () => `${window.location.origin}/bridge-return?kyc=1`;
@@ -20,8 +23,10 @@ export function BridgeBankPanel({ depositAddress, rail, onConnect, connecting = 
   depositAddress: string | null; rail: "base" | "ethereum" | null;
   onConnect?: () => void; connecting?: boolean;
 }) {
-  const { mnemonic } = useWallet();
+  const { mnemonic, address } = useWallet();
   const tos = useServerFn(bridgeTosLink), start = useServerFn(bridgeStart), status = useServerFn(bridgeStatus);
+  const receiveNonce = useServerFn(bridgeReceiveNonce), receive = useServerFn(bridgeReceive);
+  const [autoNote, setAutoNote] = useState<string | null>(null);
   const [st, setSt] = useState<Status | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -100,9 +105,30 @@ export function BridgeBankPanel({ depositAddress, rail, onConnect, connecting = 
     } catch (e) { w?.close(); setErr(e instanceof Error ? e.message : "Couldn't start verification"); setBusy(false); }
   }
 
+  /** One tap: this wallet approves its own address for receiving only, on this
+   *  device, and the server sets up bank details from TSD's validated reply. */
+  async function autoReceive() {
+    if (!mnemonic || !address) return;
+    setBusy(true); setErr(null); setAutoNote(null);
+    let key: Uint8Array | null = null;
+    try {
+      const n = await receiveNonce({ data: ownerEnvelope(mnemonic, "bridge-receive-nonce", {}) });
+      if (!("nonce" in n)) { setAutoNote(n.reason); return; }
+      const issuedAt = new Date().toISOString();
+      const message = receivingMessage(address, n.nonce, issuedAt);
+      key = derivePrivateKey(mnemonic);
+      const signature = signTxcMessage(key, message);
+      if (!verifyTxcMessage(address, message, signature)) throw new Error("This wallet couldn't approve its own receiving address.");
+      const r = await receive({ data: ownerEnvelope(mnemonic, "bridge-receive", { destination: address, nonce: n.nonce, issuedAt, signature }) });
+      if (r.stage === "ready") setSt(r); else setAutoNote(r.reason);
+    } catch (e) { setErr(e instanceof Error ? e.message : "Couldn't set up delivery"); }
+    finally { key?.fill(0); setBusy(false); }
+  }
+
   const copy = (v: string, label: string) => { void navigator.clipboard.writeText(v); toast.success(`${label} copied`); };
 
-  const showInstructions = st?.stage === "ready" && canShowBankInstructions(depositAddress, rail, st.destination, st.rail, st.destinationChanged);
+  const showInstructions = st?.stage === "ready" && !st.destinationChanged && (canShowBankInstructions(depositAddress, rail, st.destination, st.rail, st.destinationChanged) || registeredForWallet(st.receivingDestination, address));
+  const auto = st?.stage === "needs-tsd" && st.auto && !autoNote;
   const needsConnection = st?.stage === "needs-tsd" || (st?.stage === "ready" && !showInstructions);
 
   return <section className="space-y-3">
@@ -129,9 +155,14 @@ export function BridgeBankPanel({ depositAddress, rail, onConnect, connecting = 
     </div>}
     {st?.stage === "blocked" && <p role="status" className="rounded-lg border border-border bg-muted p-3">Bridge can't open bank top-ups for this account right now ({st.status}). Please contact Bridge support.</p>}
     {needsConnection && <div className="space-y-3">
-      <p role="status">Bridge verification is complete. Connect your TSD receiving account to finish bank top-up setup.</p>
+      <p role="status">{auto ? "You're verified. One tap and your bank details are ready." : "Bridge verification is complete. Connect your TSD receiving account to finish bank top-up setup."}</p>
       <p className="text-muted-foreground">Bridge sends USDC. TSD converts it and delivers Texas Stable Dollars to this wallet.</p>
-      {onConnect && <Button variant="outline" className="min-h-12 w-full rounded-full" disabled={connecting || busy} onClick={onConnect}>{connecting ? "Waiting for receiving approval…" : "Connect TSD receiving account"}</Button>}
+      {auto && <>
+        <p className="break-all text-xs text-muted-foreground">TSD will be delivered to this wallet: <span className="font-mono">{address}</span>. This approves receiving only — nothing can be spent.</p>
+        <Button className="min-h-12 w-full rounded-full" disabled={busy} onClick={autoReceive}>{busy ? "Setting up…" : "Get my bank details"}</Button>
+      </>}
+      {autoNote && <p role="status" className="rounded-lg border border-border bg-muted p-3">{autoNote}</p>}
+      {!auto && onConnect && <Button variant="outline" className="min-h-12 w-full rounded-full" disabled={connecting || busy} onClick={onConnect}>{connecting ? "Waiting for receiving approval…" : "Connect TSD receiving account"}</Button>}
     </div>}
     {!st && !busy && err && <Button variant="outline" className="w-full rounded-full" onClick={refresh}>Try again</Button>}
 
@@ -146,6 +177,7 @@ export function BridgeBankPanel({ depositAddress, rail, onConnect, connecting = 
               <Button size="icon" variant="ghost" className="shrink-0" aria-label={`Copy ${k}`} onClick={() => copy(v, k)}><Copy className="h-4 w-4" /></Button>
             </div>)}
         </dl>
+        {st.limits && <p className="text-xs text-muted-foreground">Minimum ${st.limits.minUsd} · Maximum ${st.limits.maxUsd} · TSD conversion fee {st.limits.feeBps / 100}%</p>}
         <p className="text-xs text-muted-foreground">These details are yours to reuse. ACH usually lands in 1–3 business days; TSD then appears here.</p>
       </> : showInstructions ? <p role="status">Bridge is preparing your bank details. Check again shortly.</p> : null}
     </div>}

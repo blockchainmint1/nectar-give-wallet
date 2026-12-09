@@ -1,4 +1,9 @@
 # Roadmap
+## TSD connection approval and pilot (Dec 9)
+- [x] Prepare the two-sided auditor sign-off checklist for TSD receive-only reference 26d3a8a and wallet 9ed2c773; legacy connections stay unchanged and the new route refuses them.
+- [ ] Independent auditor: clear the exact release candidates and receiving-account database/custody/processing evidence before activation; current TSD snapshot is later than the reference version.
+- [ ] After clearance: securely save the matching new np-give shared password on both sides and coordinate approved-version activation; blocked on auditor and TSD release owner.
+- [ ] Fresh-wallet small deposit acceptance: confirm pilot access, Bridge pay-in/customer eligibility, permitted TSD destination and actual fees/limits, then agree the amount and obtain transfer approval; blocked on service confirmations and owner action.
 ## Bridge audit fixes (Dec 9)
 - [x] Accepted and done: M2 (pay-in approval + restricted), L7 (retry keys), H1 (withhold on change, no re-point), M4 (single-use requests), L5/L6/N3 (exact hosts), N1 (return address asked of Bridge), N2 (no navigating away), M3 (approved wallets + daily cap of 25).
 - [ ] Owner: ask Bridge whether delivering USDC to TSD's address is allowed and whether travel-rule details are needed (L10); Bridge's fee and whether NectarGIVE takes one (L9); TSD's written word that landing addresses never change.

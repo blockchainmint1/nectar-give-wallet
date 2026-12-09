@@ -2,6 +2,12 @@
 
 November 25, 2026. This addendum supersedes the source wallet's LIVE labels and hostnames for this remix's sign-in, card, payment and reward readiness. Other source-guide statuses are historical, not verified NectarGIVE launch claims.
 
+## December 9 — homepage tile images
+
+- The three Life together tiles now use distinct generated illustrative photographs: a neighborhood bakery for Shop local, church food-pantry volunteers for Shared purpose, and neighbors at a park gathering for Gatherings.
+- Images are illustrative, not photos of verified NectarPay merchants, listed causes or scheduled events. Links, wording, wallet access and payment behavior are unchanged. Lightweight WebP images are served through the project asset system; the main homepage image is unchanged.
+- Not published; independent review remains required.
+
 ## December 9 — Bridge readiness and existing-account connection
 
 - Bridge accepted a live read-only customer-list request with HTTP 200. No identity details were displayed, no customer was created and no money was moved. The wallet's Bridge table exists and has zero customer or bank-account records.

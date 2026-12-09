@@ -1,4 +1,7 @@
 # Roadmap
+## Homepage tile imagery (Dec 9)
+- [x] Replace the two icon panels and repeated gathering picture with separate content-matched local-shop, cause-volunteer and community-gathering images; uploaded screenshot confirms the three Life together tiles.
+- [x] All three images load at phone (393px) and desktop (1081px) widths; crops inspected, no horizontal overflow or browser errors, build OK; review handoff prepared. Publication requires independent audit approval.
 ## iPhone installed-app startup (Dec 6)
 - [x] Diagnosed every installed-icon tap opening `/`: manifest now starts at `/wallet`; a one-time standalone-launch redirect covers existing icons without trapping in-app homepage links. Vault locking and payment checks unchanged.
 - [x] Nine launch regressions and full 283-test suite pass; iPhone-sized standalone/browser flows verified without errors; feature guide and independent-audit handoff prepared.

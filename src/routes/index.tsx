@@ -1,12 +1,15 @@
 import { useEffect } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Heart, Store, CalendarDays, Wallet, HelpCircle } from "lucide-react";
+import { ArrowRight, CalendarDays, Wallet, HelpCircle } from "lucide-react";
 import { installedWalletLaunch } from "@/lib/installed-app-launch";
 import { Button } from "@/components/ui/button";
 import { BottomNav, BottomNavSpacer } from "@/components/bottom-nav";
 import { useWallet } from "@/lib/wallet/wallet-context";
 import logo from "@/assets/cryptopop-logo.png";
 import community from "@/assets/nectargive-community.jpg";
+import shopLocal from "@/assets/nectargive-shop-local.webp.asset.json";
+import sharedPurpose from "@/assets/nectargive-shared-purpose.webp.asset.json";
+import gatherings from "@/assets/nectargive-gatherings.webp.asset.json";
 import { InstallButton } from "@/components/install-app-prompt";
 
 let installedLaunchChecked = false;
@@ -81,15 +84,15 @@ function Home() {
           <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">Your community, connected.</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             <article className="flex flex-col overflow-hidden rounded-lg border border-border bg-card">
-              <div className="flex h-36 items-center justify-center bg-primary/10"><Store className="h-12 w-12 text-primary" strokeWidth={1.25} /></div>
+              <img src={shopLocal.url} alt="A neighborhood bakery owner handing fresh bread to a customer" width={960} height={540} loading="lazy" className="h-36 w-full object-cover object-[center_40%]" />
               <div className="flex flex-1 flex-col p-5"><p className="text-xs font-semibold uppercase text-primary">Shop local</p><h3 className="mt-2 text-2xl font-semibold">Keep it close.</h3><p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">Find NectarPay stores and discover the people behind your everyday purchases.</p><Button asChild variant="link" className="mt-4 justify-start px-0"><Link to="/merchants">Explore the directory <ArrowRight /></Link></Button></div>
             </article>
             <article className="flex flex-col overflow-hidden rounded-lg border border-border bg-card">
-              <div className="flex h-36 items-center justify-center bg-neon-lime/10"><Heart className="h-12 w-12 text-neon-lime" strokeWidth={1.25} /></div>
+              <img src={sharedPurpose.url} alt="Church food pantry volunteers packing groceries for their community" width={960} height={540} loading="lazy" className="h-36 w-full object-cover object-[center_40%]" />
               <div className="flex flex-1 flex-col p-5"><p className="text-xs font-semibold uppercase text-neon-lime">Shared purpose</p><h3 className="mt-2 text-2xl font-semibold">Find your cause.</h3><p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">Explore churches and nonprofits to support through Give at participating stores.</p><Button asChild variant="link" className="mt-4 justify-start px-0"><Link to="/give">Browse causes <ArrowRight /></Link></Button></div>
             </article>
             <article className="flex flex-col overflow-hidden rounded-lg border border-border bg-card">
-              <img src={community} alt="A community coming together around a shared table" width={1600} height={1008} loading="lazy" className="h-36 w-full object-cover object-[center_35%]" />
+              <img src={gatherings.url} alt="Neighbors of different generations enjoying a park gathering" width={960} height={540} loading="lazy" className="h-36 w-full object-cover object-[center_40%]" />
               <div className="flex flex-1 flex-col p-5"><p className="text-xs font-semibold uppercase text-primary">Gatherings</p><h3 className="mt-2 text-2xl font-semibold">Come together.</h3><p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">Make room for connection. See what’s coming up in the community.</p><Button asChild variant="link" className="mt-4 justify-start px-0"><Link to="/events"><CalendarDays /> Explore events <ArrowRight /></Link></Button></div>
             </article>
           </div>

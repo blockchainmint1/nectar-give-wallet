@@ -129,7 +129,7 @@ export function BridgeBankPanel({ depositAddress, rail, onConnect, connecting = 
   const copy = (v: string, label: string) => { void navigator.clipboard.writeText(v); toast.success(`${label} copied`); };
 
   const showInstructions = st?.stage === "ready" && !st.destinationChanged && (canShowBankInstructions(depositAddress, rail, st.destination, st.rail, st.destinationChanged) || registeredForWallet(st.receivingDestination, address));
-  const auto = st?.stage === "needs-tsd" && st.auto && !autoNote;
+  const auto = st?.stage === "needs-tsd" && st.auto;
   const needsConnection = st?.stage === "needs-tsd" || (st?.stage === "ready" && !showInstructions);
 
   return <section className="space-y-3">
@@ -165,7 +165,7 @@ export function BridgeBankPanel({ depositAddress, rail, onConnect, connecting = 
       <p className="text-muted-foreground">Bridge sends USDC. TSD converts it and delivers Texas Stable Dollars to this wallet.</p>
       {auto && <>
         <p className="break-all text-xs text-muted-foreground">TSD will be delivered to this wallet: <span className="font-mono">{address}</span>. This approves receiving only — nothing can be spent.</p>
-        <Button className="min-h-12 w-full rounded-full" disabled={busy} onClick={autoReceive}>{busy ? "Setting up…" : "Get my bank details"}</Button>
+        <Button className="min-h-12 w-full rounded-full" disabled={busy} onClick={autoReceive}>{busy ? "Setting up…" : autoNote ? "Try again" : "Get my bank details"}</Button>
       </>}
       {autoNote && <p role="status" className="rounded-lg border border-border bg-muted p-3">{autoNote}</p>}
       {!auto && onConnect && <Button variant="outline" className="min-h-12 w-full rounded-full" disabled={connecting || busy} onClick={onConnect}>{connecting ? "Waiting for receiving approval…" : "Connect TSD receiving account"}</Button>}

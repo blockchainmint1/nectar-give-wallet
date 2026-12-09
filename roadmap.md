@@ -119,5 +119,6 @@
 - [x] Dec 9: approved read-only live check accepted `bridge_api` (HTTP 200); account table exists, zero linked customers/bank accounts. 25 targeted tests passed.
 - [x] Restore an initial existing-account connection button: automatic setup does not populate the popup connection needed to display Bridge bank setup.
 - [x] All 283 wallet tests pass; iPhone-sized unlocked unfunded wallet displayed the enabled entry and opened the real TSD `/connect` popup without browser errors. No authenticated TSD/Bridge end-to-end acceptance claimed.
-- [ ] Automatic TSD setup needs matching `TSD_PARTNER_SECRET` from the TSD team; existing-account popup remains the alternative.
+- [x] Dec 9 review follow-ups (R2–R4): popup route stops creating bank details once one-tap delivery is configured; TSD nonce needs an existing Bridge account; old `pop-wallet` automatic setup retired.
+- [ ] Ask TSD: is the one-tap landing address the same as the popup (member inbox) address for the same wallet?
 - [ ] Real member/popup/Bridge ID-check and bank-detail acceptance needs Bobby's unlocked wallet and hosted identity approval; no customer created or money sent. Independent audit approval remains required before publication and funded testing.

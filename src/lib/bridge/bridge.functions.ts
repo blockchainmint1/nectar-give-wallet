@@ -64,7 +64,7 @@ export const bridgeStart = createServerFn({ method: "POST" })
 export const bridgeStatus = createServerFn({ method: "POST" })
   .inputValidator((d) => Envelope.parse(d))
   .handler(async ({ data }) => {
-    const { bridge, toInstructions, checkedKycLink, kycLinkPath, customerGate, openEnvelope, pilotAllowed } = await import("./bridge.server");
+    const { bridge, toInstructions, checkedKycLink, kycLinkPath, customerGate, openEnvelope, pilotAllowed, popupMayCreate } = await import("./bridge.server");
     const sb = await openEnvelope(data, "bridge-status");
     const b = z.object({ depositAddress: Evm.nullable(), rail: z.enum(["base", "ethereum"]).nullable(), returnUrl: z.string().url().max(200).optional() }).parse(JSON.parse(data.body));
     const { receivingConfigured } = await import("./tsd-receiving.server");
@@ -86,7 +86,8 @@ export const bridgeStatus = createServerFn({ method: "POST" })
         `/customers/${encodeURIComponent(row.customer_id)}/virtual_accounts/${encodeURIComponent(row.virtual_account_id)}`);
       return { stage: "ready" as const, instructions: va ? toInstructions(va.source_deposit_instructions) : null, destination: row.destination_address, rail: row.destination_rail, destinationChanged: changed, receivingDestination: row.receiving_destination, limits: null as Limits | null };
     }
-    if (!b.depositAddress || !b.rail) return { stage: "needs-tsd" as const, auto };
+    // Once one-tap delivery is configured it is the only route that creates bank details.
+    if (!popupMayCreate(auto, b.depositAddress, b.rail)) return { stage: "needs-tsd" as const, auto };
     const va = await bridge<{ id: string; source_deposit_instructions?: Record<string, unknown> }>(
       `/customers/${encodeURIComponent(row.customer_id)}/virtual_accounts`, {
         method: "POST", idem: `nectargive-va-${data.owner}`,
@@ -101,7 +102,10 @@ export const bridgeReceiveNonce = createServerFn({ method: "POST" })
   .inputValidator((d) => Envelope.parse(d))
   .handler(async ({ data }) => {
     const { openEnvelope } = await import("./bridge.server");
-    await openEnvelope(data, "bridge-receive-nonce");
+    const sb = await openEnvelope(data, "bridge-receive-nonce");
+    // Only wallets that already hold a Bridge account may draw on TSD's shared allowance.
+    const { data: row } = await sb.from("bridge_customers").select("customer_id").eq("owner_address", data.owner).maybeSingle();
+    if (!row) return { reason: "Finish Bridge's identity check first." };
     const { getReceivingNonce } = await import("./tsd-receiving.server");
     return getReceivingNonce();
   });

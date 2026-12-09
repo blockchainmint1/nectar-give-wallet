@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowedReturnUrl, checkedKycLink, customerGate, DAILY_NEW_CUSTOMER_CAP, idemKey, isBridgeHost, kycLinkPath, toInstructions, underDailyCap } from "./bridge.server";
+import { allowedReturnUrl, checkedKycLink, customerGate, DAILY_NEW_CUSTOMER_CAP, idemKey, isBridgeHost, kycLinkPath, popupMayCreate, toInstructions, underDailyCap } from "./bridge.server";
 
 describe("Bridge deposit instructions", () => {
   it("returns nothing when account or routing number is missing", () => {
@@ -60,5 +60,13 @@ describe("Bridge retries and sign-up limits", () => {
     expect(underDailyCap(DAILY_NEW_CUSTOMER_CAP - 1)).toBe(true);
     expect(underDailyCap(DAILY_NEW_CUSTOMER_CAP)).toBe(false);
     expect(underDailyCap(null)).toBe(false);
+  });
+});
+
+describe("Bank-detail creation route", () => {
+  it("lets the popup route create bank details only while one-tap delivery is off", () => {
+    expect(popupMayCreate(false, "0x" + "a".repeat(40), "base")).toBe(true);
+    expect(popupMayCreate(false, null, "base")).toBe(false);
+    expect(popupMayCreate(true, "0x" + "a".repeat(40), "base")).toBe(false);
   });
 });

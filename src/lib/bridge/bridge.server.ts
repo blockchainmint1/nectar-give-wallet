@@ -119,3 +119,7 @@ export async function pilotAllowed(sb: Awaited<ReturnType<typeof openEnvelope>>,
   const { data } = await sb.from("bridge_pilot_wallets").select("owner_address").eq("owner_address", owner).maybeSingle();
   return Boolean(data);
 }
+
+/** The popup route may create bank details only while one-tap delivery is not configured. */
+export const popupMayCreate = (auto: boolean, depositAddress: string | null, rail: string | null) =>
+  !auto && Boolean(depositAddress && rail);

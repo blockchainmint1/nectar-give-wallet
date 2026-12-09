@@ -9,7 +9,6 @@ import { QRCodeSVG } from "qrcode.react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { AutoTopupPanel } from "./auto-topup-panel";
 import { BridgeBankPanel } from "./bridge-bank-panel";
 import { useWallet } from "@/lib/wallet/wallet-context";
 import { useAuth } from "@/hooks/use-auth";
@@ -251,7 +250,6 @@ export function BridgeTopUpSheet({ open, onOpenChange, address, mode = "stableco
         {mode === "bank" && open && !challenge && wallet.status === "unlocked" && address === wallet.address && <BridgeBankPanel depositAddress={bankRail ? connection?.depositAddress ?? null : null} rail={bankRail} onConnect={connect} connecting={loading || waiting} />}
         {mode === "bank" && wallet.status !== "unlocked" && <p role="status">Unlock your wallet to start Bridge top-up.</p>}
         {mode === "stablecoin" && !connection && !challenge && !provider && <>
-          <AutoTopupPanel address={address} />
           <Button variant="outline" className="min-h-12 w-full rounded-full" disabled={loading || waiting || wallet.status !== "unlocked"} onClick={connect}>Connect existing TSD account</Button>
           <p className="text-muted-foreground">Pick where your stablecoins are. We'll show you exactly what to tap. Your recovery phrase stays on this device.</p>
           <div className="grid grid-cols-2 gap-3">

@@ -57,6 +57,13 @@
       "when": 1796842922962,
       "tag": "0007_bridge_one_wallet_one_customer",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796843671363,
+      "tag": "0008_bridge_delivery_check_failed",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowedReturnUrl, claimReceivingWallet, WALLET_TAKEN, checkedKycLink, customerGate, DAILY_NEW_CUSTOMER_CAP, idemKey, isBridgeHost, kycLinkPath, popupMayCreate, toInstructions, underDailyCap } from "./bridge.server";
+import { allowedReturnUrl, mayReadBankDetails, sameDelivery, claimReceivingWallet, WALLET_TAKEN, checkedKycLink, customerGate, DAILY_NEW_CUSTOMER_CAP, idemKey, isBridgeHost, kycLinkPath, popupMayCreate, toInstructions, underDailyCap } from "./bridge.server";
 
 describe("Bridge deposit instructions", () => {
   it("returns nothing when account or routing number is missing", () => {
@@ -95,5 +95,21 @@ describe("One wallet receives for one Bridge identity", () => {
   it("reports other save failures without calling the wallet taken", async () => {
     const sb = { from: () => ({ update: () => ({ eq: async () => ({ error: { code: "08006" } }) }) }) };
     expect(await claimReceivingWallet(sb as never, "ownerA", "TWalletOne")).toBe("Couldn't save your receiving wallet. Try again.");
+  });
+});
+
+describe("A failed delivery re-check sticks", () => {
+  const landing = `0x${"a".repeat(40)}`;
+  it("passes only when TSD still returns the saved landing address and network", () => {
+    expect(sameDelivery(landing.toUpperCase().replace("0X", "0x"), ["base"], landing, "base")).toBe(true);
+    expect(sameDelivery(`0x${"b".repeat(40)}`, ["base"], landing, "base")).toBe(false);
+    expect(sameDelivery(landing, ["ethereum"], landing, "base")).toBe(false);
+    expect(sameDelivery(landing, ["base"], null, "base")).toBe(false);
+    expect(sameDelivery(landing, ["base"], landing, "solana")).toBe(false);
+  });
+  it("withholds saved bank details while a failed check is on record, also after a reload", () => {
+    expect(mayReadBankDetails(false, null)).toBe(true);
+    expect(mayReadBankDetails(false, "2026-12-09T19:00:00Z")).toBe(false);
+    expect(mayReadBankDetails(true, null)).toBe(false);
   });
 });

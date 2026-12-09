@@ -1,0 +1,1 @@
+ALTER TABLE public.bridge_customers ADD COLUMN delivery_check_failed_at timestamptz;

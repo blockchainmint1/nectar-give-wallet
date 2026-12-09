@@ -150,5 +150,6 @@
 - [x] Condition 2: "Re-check delivery" action for wallets that already have bank details.
 - [x] Condition 3: auditor accepted the outsider refusals plus the live privilege listing in place of a signed-in request; sign-in settings stay unchanged.
 - [x] Auditor verified `a728a8e`: wallet side cleared for the no-funds Gate 1 once condition 4 is done.
-- [ ] Before general release (auditor): make a failed delivery re-check stick after reload (record it server-side, withhold bank details until a re-check passes) — awaiting owner decision; also Bridge written position (L10), popup-era wallet behaviour, atomic daily cap, tell TSD re-check uses two of its shared calls.
+- [x] A re-check that finds a mismatch is saved and bank details stay withheld after reload until a re-check passes (auditor to verify).
+- [ ] Before general release (auditor): Bridge written position (L10), popup-era wallet behaviour, atomic daily cap, tell TSD a re-check uses two of its shared calls — wait on partners/owner.
 - [ ] Condition 4: shared TSD password — not saved yet; waits on TSD's side being cleared.

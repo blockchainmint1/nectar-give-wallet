@@ -64,7 +64,7 @@ export const bridgeStart = createServerFn({ method: "POST" })
 export const bridgeStatus = createServerFn({ method: "POST" })
   .inputValidator((d) => Envelope.parse(d))
   .handler(async ({ data }) => {
-    const { bridge, toInstructions, checkedKycLink, kycLinkPath, customerGate, openEnvelope, pilotAllowed, popupMayCreate } = await import("./bridge.server");
+    const { bridge, toInstructions, checkedKycLink, kycLinkPath, customerGate, openEnvelope, pilotAllowed, popupMayCreate, mayReadBankDetails } = await import("./bridge.server");
     const sb = await openEnvelope(data, "bridge-status");
     const b = z.object({ depositAddress: Evm.nullable(), rail: z.enum(["base", "ethereum"]).nullable(), returnUrl: z.string().url().max(200).optional() }).parse(JSON.parse(data.body));
     const { receivingConfigured } = await import("./tsd-receiving.server");
@@ -81,10 +81,12 @@ export const bridgeStatus = createServerFn({ method: "POST" })
     }
     if (row.virtual_account_id) {
       const changed = Boolean(b.depositAddress && b.depositAddress.toLowerCase() !== (row.destination_address ?? "").toLowerCase());
-      // A changed landing address means these bank details must not be used: withhold them.
-      const va = changed ? null : await bridge<{ source_deposit_instructions?: Record<string, unknown> }>(
+      // A changed landing address, or a delivery re-check that failed and has not
+      // passed since, means these bank details must not be used: withhold them.
+      const failed = Boolean(row.delivery_check_failed_at);
+      const va = !mayReadBankDetails(changed, row.delivery_check_failed_at) ? null : await bridge<{ source_deposit_instructions?: Record<string, unknown> }>(
         `/customers/${encodeURIComponent(row.customer_id)}/virtual_accounts/${encodeURIComponent(row.virtual_account_id)}`);
-      return { stage: "ready" as const, instructions: va ? toInstructions(va.source_deposit_instructions) : null, destination: row.destination_address, rail: row.destination_rail, destinationChanged: changed, receivingDestination: row.receiving_destination, limits: null as Limits | null, auto };
+      return { stage: "ready" as const, instructions: va ? toInstructions(va.source_deposit_instructions) : null, destination: row.destination_address, rail: row.destination_rail, destinationChanged: changed, deliveryCheckFailed: failed, receivingDestination: row.receiving_destination, limits: null as Limits | null, auto };
     }
     // Once one-tap delivery is configured it is the only route that creates bank details.
     if (!popupMayCreate(auto, b.depositAddress, b.rail)) return { stage: "needs-tsd" as const, auto };
@@ -94,7 +96,7 @@ export const bridgeStatus = createServerFn({ method: "POST" })
         body: { source: { currency: "usd" }, destination: { currency: "usdc", payment_rail: b.rail, address: b.depositAddress } },
       });
     await sb.from("bridge_customers").update({ virtual_account_id: va.id, destination_address: b.depositAddress, destination_rail: b.rail, updated_at: new Date().toISOString() }).eq("owner_address", data.owner);
-    return { stage: "ready" as const, instructions: toInstructions(va.source_deposit_instructions), destination: b.depositAddress as string | null, rail: b.rail as string | null, destinationChanged: false, receivingDestination: null as string | null, limits: null as Limits | null, auto };
+    return { stage: "ready" as const, instructions: toInstructions(va.source_deposit_instructions), destination: b.depositAddress as string | null, rail: b.rail as string | null, destinationChanged: false, deliveryCheckFailed: false, receivingDestination: null as string | null, limits: null as Limits | null, auto };
   });
 
 /** One-time nonce from TSD Bridge for the wallet's receiving-only approval. */
@@ -117,7 +119,7 @@ export const bridgeReceiveNonce = createServerFn({ method: "POST" })
 export const bridgeReceive = createServerFn({ method: "POST" })
   .inputValidator((d) => Envelope.parse(d))
   .handler(async ({ data }) => {
-    const { bridge, toInstructions, customerGate, openEnvelope, claimReceivingWallet, WALLET_TAKEN } = await import("./bridge.server");
+    const { bridge, toInstructions, customerGate, openEnvelope, claimReceivingWallet, WALLET_TAKEN, sameDelivery } = await import("./bridge.server");
     const sb = await openEnvelope(data, "bridge-receive");
     const no = (reason: string) => ({ stage: "unavailable" as const, reason });
     const b = z.object({
@@ -148,15 +150,22 @@ export const bridgeReceive = createServerFn({ method: "POST" })
     const limits: Limits = { minUsd: reg.minUsd, maxUsd: reg.maxUsd, feeBps: reg.feeBps };
     const cust = encodeURIComponent(row.customer_id);
     if (row.virtual_account_id) {
-      const same = reg.depositAddress.toLowerCase() === (row.destination_address ?? "").toLowerCase() &&
-        (row.destination_rail === "base" || row.destination_rail === "ethereum") && reg.rails.includes(row.destination_rail);
-      if (!same) return no("Your saved bank details point somewhere else. Don't send money — contact support.");
+      if (!sameDelivery(reg.depositAddress, reg.rails, row.destination_address, row.destination_rail)) {
+        // Record it so a reload cannot bring the bank details back.
+        const { error } = await sb.from("bridge_customers").update({ delivery_check_failed_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("owner_address", data.owner);
+        if (error) console.error("bridge delivery-check flag not saved");
+        return no("Your saved bank details point somewhere else. Don't send money — contact support.");
+      }
       if (!row.receiving_destination) {
         const refused = await claimReceivingWallet(sb, data.owner, b.destination);
         if (refused) return no(refused);
       }
+      if (row.delivery_check_failed_at) {
+        const { error } = await sb.from("bridge_customers").update({ delivery_check_failed_at: null, updated_at: new Date().toISOString() }).eq("owner_address", data.owner);
+        if (error) return no("Couldn't save the passed check. Try again.");
+      }
       const va = await bridge<{ source_deposit_instructions?: Record<string, unknown> }>(`/customers/${cust}/virtual_accounts/${encodeURIComponent(row.virtual_account_id)}`);
-      return { stage: "ready" as const, instructions: toInstructions(va.source_deposit_instructions), destination: row.destination_address, rail: row.destination_rail, destinationChanged: false, receivingDestination: b.destination as string | null, limits: limits as Limits | null, auto: true };
+      return { stage: "ready" as const, instructions: toInstructions(va.source_deposit_instructions), destination: row.destination_address, rail: row.destination_rail, destinationChanged: false, deliveryCheckFailed: false, receivingDestination: b.destination as string | null, limits: limits as Limits | null, auto: true };
     }
     // Bind the wallet first: the database refuses a wallet another identity holds,
     // so no bank account is ever made for a second identity.
@@ -170,5 +179,5 @@ export const bridgeReceive = createServerFn({ method: "POST" })
     });
     const { error } = await sb.from("bridge_customers").update({ virtual_account_id: va.id, destination_address: reg.depositAddress, destination_rail: reg.rail, receiving_destination: b.destination, updated_at: new Date().toISOString() }).eq("owner_address", data.owner);
     if (error) return no("Couldn't save your bank details. Try again.");
-    return { stage: "ready" as const, instructions: toInstructions(va.source_deposit_instructions), destination: reg.depositAddress as string | null, rail: reg.rail as string | null, destinationChanged: false, receivingDestination: b.destination as string | null, limits: limits as Limits | null, auto: true };
+    return { stage: "ready" as const, instructions: toInstructions(va.source_deposit_instructions), destination: reg.depositAddress as string | null, rail: reg.rail as string | null, destinationChanged: false, deliveryCheckFailed: false, receivingDestination: b.destination as string | null, limits: limits as Limits | null, auto: true };
   });

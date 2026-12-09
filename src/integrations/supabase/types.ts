@@ -176,6 +176,7 @@ export type Database = {
         Row: {
           created_at: string
           customer_id: string
+          delivery_check_failed_at: string | null
           destination_address: string | null
           destination_rail: string | null
           owner_address: string
@@ -187,6 +188,7 @@ export type Database = {
         Insert: {
           created_at?: string
           customer_id: string
+          delivery_check_failed_at?: string | null
           destination_address?: string | null
           destination_rail?: string | null
           owner_address: string
@@ -197,6 +199,7 @@ export type Database = {
         Update: {
           created_at?: string
           customer_id?: string
+          delivery_check_failed_at?: string | null
           destination_address?: string | null
           destination_rail?: string | null
           owner_address?: string

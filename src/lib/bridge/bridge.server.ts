@@ -133,3 +133,12 @@ export async function claimReceivingWallet(sb: ClaimDb, owner: string, destinati
   if (!error) return null;
   return error.code === "23505" ? WALLET_TAKEN : "Couldn't save your receiving wallet. Try again.";
 }
+
+/** TSD's fresh answer still matches the saved bank details: same landing address, saved network still offered. */
+export function sameDelivery(depositAddress: string, rails: readonly string[], savedAddress: string | null, savedRail: string | null): boolean {
+  return Boolean(savedAddress) && depositAddress.toLowerCase() === (savedAddress ?? "").toLowerCase() &&
+    (savedRail === "base" || savedRail === "ethereum") && rails.includes(savedRail);
+}
+/** Saved bank details may be handed out only while no failed delivery check is on record. */
+export const mayReadBankDetails = (destinationChanged: boolean, deliveryCheckFailedAt: string | null | undefined) =>
+  !destinationChanged && !deliveryCheckFailedAt;

@@ -148,5 +148,7 @@
 ## Auditor Gate 1 conditions for the TSD connection (Dec 9)
 - [x] Condition 1: one wallet can receive for only one Bridge identity (unique rule + plain refusal).
 - [x] Condition 2: "Re-check delivery" action for wallets that already have bank details.
-- [ ] Condition 3: outsider refusals done live; signed-in REST attempt not possible (public sign-up is off, throwaway account refused) — live privilege listing supplied instead; auditor to accept or owner to supply a member session.
+- [x] Condition 3: auditor accepted the outsider refusals plus the live privilege listing in place of a signed-in request; sign-in settings stay unchanged.
+- [x] Auditor verified `a728a8e`: wallet side cleared for the no-funds Gate 1 once condition 4 is done.
+- [ ] Before general release (auditor): make a failed delivery re-check stick after reload (record it server-side, withhold bank details until a re-check passes) — awaiting owner decision; also Bridge written position (L10), popup-era wallet behaviour, atomic daily cap, tell TSD re-check uses two of its shared calls.
 - [ ] Condition 4: shared TSD password — not saved yet; waits on TSD's side being cleared.

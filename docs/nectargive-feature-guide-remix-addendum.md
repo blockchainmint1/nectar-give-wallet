@@ -2,6 +2,14 @@
 
 November 25, 2026. This addendum supersedes the source wallet's LIVE labels and hostnames for this remix's sign-in, card, payment and reward readiness. Other source-guide statuses are historical, not verified NectarGIVE launch claims.
 
+## December 9 — Bridge readiness and existing-account connection
+
+- Bridge accepted a live read-only customer-list request with HTTP 200. No identity details were displayed, no customer was created and no money was moved. The wallet's Bridge table exists and has zero customer or bank-account records.
+- Automatic TSD setup requires `TSD_PARTNER_SECRET`, which is not configured. The Bridge API key is configured; these are separate connections.
+- Top Up → Pay from my bank now offers **Connect existing TSD account** before the stablecoin guides. This opens the existing receiving-only TSD popup; only its verified response can reveal Bridge bank setup. Previously the initial screen had no way to start this connection.
+- Existing-account testing requires an unlocked wallet, the user's own TSD/Honest Money sign-in and receiving-only approval. Bridge then requires its terms and hosted identity check before bank details can be issued. Do not send a bank transfer until the complete flow and destination have passed live acceptance and independent review.
+- All 283 wallet tests passed, including 25 targeted Bridge/TSD tests. An unlocked, unfunded test wallet at iPhone size displayed the enabled connection button and opened the real `tsd.honest.money/connect` popup without browser errors. Live key acceptance and popup navigation are not proof of completed identity verification, bank-account issuance or TSD settlement. The new button is not published.
+
 ## December 6 — iPhone installed icon opens the wallet
 
 - Bobby confirmed that **every tap** of the installed iPhone icon landed on the public homepage. The install settings explicitly used `/` as their launch page; there was no evidence of a wallet-session restore failure.

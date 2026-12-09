@@ -247,6 +247,7 @@ export function BridgeTopUpSheet({ open, onOpenChange, address }: {
         {error && <p role="alert" className="break-words rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-destructive">{error}</p>}
         {!connection && !challenge && !provider && <>
           <AutoTopupPanel address={address} />
+          <Button variant="outline" className="min-h-12 w-full rounded-full" disabled={loading || waiting || wallet.status !== "unlocked"} onClick={connect}>Connect existing TSD account</Button>
           <p className="text-muted-foreground">Pick where your stablecoins are. We'll show you exactly what to tap. Your recovery phrase stays on this device.</p>
           <div className="grid grid-cols-2 gap-3">
             {PROVIDERS.map((p) => (

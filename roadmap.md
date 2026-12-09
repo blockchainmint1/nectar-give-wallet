@@ -95,4 +95,9 @@
 - [ ] Bobby: register 1110' "CryptoPOP NFC cards" in HME path list
 
 ## Bridge top-up (Nov 29)
-- [x] (built, awaiting live test + audit) Bridge (bridge.xyz, live key `bridge_api`) inside Top Up: terms → Bridge-hosted ID check → per-user deposit details; USDC delivered to the user's tsd.honest.money deposit address, TSD mints to their wallet (non-custodial). Waiting on: pay-method choice; Bobby's approval before any live customer/money test.
+- [x] Built Bridge bank top-ups: terms → hosted ID check → per-user bank details; USDC delivered to the user's verified TSD deposit address (non-custodial).
+- [x] Dec 9: approved read-only live check accepted `bridge_api` (HTTP 200); account table exists, zero linked customers/bank accounts. 25 targeted tests passed.
+- [x] Restore an initial existing-account connection button: automatic setup does not populate the popup connection needed to display Bridge bank setup.
+- [x] All 283 wallet tests pass; iPhone-sized unlocked unfunded wallet displayed the enabled entry and opened the real TSD `/connect` popup without browser errors. No authenticated TSD/Bridge end-to-end acceptance claimed.
+- [ ] Automatic TSD setup needs matching `TSD_PARTNER_SECRET` from the TSD team; existing-account popup remains the alternative.
+- [ ] Real member/popup/Bridge ID-check and bank-detail acceptance needs Bobby's unlocked wallet and hosted identity approval; no customer created or money sent. Independent audit approval remains required before publication and funded testing.

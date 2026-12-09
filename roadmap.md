@@ -152,4 +152,4 @@
 - [x] Auditor verified `a728a8e`: wallet side cleared for the no-funds Gate 1 once condition 4 is done.
 - [x] A re-check that finds a mismatch is saved and bank details stay withheld after reload until a re-check passes (auditor to verify).
 - [ ] Before general release (auditor): Bridge written position (L10), popup-era wallet behaviour, atomic daily cap, tell TSD a re-check uses two of its shared calls — wait on partners/owner.
-- [ ] Condition 4: shared TSD password — not saved yet; waits on TSD's side being cleared.
+- [ ] Condition 4: `TSD_PARTNER_SECRET` was saved in this project by the owner on Dec 9 (19:16 UTC), ahead of TSD clearance. Open: confirm TSD holds the same value under `NECTARGIVE_TSD_PARTNER_SECRET` (32+ characters), tell the auditor about the early save, and decide whether to remove it until TSD is cleared. One-tap now shows in place of the old TSD window and fails closed while TSD is off.

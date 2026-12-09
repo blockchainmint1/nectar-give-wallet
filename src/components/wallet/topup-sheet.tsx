@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { ArrowLeft, Check, Copy, ExternalLink, Loader2, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Check, Copy, ExternalLink, Landmark, Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -57,6 +57,7 @@ export function TopUpSheet({
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [bridgeOpen, setBridgeOpen] = useState(false);
+  const [bridgeMode, setBridgeMode] = useState<"bank" | "stablecoin">("stablecoin");
   const [history, setHistory] = useState<LocalOrder[]>([]);
   const [liveStatus, setLiveStatus] = useState<Record<string, string>>({});
   const [result, setResult] = useState<{
@@ -170,7 +171,7 @@ export function TopUpSheet({
         </SheetHeader>
 
         <div className="space-y-4 pb-8">
-          {ready === false && (
+          {side !== "buy" && ready === false && (
             <p className="rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 text-xs">
               {title} is being switched on. Check back shortly.
             </p>
@@ -188,10 +189,11 @@ export function TopUpSheet({
                   className="h-12 w-full rounded-full"
                   onClick={() => {
                     onOpenChange(false);
+                    setBridgeMode("bank");
                     setBridgeOpen(true);
                   }}
                 >
-                  Pay from my bank (ACH or wire)
+                  <Landmark className="h-4 w-4" /> Bridge Topup
                 </Button>
               )}
               {side === "buy" && (
@@ -200,6 +202,7 @@ export function TopUpSheet({
                   className="h-12 w-full rounded-full"
                   onClick={() => {
                     onOpenChange(false);
+                    setBridgeMode("stablecoin");
                     setBridgeOpen(true);
                   }}
                 >
@@ -443,7 +446,7 @@ export function TopUpSheet({
         </div>
       </SheetContent>
     </Sheet>
-    <BridgeTopUpSheet open={bridgeOpen} onOpenChange={setBridgeOpen} address={address} />
+    <BridgeTopUpSheet open={bridgeOpen} onOpenChange={setBridgeOpen} address={address} mode={bridgeMode} />
     </>
   );
 }

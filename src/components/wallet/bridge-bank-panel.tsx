@@ -8,12 +8,16 @@ import { Label } from "@/components/ui/label";
 import { useWallet } from "@/lib/wallet/wallet-context";
 import { ownerEnvelope } from "@/lib/wallet/nfc-cards";
 import { bridgeStart, bridgeStatus, bridgeTosLink } from "@/lib/bridge/bridge.functions";
+import { canShowBankInstructions } from "@/lib/bridge/bridge-presentation";
 
 type Status = Awaited<ReturnType<typeof bridgeStatus>>;
 
 /** Bank (ACH/wire) top-up through Bridge. Dollars become USDC sent to this
  *  wallet's own TSD deposit address, then TSD mints into the wallet. */
-export function BridgeBankPanel({ depositAddress, rail }: { depositAddress: string; rail: "base" | "ethereum" }) {
+export function BridgeBankPanel({ depositAddress, rail, onConnect, connecting = false }: {
+  depositAddress: string | null; rail: "base" | "ethereum" | null;
+  onConnect?: () => void; connecting?: boolean;
+}) {
   const { mnemonic } = useWallet();
   const tos = useServerFn(bridgeTosLink), start = useServerFn(bridgeStart), status = useServerFn(bridgeStatus);
   const [st, setSt] = useState<Status | null>(null);
@@ -67,7 +71,10 @@ export function BridgeBankPanel({ depositAddress, rail }: { depositAddress: stri
 
   const copy = (v: string, label: string) => { void navigator.clipboard.writeText(v); toast.success(`${label} copied`); };
 
-  return <section className="space-y-3 rounded-2xl border border-border bg-card p-4">
+  const showInstructions = st?.stage === "ready" && canShowBankInstructions(depositAddress, rail, st.destination, st.rail, st.destinationChanged);
+  const needsConnection = st?.stage === "needs-tsd" || (st?.stage === "ready" && !showInstructions);
+
+  return <section className="space-y-3">
     <div className="flex items-center gap-2"><Landmark className="h-5 w-5 shrink-0 text-primary" /><h3 className="font-display text-lg uppercase">Pay from your bank</h3></div>
     <p className="text-muted-foreground">Bank transfer through Bridge, our licensed partner. Dollars turn into TSD in this wallet. NectarGIVE never holds your money or your ID.</p>
     {err && <p role="alert" className="rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-destructive">{err}</p>}
@@ -86,15 +93,20 @@ export function BridgeBankPanel({ depositAddress, rail }: { depositAddress: stri
 
     {st?.stage === "verifying" && <div className="space-y-2">
       <p role="status">Bridge is checking your identity ({st.status.replace(/_/g, " ")}). This usually takes a minute or two.</p>
-      {st.kycUrl && <Button variant="outline" className="w-full rounded-full" onClick={() => window.open(st.kycUrl!, "_blank", "noopener")}>Continue identity check <ExternalLink className="ml-2 h-4 w-4" /></Button>}
+      {st.kycUrl && <Button variant="outline" className="w-full rounded-full" onClick={() => { if (st.kycUrl) window.open(st.kycUrl, "_blank", "noopener"); }}>Continue identity check <ExternalLink className="ml-2 h-4 w-4" /></Button>}
       <Button variant="ghost" className="w-full rounded-full" disabled={busy} onClick={refresh}>Check again</Button>
     </div>}
     {st?.stage === "blocked" && <p role="status" className="rounded-lg border border-border bg-muted p-3">Bridge can't open bank top-ups for this account right now ({st.status}). Please contact Bridge support.</p>}
-    {st?.stage === "needs-tsd" && <p role="status">Verified. Connect your TSD account above to get your bank details.</p>}
+    {needsConnection && <div className="space-y-3">
+      <p role="status">Bridge verification is complete. Connect your TSD receiving account to finish bank top-up setup.</p>
+      <p className="text-muted-foreground">Bridge sends USDC. TSD converts it and delivers Texas Stable Dollars to this wallet.</p>
+      {onConnect && <Button variant="outline" className="min-h-12 w-full rounded-full" disabled={connecting || busy} onClick={onConnect}>{connecting ? "Waiting for receiving approval…" : "Connect TSD receiving account"}</Button>}
+    </div>}
+    {!st && !busy && err && <Button variant="outline" className="w-full rounded-full" onClick={refresh}>Try again</Button>}
 
     {st?.stage === "ready" && <div className="space-y-3">
       {st.destinationChanged && <p role="alert" className="rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-destructive">Your TSD deposit address changed since these bank details were made. Don't send money until this is fixed — contact support.</p>}
-      {st.instructions ? <>
+      {showInstructions && st.instructions ? <>
         <p>Send a bank transfer ({st.instructions.rails.map(r => r.replace("_push", "").toUpperCase()).join(", ") || "ACH or wire"}) from a US account in <strong>your own name</strong> to:</p>
         <dl className="space-y-2">
           {([["Bank", st.instructions.bankName], ["Routing number", st.instructions.routingNumber], ["Account number", st.instructions.accountNumber], ["Beneficiary", st.instructions.beneficiaryName], ["Bank address", st.instructions.bankAddress]] as const).filter(([, v]) => v).map(([k, v]) =>
@@ -104,7 +116,7 @@ export function BridgeBankPanel({ depositAddress, rail }: { depositAddress: stri
             </div>)}
         </dl>
         <p className="text-xs text-muted-foreground">These details are yours to reuse. ACH usually lands in 1–3 business days; TSD then appears here.</p>
-      </> : <p role="status">Bridge is preparing your bank details. Check again shortly.</p>}
+      </> : showInstructions ? <p role="status">Bridge is preparing your bank details. Check again shortly.</p> : null}
     </div>}
   </section>;
 }

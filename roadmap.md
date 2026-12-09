@@ -1,4 +1,9 @@
 # Roadmap
+## Direct Bridge Topup entry (Dec 9)
+- [x] Bobby requested fast, accessible, easy top-ups: remove the irrelevant stablecoin guides and legacy readiness notice from the bank path; retain mandatory verification and receiving-address checks.
+- [x] Separate Bridge Topup from stablecoin guides; show Bridge terms/identity first, request verified TSD receiving connection only after Bridge verification. Keep saved bank instructions hidden without a matching verified connection.
+- [x] Direct entry verified with unlocked unfunded wallet on phone and desktop: real new-customer status read, Bridge terms visible, zero stablecoin provider buttons or TSD popup; 286 wallet tests pass, build OK; audit handoff prepared.
+- [ ] Live identity/bank/settlement acceptance and publication require Bobby's own approvals and independent audit; no funds test authorized.
 ## Homepage tile imagery (Dec 9)
 - [x] Replace the two icon panels and repeated gathering picture with separate content-matched local-shop, cause-volunteer and community-gathering images; uploaded screenshot confirms the three Life together tiles.
 - [x] All three images load at phone (393px) and desktop (1081px) widths; crops inspected, no horizontal overflow or browser errors, build OK; review handoff prepared. Publication requires independent audit approval.

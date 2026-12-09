@@ -104,8 +104,9 @@ function GuideStep({ n, text }: { n: number; text: string }) {
   );
 }
 
-export function BridgeTopUpSheet({ open, onOpenChange, address }: {
+export function BridgeTopUpSheet({ open, onOpenChange, address, mode = "stablecoin" }: {
   open: boolean; onOpenChange: (v: boolean) => void; address: string | null;
+  mode?: "bank" | "stablecoin";
 }) {
   const wallet = useWallet();
   const { user, loading } = useAuth();
@@ -137,7 +138,7 @@ export function BridgeTopUpSheet({ open, onOpenChange, address }: {
   useEffect(() => {
     disconnect();
     return () => { attempt.current?.popup.close(); attempt.current = null; };
-  }, [open, address, wallet.address, wallet.status, memberId]);
+  }, [open, address, wallet.address, wallet.status, memberId, mode]);
 
   useEffect(() => {
     if (!open) return;
@@ -236,16 +237,20 @@ export function BridgeTopUpSheet({ open, onOpenChange, address }: {
   const network = connection?.networks.find(n => n.chain === chain) ?? connection?.networks[0];
   const token = network?.tokens.find(t => t.contract === contract) ?? network?.tokens[0];
   const canDeposit = Boolean(connection?.available && TOPUP_DEPOSITS_ENABLED);
+  const bankNetwork = canDeposit ? (connection?.networks.find(n => n.chain === "base" && n.tokens.some(t => t.symbol.toUpperCase() === "USDC")) ?? connection?.networks.find(n => n.chain === "ethereum" && n.tokens.some(t => t.symbol.toUpperCase() === "USDC"))) : null;
+  const bankRail = bankNetwork?.chain === "base" ? "base" : bankNetwork?.chain === "ethereum" ? "ethereum" : null;
 
   return <Sheet open={open} onOpenChange={onOpenChange}>
     <SheetContent side="bottom" className="max-h-[92dvh] overflow-y-auto rounded-t-3xl">
       <SheetHeader className="text-left">
-        <SheetTitle className="font-display uppercase">Stablecoins → TSD</SheetTitle>
-        <SheetDescription>Receive TSD in this wallet from supported stablecoins.</SheetDescription>
+        <SheetTitle className="font-display uppercase">{mode === "bank" ? "Bridge Topup" : "Stablecoins → TSD"}</SheetTitle>
+        <SheetDescription>{mode === "bank" ? "Add money from your bank with Bridge." : "Receive TSD in this wallet from supported stablecoins."}</SheetDescription>
       </SheetHeader>
       <div className="mt-4 space-y-5 pb-8 text-sm">
         {error && <p role="alert" className="break-words rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-destructive">{error}</p>}
-        {!connection && !challenge && !provider && <>
+        {mode === "bank" && open && !challenge && wallet.status === "unlocked" && address === wallet.address && <BridgeBankPanel depositAddress={bankRail ? connection?.depositAddress ?? null : null} rail={bankRail} onConnect={connect} connecting={loading || waiting} />}
+        {mode === "bank" && wallet.status !== "unlocked" && <p role="status">Unlock your wallet to start Bridge top-up.</p>}
+        {mode === "stablecoin" && !connection && !challenge && !provider && <>
           <AutoTopupPanel address={address} />
           <Button variant="outline" className="min-h-12 w-full rounded-full" disabled={loading || waiting || wallet.status !== "unlocked"} onClick={connect}>Connect existing TSD account</Button>
           <p className="text-muted-foreground">Pick where your stablecoins are. We'll show you exactly what to tap. Your recovery phrase stays on this device.</p>
@@ -308,7 +313,7 @@ export function BridgeTopUpSheet({ open, onOpenChange, address }: {
         {connection && <>
           {!connection.available && <p role="status" className="rounded-lg border border-border bg-muted p-3">TSD top-ups are paused. No deposit address is available while the bridge is paused.</p>}
           {connection.available && !TOPUP_DEPOSITS_ENABLED && <p role="status" className="rounded-lg border border-border bg-muted p-3">Wallet connected. Deposits are not enabled yet while we finish the bridge connection checks.</p>}
-          {canDeposit && network && token && <>
+          {mode === "stablecoin" && canDeposit && network && token && <>
             <div className="grid grid-cols-2 gap-3">
               <div><label className="mb-1 block text-xs text-muted-foreground">Network</label><Select value={network.chain} onValueChange={v => { setChain(v); setContract(""); }}><SelectTrigger aria-label="Deposit network"><SelectValue /></SelectTrigger><SelectContent>{connection.networks.map(n => <SelectItem key={n.chain} value={n.chain}>{n.name}</SelectItem>)}</SelectContent></Select></div>
               <div><label className="mb-1 block text-xs text-muted-foreground">Stablecoin</label><Select value={token.contract} onValueChange={setContract}><SelectTrigger aria-label="Deposit stablecoin"><SelectValue /></SelectTrigger><SelectContent>{network.tokens.map(t => <SelectItem key={t.contract} value={t.contract}>{t.symbol}</SelectItem>)}</SelectContent></Select></div>
@@ -324,7 +329,6 @@ export function BridgeTopUpSheet({ open, onOpenChange, address }: {
               <p className="break-all text-xs text-muted-foreground">TSD destination: {connection.receivingAddress}</p>
             </div>
           </>}
-          {canDeposit && (() => { const n = (connection.networks.find(n => n.chain === "base" && n.tokens.some(t => t.symbol.toUpperCase() === "USDC")) ?? connection.networks.find(n => n.chain === "ethereum" && n.tokens.some(t => t.symbol.toUpperCase() === "USDC"))); return n ? <BridgeBankPanel depositAddress={connection.depositAddress} rail={n.chain} /> : null; })()}
           <section className="space-y-3">
             <h2 className="font-display text-xl uppercase">Top-up progress</h2>
             {connection.orders.length === 0 && <p className="text-muted-foreground">Waiting for a stablecoin transfer.</p>}

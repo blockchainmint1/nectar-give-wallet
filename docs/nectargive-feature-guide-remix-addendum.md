@@ -10,9 +10,13 @@ November 25, 2026. This addendum supersedes the source wallet's LIVE labels and 
 
 ## December 9 — Bridge readiness and existing-account connection
 
+- Updated entry: **Top up → Bridge Topup** now opens Bridge's terms/identity setup directly, without requiring Honest Money/TSD sign-in first. The separate stablecoin option retains its existing guides.
+- Direct bank screen verified with an unlocked unfunded wallet at phone and desktop sizes: the existing signed server call read a real new-customer status, Bridge terms were visible, no stablecoin guides or TSD popup appeared, and there were zero browser errors. All 286 wallet tests pass, including three bank-instruction visibility regressions. No identity submission or money movement tested; update remains unpublished.
+- Once Bridge verifies the customer, the bank flow requests the TSD receiving account. Bridge delivers USDC, not native TSD, so conversion still needs TSD. Saved bank instructions remain hidden until their destination and network match the verified live TSD connection. This is a clearer starting screen, not removal of receiving-account approval.
+
 - Bridge accepted a live read-only customer-list request with HTTP 200. No identity details were displayed, no customer was created and no money was moved. The wallet's Bridge table exists and has zero customer or bank-account records.
 - Automatic TSD setup requires `TSD_PARTNER_SECRET`, which is not configured. The Bridge API key is configured; these are separate connections.
-- Top Up → Pay from my bank now offers **Connect existing TSD account** before the stablecoin guides. This opens the existing receiving-only TSD popup; only its verified response can reveal Bridge bank setup. Previously the initial screen had no way to start this connection.
+- The separate stablecoin screen offers **Connect existing TSD account** before its guides. This opens the existing receiving-only TSD popup. Previously the initial screen had no way to start this connection.
 - Existing-account testing requires an unlocked wallet, the user's own TSD/Honest Money sign-in and receiving-only approval. Bridge then requires its terms and hosted identity check before bank details can be issued. Do not send a bank transfer until the complete flow and destination have passed live acceptance and independent review.
 - All 283 wallet tests passed, including 25 targeted Bridge/TSD tests. An unlocked, unfunded test wallet at iPhone size displayed the enabled connection button and opened the real `tsd.honest.money/connect` popup without browser errors. Live key acceptance and popup navigation are not proof of completed identity verification, bank-account issuance or TSD settlement. The new button is not published.
 

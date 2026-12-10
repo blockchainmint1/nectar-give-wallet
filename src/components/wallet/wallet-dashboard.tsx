@@ -76,6 +76,7 @@ import { TopUpSheet } from "./topup-sheet";
 import { InstallAppPrompt } from "@/components/install-app-prompt";
 import { StoreRewardsCard } from "./store-rewards-card";
 import { TapToPayCard } from "./tap-to-pay-card";
+import { GiveFavoritesCard } from "./give-favorites-card";
 import logo from "@/assets/cryptopop-logo.png";
 import { BottomNav } from "@/components/bottom-nav";
 
@@ -378,6 +379,9 @@ export function WalletDashboard() {
         >
           <Plus className="mr-1.5 h-4 w-4" /> Top up
         </Button>
+
+        {/* Favorite causes, with scan to pay beside them */}
+        <GiveFavoritesCard onScan={() => setScanOpen(true)} />
 
 
 

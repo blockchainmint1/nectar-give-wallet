@@ -1,17 +1,14 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Check, Heart, Search } from "lucide-react";
+import { ArrowLeft, Check, Heart, Search, Star } from "lucide-react";
 import { toast } from "sonner";
-import { approvePayment, notApprovedMessage } from "@/lib/wallet/payment-approval";
 import { BottomNav, BottomNavSpacer } from "@/components/bottom-nav";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CHARITIES, CHOSEN_CHARITY_KEY, findByCode, parseSignedCauses, searchCharities, type Charity } from "@/lib/give/charities";
-import { getSignedCauses } from "@/lib/give/causes.functions";
-import { getGiveRecipient, setGiveRecipient } from "@/lib/give/recipient.functions";
-import { ownerEnvelope } from "@/lib/wallet/nfc-cards";
-import { useWallet } from "@/lib/wallet/wallet-context";
+import { findByCode, searchCharities, type Charity } from "@/lib/give/charities";
+import { captureGiveLink } from "@/lib/give/favorites";
+import { useGive } from "@/lib/give/use-give";
 
 export const Route = createFileRoute("/give")({
   head: () => ({
@@ -28,58 +25,24 @@ export const Route = createFileRoute("/give")({
 });
 
 function GivePage() {
-  const [chosen, setChosen] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [code, setCode] = useState("");
+  const navigate = useNavigate();
+  const { list, chosen, saving, save, isFavorite, favorite, unfavorite } = useGive();
 
-  const [list, setList] = useState<Charity[]>(CHARITIES);
-  const { mnemonic } = useWallet();
-  const [saving, setSaving] = useState(false);
-
-  // The saved choice (used by card taps too) wins over this phone's copy.
+  // A "support this cause" link opens the wallet, which asks before anything changes.
   useEffect(() => {
-    if (!mnemonic) return;
-    getGiveRecipient({ data: ownerEnvelope(mnemonic, "give-get", {}) })
-      .then((r) => {
-        if (r.code) localStorage.setItem(CHOSEN_CHARITY_KEY, r.code);
-        else localStorage.removeItem(CHOSEN_CHARITY_KEY);
-        setChosen(r.code);
-      })
-      .catch(() => {});
-  }, [mnemonic]);
-
-  useEffect(() => {
-    setChosen(localStorage.getItem(CHOSEN_CHARITY_KEY));
-    getSignedCauses()
-      .then((r) => {
-        const verified = parseSignedCauses(r);
-        if (verified && verified.length) setList(verified);
-      })
-      .catch(() => {});
-  }, []);
+    if (captureGiveLink()) void navigate({ to: "/wallet" });
+  }, [navigate]);
 
   const results = useMemo(() => searchCharities(q, list), [q, list]);
   const suggestions = list.filter((c) => c.featured);
   const current = list.find((c) => c.code === chosen) ?? null;
-
-  async function save(c: Charity | null) {
-    if (!mnemonic) return toast.error("Unlock your wallet first to save your Give choice");
-    // Face ID / fingerprint first, while the tap still counts on phone browsers.
-    if (!(await approvePayment(mnemonic, "Approve your Give choice"))) return toast.error(notApprovedMessage("change"));
-    setSaving(true);
-    try {
-      const r = await setGiveRecipient({ data: ownerEnvelope(mnemonic, "give-set", { code: c?.code ?? null }) });
-      if (r.code) localStorage.setItem(CHOSEN_CHARITY_KEY, r.code);
-      else localStorage.removeItem(CHOSEN_CHARITY_KEY);
-      setChosen(r.code);
-      toast.success(c ? `You're supporting ${c.name}` : "Give is off. Store payments go fully to the store.");
-    } catch (e) {
-      toast.error((e as Error).message || "Couldn't save");
-    } finally {
-      setSaving(false);
-    }
-  }
   const choose = (c: Charity) => void save(c);
+  const row = (c: Charity) => (
+    <CharityRow key={c.code} c={c} chosen={chosen === c.code} favorite={isFavorite(c.code)} onChoose={choose}
+      onFavorite={() => (isFavorite(c.code) ? unfavorite(c.code) : favorite(c.code))} />
+  );
 
   function applyCode() {
     const c = findByCode(code, list);
@@ -92,7 +55,7 @@ function GivePage() {
     <div className="min-h-screen bg-background text-foreground">
       <main className="mx-auto max-w-md space-y-6 px-4 pb-6 pt-5">
         <div className="flex items-center gap-3">
-          <Link to="/leaderboard" aria-label="Back" className="rounded-full p-2 hover:bg-white/10">
+          <Link to="/wallet" aria-label="Back to wallet" className="rounded-full p-2 hover:bg-white/10">
             <ArrowLeft className="h-5 w-5" />
           </Link>
           <h1 className="font-display text-3xl uppercase tracking-wide">Give</h1>
@@ -130,7 +93,7 @@ function GivePage() {
 
         <section className="space-y-2">
           <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Suggested</p>
-          {suggestions.map((c) => <CharityRow key={c.code} c={c} chosen={chosen === c.code} onChoose={choose} />)}
+          {suggestions.map(row)}
         </section>
 
         <section className="space-y-2">
@@ -140,7 +103,7 @@ function GivePage() {
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Church or charity name" className="pl-9" />
           </div>
           {results.length ? (
-            results.map((c) => <CharityRow key={c.code} c={c} chosen={chosen === c.code} onChoose={choose} />)
+            results.map(row)
           ) : (
             <p className="text-sm text-muted-foreground">No matches yet. More causes are on the way.</p>
           )}
@@ -152,16 +115,20 @@ function GivePage() {
   );
 }
 
-function CharityRow({ c, chosen, onChoose }: { c: Charity; chosen: boolean; onChoose: (c: Charity) => void }) {
+function CharityRow({ c, chosen, favorite, onChoose, onFavorite }: { c: Charity; chosen: boolean; favorite: boolean; onChoose: (c: Charity) => void; onFavorite: () => void }) {
   return (
-    <Card className="flex items-center gap-3 border-white/12 bg-white/5 p-4">
+    <Card className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-2 border-white/12 bg-white/5 p-4">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
         <Heart className="h-5 w-5" />
       </span>
-      <span className="min-w-0 flex-1">
+      <span className="min-w-0">
         <span className="block font-display text-base uppercase tracking-wide">{c.name}</span>
         <span className="block text-xs text-muted-foreground">{[c.city, c.code !== c.address ? `code ${c.code}` : ""].filter(Boolean).join(" · ")}</span>
       </span>
+      <Button size="icon" variant="ghost" aria-pressed={favorite || chosen} disabled={chosen} onClick={onFavorite}
+        aria-label={favorite || chosen ? `Remove ${c.name} from favorites` : `Add ${c.name} to favorites`}>
+        <Star className={`h-5 w-5 ${favorite || chosen ? "fill-current text-primary" : "text-muted-foreground"}`} />
+      </Button>
       {chosen ? (
         <span className="flex items-center gap-1 text-xs text-primary"><Check className="h-4 w-4" />Chosen</span>
       ) : (

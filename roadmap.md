@@ -169,3 +169,11 @@
 ## Wallet password visibility (Dec 10)
 - [x] Check setup, confirmation, unlock, restore, backup and approval password fields; add shared eye controls and inline mismatch feedback without changing institution sign-in.
 - [x] Verified mobile (390×844) and desktop (1076×930) setup mismatch/correction, independent eye controls, unfunded wallet creation, reload lock and password unlock with no runtime errors or horizontal overflow; 316 tests across 41 files passed; auditor handoff prepared. Publication remains held for independent review.
+
+## Favorite causes and cause links (Dec 10)
+- [x] Giving section on the wallet home, right under Top up: favorite causes, the one being supported, Add a cause, Scan to pay.
+- [x] More than one favorite (device-only shortlist, up to 12); star on the Give page adds or removes; Give page back arrow returns to the wallet.
+- [x] Cause link `/#churchname` (also on /wallet and /give): offers the cause from NectarPay's verified list; nothing changes without the owner's approved choice.
+- [x] Owner chose (Dec 10): one active cause at a time; purchases support it until the person switches.
+- [ ] Independent audit before publishing; then real-phone link test (iPhone Safari, Android Chrome, installed copy).
+

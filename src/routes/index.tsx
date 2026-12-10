@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { captureGiveLink } from "@/lib/give/favorites";
 import { ArrowRight, CalendarDays, Wallet, HelpCircle } from "lucide-react";
 import { installedWalletLaunch } from "@/lib/installed-app-launch";
 import { Button } from "@/components/ui/button";
@@ -39,6 +40,11 @@ export const Route = createFileRoute("/")({
 function Home() {
   const { status } = useWallet();
   const navigate = useNavigate();
+
+  // A "support this cause" link (/#churchname) opens the wallet, which asks before anything changes.
+  useEffect(() => {
+    if (captureGiveLink()) void navigate({ to: "/wallet" });
+  }, [navigate]);
 
   useEffect(() => {
     if (installedLaunchChecked) return;

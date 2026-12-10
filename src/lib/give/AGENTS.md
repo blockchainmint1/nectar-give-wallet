@@ -1,0 +1,1 @@
+- Favorite causes are a device-only shortlist (src/lib/give/favorites.ts) and cause links (`/#name`) only offer a cause matched on NectarPay's verified list; the paid recipient changes only through the signed, approved `give-set` action in useGive. Why: a link or local storage must never redirect anyone's giving.

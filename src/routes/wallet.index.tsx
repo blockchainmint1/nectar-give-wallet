@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { captureGiveLink } from "@/lib/give/favorites";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { BottomNavSpacer } from "@/components/bottom-nav";
@@ -31,6 +32,8 @@ export const Route = createFileRoute("/wallet/")({
 
 function WalletPage() {
   const { status } = useWallet();
+  // Keep a "support this cause" link through setup or unlock; the wallet home asks before anything changes.
+  useEffect(() => { captureGiveLink(); }, []);
 
   let body: ReactNode;
   if (status === "loading") {

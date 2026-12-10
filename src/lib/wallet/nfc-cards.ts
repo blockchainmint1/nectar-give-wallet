@@ -28,7 +28,7 @@ export function pocketKeyHex(mnemonic: string, index: number): string {
 }
 
 /** Signed envelope for card settings requests. */
-export function ownerEnvelope(mnemonic: string, action: "link" | "list" | "update" | "kill" | "give-set" | "give-get" | "bridge-tos" | "bridge-start" | "bridge-status" | "bridge-receive-nonce" | "bridge-receive", body: object) {
+export function ownerEnvelope(mnemonic: string, action: "link" | "list" | "update" | "kill" | "give-set" | "give-get" | "bridge-tos" | "bridge-start" | "bridge-status" | "bridge-receive-nonce" | "bridge-receive" | "usdc-deposit-nonce" | "usdc-deposit", body: object) {
   const owner = deriveTxcAddressAtPath(mnemonic, NFC_OWNER_PATH);
   const ts = Math.floor(Date.now() / 1000);
   // Every owner request is single-use on the server, so each one carries a fresh random tag.

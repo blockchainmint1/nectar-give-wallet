@@ -1,0 +1,39 @@
+// The wallet's own USDC landing address at TSD Bridge, with no Bridge bank
+// account and no member login. Every call is signed by the wallet's owner key
+// and is single-use; nothing is saved here, TSD holds the registration.
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+const Addr = z.string().regex(/^T[1-9A-HJ-NP-Za-km-z]{25,40}$/);
+const Envelope = z.object({
+  owner: Addr, ts: z.number().int(),
+  action: z.enum(["usdc-deposit-nonce", "usdc-deposit"]),
+  body: z.string().max(600), sig: z.string().min(40).max(200),
+});
+
+/** One-time nonce from TSD Bridge for the wallet's receiving-only approval. */
+export const usdcDepositNonce = createServerFn({ method: "POST" })
+  .inputValidator((d) => Envelope.parse(d))
+  .handler(async ({ data }) => {
+    const { openEnvelope } = await import("./bridge.server");
+    await openEnvelope(data, "usdc-deposit-nonce");
+    const { getReceivingNonce } = await import("./tsd-receiving.server");
+    const n = await getReceivingNonce();
+    return "nonce" in n ? { ...n, now: Date.now() } : n;
+  });
+
+/** Register the wallet's own address with TSD Bridge and hand back the landing
+ *  address only from a fully validated "ready" reply for that same wallet. */
+export const usdcDepositAddress = createServerFn({ method: "POST" })
+  .inputValidator((d) => Envelope.parse(d))
+  .handler(async ({ data }) => {
+    const { openEnvelope } = await import("./bridge.server");
+    await openEnvelope(data, "usdc-deposit");
+    const { checkApproval } = await import("./usdc-deposit.server");
+    const a = checkApproval(data.body);
+    if ("reason" in a) return { ok: false as const, reason: a.reason };
+    const { registerReceiving } = await import("./tsd-receiving.server");
+    const reg = await registerReceiving(a);
+    if (!reg.ok) return { ok: false as const, reason: reg.reason };
+    return { ok: true as const, destination: a.destination, depositAddress: reg.depositAddress, rails: reg.rails, minUsd: reg.minUsd, maxUsd: reg.maxUsd, feeBps: reg.feeBps };
+  });

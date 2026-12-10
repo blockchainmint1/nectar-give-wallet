@@ -27,6 +27,8 @@ import {
   type OrderSide,
 } from "@/lib/handoff";
 import { BridgeTopUpSheet } from "./bridge-topup-sheet";
+import { UsdcDepositPanel } from "./usdc-deposit-panel";
+import { BANK_TOPUP_VISIBLE } from "@/lib/bridge/bridge-presentation";
 import { getHandoffStatus, getOrderStatuses, startHandoffOrder } from "@/lib/handoff.functions";
 
 
@@ -165,12 +167,12 @@ export function TopUpSheet({
           </SheetTitle>
           <SheetDescription>
             {side === "buy"
-              ? "Buy stablecoins with a bank transfer. Delivered straight to your self-custody wallet."
+              ? "Send USDC and it lands in this wallet as TSD."
               : "Sell stablecoins back to your bank account."}
           </SheetDescription>
         </SheetHeader>
 
-        <div className="space-y-4 pb-8">
+        <div className="space-y-4 pb-8 pt-2">
           {side !== "buy" && ready === false && (
             <p className="rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 text-xs">
               {title} is being switched on. Check back shortly.
@@ -179,12 +181,15 @@ export function TopUpSheet({
 
           {step === "intro" && (
             <div className="space-y-4">
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>• Bridge, our licensed partner, handles identity checks and bank transfers.</li>
-                <li>• NectarGIVE never holds your crypto or your bank credentials.</li>
-                <li>• Bank settlement takes 1–3 business days.</li>
-              </ul>
-              {side === "buy" && (
+              {side === "buy" && open && <UsdcDepositPanel address={address} />}
+              {side !== "buy" && (
+                <ul className="space-y-2 text-sm text-muted-foreground">
+                  <li>• Bridge, our licensed partner, handles identity checks and bank transfers.</li>
+                  <li>• NectarGIVE never holds your crypto or your bank credentials.</li>
+                  <li>• Bank settlement takes 1–3 business days.</li>
+                </ul>
+              )}
+              {side === "buy" && BANK_TOPUP_VISIBLE && (
                 <Button
                   className="h-12 w-full rounded-full"
                   onClick={() => {
@@ -206,7 +211,7 @@ export function TopUpSheet({
                     setBridgeOpen(true);
                   }}
                 >
-                  Stablecoins (USDC or PYUSD)
+                  Step-by-step guides
                 </Button>
               )}
 

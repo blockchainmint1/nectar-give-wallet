@@ -288,6 +288,9 @@ export function BridgeTopUpSheet({ open, onOpenChange, address, mode = "stableco
           <p className="rounded-lg border-2 border-destructive/60 bg-destructive/10 p-3 text-xs text-destructive">
             <strong>{provider.network} only.</strong> If {provider.name} sends on a different network, the bridge won't see it.
           </p>
+          {provider.coin !== "USDC" && <p role="note" className="rounded-lg border-2 border-destructive/60 bg-destructive/10 p-3 text-xs text-destructive">
+            <strong>Don't use the USDC address from the Top up screen for {provider.coin}.</strong> That address takes USDC only. Use the address from step 2.
+          </p>}
           <Button variant="outline" className="w-full" onClick={() => openProviderApp(provider)}>
             Open {provider.name} <ExternalLink className="ml-2 h-4 w-4" />
           </Button>

@@ -184,3 +184,11 @@
 - [x] Auditor cleared `056bd23` + `662c6a4` to publish (Dec 10, 329 tests, no changes requested). Two cosmetic notes left as is: one signed read per visit to the home or Give page; a possible brief flash of the step on a wallet switch without reload.
 - [ ] After publishing, on real phones: camera reading a printed cause code (iPhone and Android), the approval prompt on choosing, a cause link opened from an installed home-screen copy, a list longer than six causes.
 - [ ] Printed cause codes for institutions are not made yet.
+
+## Top up leads with a USDC address; Bridge Topup hidden (Dec 10)
+- [x] Owner asked: hide Bridge Topup (keep the code) because Bridge has no bank pull; lead Top up with one big copyable "send USDC on Ethereum or Base" address created automatically by TSD Bridge.
+- [x] Built: address panel on the Top up screen, wallet-signed registration with TSD (no Bridge customer, nothing stored), Bridge Topup button hidden, PYUSD guides warn that the big address is USDC only.
+- [x] Checked on a phone-sized screen with an unfunded test wallet: real nonce from TSD, failed registration shows no address, a stand-in "ready" reply shows the address and copies it. No TSD account was created by the test.
+- [ ] Not exercised: a real registration through this new route, and a real deposit arriving as TSD. Independent audit before publishing; Gate 2 (TSD custody, sweep and issuer evidence) still open.
+- [ ] Owner question open: show the address to everyone, or approved wallets first until one small deposit arrives.
+- [ ] PayPal and Venmo send PYUSD, which the new address does not take; those two guides still depend on the older TSD connect window. Owner to decide whether to keep them.

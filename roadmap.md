@@ -192,3 +192,8 @@
 - [ ] Not exercised: a real registration through this new route, and a real deposit arriving as TSD. Independent audit before publishing; Gate 2 (TSD custody, sweep and issuer evidence) still open.
 - [ ] Owner question open: show the address to everyone, or approved wallets first until one small deposit arrives.
 - [ ] PayPal and Venmo send PYUSD, which the new address does not take; those two guides still depend on the older TSD connect window. Owner to decide whether to keep them.
+
+## NectarPay audit re-check (Dec 10, nectarpay-app 2343ec0 + 7d674f9) — not this project
+- Reviewed for impact on the wallet: none. This wallet neither receives giving-sale reports nor sends the institutions feed; no wallet code change requested or made.
+- [ ] Owner: in Google Cloud, restrict every public Maps browser key (this wallet's included) to our own site addresses and the Maps APIs it uses, with a quota cap — needs the owner's Google Cloud access.
+- [ ] For the NectarPay and NectarGive (institution portal) chats, not here: L-1 DNS preflight on the give-sale sender, L-2 rep email in data-sharing terms, L-4 diagnostic fields, confirm the feed cadence against the 24 h alert, publish/requeue webhooks, MFA on the new admin account, archive the old repo.

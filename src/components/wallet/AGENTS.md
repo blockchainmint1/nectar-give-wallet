@@ -1,0 +1,1 @@
+- Wallet password fields use the shared PasswordInput with per-field, initially hidden visibility and exact-entry confirmation feedback; never persist visibility or alter password text. Why: typo recovery stays consistent without changing vault security.

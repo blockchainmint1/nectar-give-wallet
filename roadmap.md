@@ -175,7 +175,7 @@
 - [x] More than one favorite (device-only shortlist, up to 12); star on the Give page adds or removes; Give page back arrow returns to the wallet.
 - [x] Cause link `/#churchname` (also on /wallet and /give): offers the cause from NectarPay's verified list; nothing changes without the owner's approved choice.
 - [x] Owner chose (Dec 10): one active cause at a time; purchases support it until the person switches.
-- [ ] Independent audit before publishing; then real-phone link test (iPhone Safari, Android Chrome, installed copy).
+- [x] Auditor cleared to publish (Dec 10); real-phone link test is listed under the next section.
 
 
 ## Choose a cause at the start (Dec 10)

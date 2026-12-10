@@ -1,5 +1,7 @@
 // The wallet's own USDC landing address at TSD Bridge, shown on the Top up
 // screen. Client-safe: checks the server's reply again before anything is shown.
+export const USDC_PILOT_MESSAGE = "USDC address top-ups are open to approved wallets while we test the first deposit. Use a step-by-step guide below for now.";
+
 export type DepositRail = "base" | "ethereum";
 export type UsdcDeposit = {
   destination: string; depositAddress: string; rails: DepositRail[];

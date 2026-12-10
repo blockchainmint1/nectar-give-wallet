@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowedReturnUrl, mayReadBankDetails, sameDelivery, claimReceivingWallet, WALLET_TAKEN, checkedKycLink, customerGate, DAILY_NEW_CUSTOMER_CAP, idemKey, isBridgeHost, kycLinkPath, popupMayCreate, toInstructions, underDailyCap } from "./bridge.server";
+import { allowedReturnUrl, mayReadBankDetails, sameDelivery, claimReceivingWallet, WALLET_TAKEN, checkedKycLink, customerGate, DAILY_NEW_CUSTOMER_CAP, idemKey, isBridgeHost, kycLinkPath, popupMayCreate, toInstructions, underDailyCap, usdcDepositAllowed } from "./bridge.server";
 
 describe("Bridge deposit instructions", () => {
   it("returns nothing when account or routing number is missing", () => {
@@ -60,6 +60,19 @@ describe("Bridge retries and sign-up limits", () => {
     expect(underDailyCap(DAILY_NEW_CUSTOMER_CAP - 1)).toBe(true);
     expect(underDailyCap(DAILY_NEW_CUSTOMER_CAP)).toBe(false);
     expect(underDailyCap(null)).toBe(false);
+  });
+});
+
+describe("USDC address approved-wallet gate", () => {
+  const db = (listed: boolean) => ({
+    from: (table: string) => {
+      expect(table).toBe("bridge_pilot_wallets");
+      return { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: listed ? { owner_address: "approved" } : null }) }) }) };
+    },
+  });
+  it("allows a listed wallet and refuses an unlisted wallet before TSD is called", async () => {
+    expect(await usdcDepositAllowed(db(true) as never, "approved")).toBe(true);
+    expect(await usdcDepositAllowed(db(false) as never, "unlisted")).toBe(false);
   });
 });
 

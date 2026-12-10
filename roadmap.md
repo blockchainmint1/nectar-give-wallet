@@ -190,7 +190,8 @@
 - [x] Built: address panel on the Top up screen, wallet-signed registration with TSD (no Bridge customer, nothing stored), Bridge Topup button hidden, PYUSD guides warn that the big address is USDC only.
 - [x] Checked on a phone-sized screen with an unfunded test wallet: real nonce from TSD, failed registration shows no address, a stand-in "ready" reply shows the address and copies it. No TSD account was created by the test.
 - [ ] Not exercised: a real registration through this new route, and a real deposit arriving as TSD. Independent audit before publishing; Gate 2 (TSD custody, sweep and issuer evidence) still open.
-- [ ] Owner question open: show the address to everyone, or approved wallets first until one small deposit arrives.
+- [x] Owner first chose everyone (Dec 10), then accepted the auditor's condition: approved wallets first until one small deposit arrives. Both USDC nonce and registration calls now require the approved-wallet list before any TSD call, with no existing-customer exception; unapproved wallets see the guides-only message. Owner wallet ending HvBnc added to the live approved list Dec 10; no TSD registration or deposit made by that list addition.
+- [x] Gate verified Dec 10: 339 tests across 43 files and typecheck pass; phone-sized browser run with an unapproved unfunded wallet received the real server refusal (`approved: false`), showed no address or Try again, opened the guides, and had no page errors or horizontal overflow. No TSD registration was made. Approved-wallet live registration and a real deposit remain unexercised.
 - [ ] PayPal and Venmo send PYUSD, which the new address does not take; those two guides still depend on the older TSD connect window. Owner to decide whether to keep them.
 
 ## NectarPay audit re-check (Dec 10, nectarpay-app 2343ec0 + 7d674f9) — not this project

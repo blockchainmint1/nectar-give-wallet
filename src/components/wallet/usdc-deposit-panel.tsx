@@ -10,7 +10,7 @@ import { derivePrivateKey } from "@/lib/wallet/sign";
 import { signTxcMessage, verifyTxcMessage } from "@/lib/wallet/txc-message";
 import { receivingIssuedAt, receivingMessage } from "@/lib/bridge/tsd-receiving";
 import { usdcDepositAddress, usdcDepositNonce } from "@/lib/bridge/usdc-deposit.functions";
-import { acceptDeposit, feeLabel, keepDeposit, keptDeposit, networksLabel, type UsdcDeposit } from "@/lib/bridge/usdc-deposit";
+import { acceptDeposit, feeLabel, keepDeposit, keptDeposit, networksLabel, USDC_PILOT_MESSAGE, type UsdcDeposit } from "@/lib/bridge/usdc-deposit";
 
 /** The wallet's own USDC landing address: this wallet approves its own receiving
  *  address on this device, TSD Bridge creates the address, nothing can be spent. */
@@ -21,24 +21,33 @@ export function UsdcDepositPanel({ address }: { address: string | null }) {
   const usable = wallet.status === "unlocked" && Boolean(wallet.mnemonic) && Boolean(address) && wallet.address === address;
   const [deposit, setDeposit] = useState<UsdcDeposit | null>(() => keptDeposit(address));
   const [note, setNote] = useState<string | null>(null);
+  const [approvedOnly, setApprovedOnly] = useState(false);
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
 
   const load = useCallback(async () => {
     const mnemonic = wallet.mnemonic;
     if (!usable || !mnemonic || !address || running.current) return;
-    running.current = true; setBusy(true); setNote(null);
+    running.current = true; setBusy(true); setNote(null); setApprovedOnly(false);
     let key: Uint8Array | null = null;
     try {
       const n = await nonceFn({ data: ownerEnvelope(mnemonic, "usdc-deposit-nonce", {}) });
-      if (!("nonce" in n)) { setNote(n.reason); return; }
+      if (!("nonce" in n)) {
+        setApprovedOnly("approved" in n && n.approved === false);
+        setNote(n.reason);
+        return;
+      }
       const issuedAt = receivingIssuedAt(n.now);
       const message = receivingMessage(address, n.nonce, issuedAt);
       key = derivePrivateKey(mnemonic);
       const signature = signTxcMessage(key, message);
       if (!verifyTxcMessage(address, message, signature)) { setNote("This wallet couldn't approve its own receiving address."); return; }
       const r = await registerFn({ data: ownerEnvelope(mnemonic, "usdc-deposit", { destination: address, nonce: n.nonce, issuedAt, signature }) });
-      if (!r.ok) { setNote(r.reason); return; }
+      if (!r.ok) {
+        setApprovedOnly("approved" in r && r.approved === false);
+        setNote(r.reason);
+        return;
+      }
       const checked = acceptDeposit(r, address);
       if (!checked) { setNote("TSD Bridge sent details we couldn't verify. Nothing was set up."); return; }
       keepDeposit(checked); setDeposit(checked);
@@ -55,6 +64,12 @@ export function UsdcDepositPanel({ address }: { address: string | null }) {
   }, [address, load]);
 
   if (!usable) return <p role="status" className="rounded-xl border border-border bg-muted p-3 text-sm">Unlock your wallet to see your USDC address.</p>;
+
+  if (!deposit && approvedOnly) return (
+    <p role="status" data-testid="usdc-deposit-pilot" className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
+      {note ?? USDC_PILOT_MESSAGE}
+    </p>
+  );
 
   if (!deposit) return (
     <div className="space-y-3 rounded-2xl border border-border bg-card p-4 text-sm" data-testid="usdc-deposit-pending">

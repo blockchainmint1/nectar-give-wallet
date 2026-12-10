@@ -120,6 +120,12 @@ export async function pilotAllowed(sb: Awaited<ReturnType<typeof openEnvelope>>,
   return Boolean(data);
 }
 
+/** The no-identity USDC address route is list-only until its first real deposit
+ *  is accepted: unlike Bridge sign-up, an existing customer is not an exception. */
+export async function usdcDepositAllowed(sb: Awaited<ReturnType<typeof openEnvelope>>, owner: string): Promise<boolean> {
+  return pilotAllowed(sb, owner, false);
+}
+
 /** The popup route may create bank details only while one-tap delivery is not configured. */
 export const popupMayCreate = (auto: boolean, depositAddress: string | null, rail: string | null) =>
   !auto && Boolean(depositAddress && rail);

@@ -3,6 +3,7 @@
 // and is single-use; nothing is saved here, TSD holds the registration.
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { USDC_PILOT_MESSAGE } from "./usdc-deposit";
 
 const Addr = z.string().regex(/^T[1-9A-HJ-NP-Za-km-z]{25,40}$/);
 const Envelope = z.object({
@@ -15,8 +16,9 @@ const Envelope = z.object({
 export const usdcDepositNonce = createServerFn({ method: "POST" })
   .inputValidator((d) => Envelope.parse(d))
   .handler(async ({ data }) => {
-    const { openEnvelope } = await import("./bridge.server");
-    await openEnvelope(data, "usdc-deposit-nonce");
+    const { openEnvelope, usdcDepositAllowed } = await import("./bridge.server");
+    const sb = await openEnvelope(data, "usdc-deposit-nonce");
+    if (!(await usdcDepositAllowed(sb, data.owner))) return { reason: USDC_PILOT_MESSAGE, approved: false as const };
     const { getReceivingNonce } = await import("./tsd-receiving.server");
     const n = await getReceivingNonce();
     return "nonce" in n ? { ...n, now: Date.now() } : n;
@@ -27,8 +29,9 @@ export const usdcDepositNonce = createServerFn({ method: "POST" })
 export const usdcDepositAddress = createServerFn({ method: "POST" })
   .inputValidator((d) => Envelope.parse(d))
   .handler(async ({ data }) => {
-    const { openEnvelope } = await import("./bridge.server");
-    await openEnvelope(data, "usdc-deposit");
+    const { openEnvelope, usdcDepositAllowed } = await import("./bridge.server");
+    const sb = await openEnvelope(data, "usdc-deposit");
+    if (!(await usdcDepositAllowed(sb, data.owner))) return { ok: false as const, reason: USDC_PILOT_MESSAGE, approved: false as const };
     const { checkApproval } = await import("./usdc-deposit.server");
     const a = checkApproval(data.body);
     if ("reason" in a) return { ok: false as const, reason: a.reason };

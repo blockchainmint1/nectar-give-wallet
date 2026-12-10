@@ -181,4 +181,6 @@
 ## Choose a cause at the start (Dec 10)
 - [x] Owner chose: every wallet with no saved cause (new and existing) gets a "Who do you want to support?" step each time the wallet opens, with "Not now".
 - [x] Camera: scanning a cause's code (this wallet's own link with #name) offers that cause; it still needs the owner's approved choice.
-- [ ] Independent audit before publishing; printed cause codes for institutions are not made yet.
+- [x] Auditor cleared `056bd23` + `662c6a4` to publish (Dec 10, 329 tests, no changes requested). Two cosmetic notes left as is: one signed read per visit to the home or Give page; a possible brief flash of the step on a wallet switch without reload.
+- [ ] After publishing, on real phones: camera reading a printed cause code (iPhone and Android), the approval prompt on choosing, a cause link opened from an installed home-screen copy, a list longer than six causes.
+- [ ] Printed cause codes for institutions are not made yet.

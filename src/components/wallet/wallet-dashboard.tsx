@@ -77,6 +77,7 @@ import { InstallAppPrompt } from "@/components/install-app-prompt";
 import { StoreRewardsCard } from "./store-rewards-card";
 import { TapToPayCard } from "./tap-to-pay-card";
 import { GiveFavoritesCard } from "./give-favorites-card";
+import { offerCause } from "@/lib/give/favorites";
 import logo from "@/assets/cryptopop-logo.png";
 import { BottomNav } from "@/components/bottom-nav";
 
@@ -228,6 +229,10 @@ export function WalletDashboard() {
     switch (intent.kind) {
       case "nectar_sticker":
       case "nectarpay":
+        return;
+      case "give_cause":
+        // Only offers the cause in the Giving section; the owner still has to choose and approve it.
+        if (offerCause(intent.text)) toast.success("Cause code scanned. Confirm it below.");
         return;
       case "wallet_login":
         setLoginReq(intent);

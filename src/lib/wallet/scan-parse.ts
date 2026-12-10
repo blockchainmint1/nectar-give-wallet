@@ -19,6 +19,7 @@
  *   {"cryptopop":"pay","to":"T…","amount":12.5,"asset":"tsd","merchant":"…"}
  */
 import { isEcosystemSite } from "@/lib/ecosystem/hosts";
+import { causeTextFromScan } from "@/lib/give/favorites";
 import { isValidTxcAddress } from "@/lib/wallet";
 import { assetFromOmniId, normalizeAsset, type AssetId } from "./assets";
 
@@ -43,6 +44,8 @@ export type ScanIntent =
   | { kind: "ecosystem_link"; raw: string }
   | { kind: "nectarpay"; invoiceId: string; nonce: string | null; raw: string }
   | { kind: "nectar_sticker"; code: string; raw: string }
+  /** A cause's code (this wallet's link with #name). Only offers the cause; never changes who is paid. */
+  | { kind: "give_cause"; text: string; raw: string }
   | {
       kind: "wallet_login";
       host: string;
@@ -213,6 +216,9 @@ export function parseScan(input: string): ScanIntent {
     } catch { /* invalid */ }
     return { kind: "unknown", raw };
   }
+
+  const cause = causeTextFromScan(raw);
+  if (cause) return { kind: "give_cause", text: cause, raw };
 
   const nectar = nectarFrom(raw);
   if (nectar) return nectar;

@@ -66,6 +66,34 @@ export function captureGiveLink(): boolean {
   return true;
 }
 
+/** Hosts whose printed or shared cause codes the camera accepts. */
+const CAUSE_CODE_HOSTS = new Set(["wallet.give.nectar-pay.com", "nectar-give-wallet.lovable.app"]);
+export const GIVE_LINK_EVENT = "nectargive:give-link";
+
+/** The cause name in a scanned cause code (this wallet's own https link with a #name), else null. */
+export function causeTextFromScan(raw: string): string | null {
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== "https:" || u.username || u.password || u.port || u.search) return null;
+    if (!CAUSE_CODE_HOSTS.has(u.hostname.toLowerCase()) || !["/", "/wallet", "/give"].includes(u.pathname)) return null;
+    return causeLinkText(u.hash);
+  } catch { return null; }
+}
+
+/** Remember a cause offered by a scanned code; the wallet home asks before anything changes. */
+export function offerCause(text: string): boolean {
+  const t = causeLinkText(text);
+  if (!t) return false;
+  try { sessionStorage.setItem(PENDING_LINK_KEY, t); } catch { return false; }
+  window.dispatchEvent(new Event(GIVE_LINK_EVENT));
+  return true;
+}
+
+/** Ask "who do you give to?" only once we know the wallet has no saved cause and there is a verified list to pick from. */
+export function shouldAskForCause(s: { unlocked: boolean; savedKnown: boolean; chosen: string | null; listReady: boolean; skipped: boolean }): boolean {
+  return s.unlocked && s.savedKnown && !s.chosen && s.listReady && !s.skipped;
+}
+
 export function readPendingLink(): string | null {
   try { const t = sessionStorage.getItem(PENDING_LINK_KEY); return t ? causeLinkText(t) : null; } catch { return null; }
 }

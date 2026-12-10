@@ -15,6 +15,8 @@ export function useGive() {
   const [list, setList] = useState<Charity[]>(CHARITIES);
   const [listState, setListState] = useState<"loading" | "ready" | "failed">("loading");
   const [chosen, setChosen] = useState<string | null>(null);
+  // True once the wallet's saved choice was read back, so "none" is a fact and not a guess.
+  const [savedKnown, setSavedKnown] = useState(false);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
@@ -26,6 +28,7 @@ export function useGive() {
         if (r.code) localStorage.setItem(CHOSEN_CHARITY_KEY, r.code);
         else localStorage.removeItem(CHOSEN_CHARITY_KEY);
         setChosen(r.code);
+        setSavedKnown(true);
       })
       .catch(() => {});
   }, [mnemonic]);
@@ -57,6 +60,7 @@ export function useGive() {
       if (r.code) { localStorage.setItem(CHOSEN_CHARITY_KEY, r.code); favorite(r.code); }
       else localStorage.removeItem(CHOSEN_CHARITY_KEY);
       setChosen(r.code);
+      setSavedKnown(true);
       toast.success(c ? `You're supporting ${c.name}` : "Give is off. Store payments go fully to the store.");
       return true;
     } catch (e) {
@@ -74,5 +78,5 @@ export function useGive() {
   }, [favorites, chosen, list]);
   const isFavorite = (code: string) => favorites.some((x) => x.toUpperCase() === code.toUpperCase());
 
-  return { list, listState, chosen, saving, save, favoriteCauses, isFavorite, favorite, unfavorite, unlocked: !!mnemonic };
+  return { list, listState, chosen, savedKnown, saving, save, favoriteCauses, isFavorite, favorite, unfavorite, unlocked: !!mnemonic };
 }

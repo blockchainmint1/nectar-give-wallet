@@ -3,22 +3,33 @@ import { Link } from "@tanstack/react-router";
 import { Check, Heart, Plus, ScanLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { captureGiveLink, clearPendingLink, matchCauseFromLink, readPendingLink } from "@/lib/give/favorites";
+import { captureGiveLink, clearPendingLink, GIVE_LINK_EVENT, matchCauseFromLink, readPendingLink, shouldAskForCause } from "@/lib/give/favorites";
+import { ChooseCauseDialog } from "./choose-cause-dialog";
+
+// "Not now" lasts until the wallet is next opened (a reload locks it and clears this).
+let skippedThisVisit = false;
 import { useGive } from "@/lib/give/use-give";
 
 /** Wallet-home "Giving" section: favorite causes, the active one, and a cause offered by a link. */
 export function GiveFavoritesCard({ onScan }: { onScan: () => void }) {
   const g = useGive();
   const [linkText, setLinkText] = useState<string | null>(null);
+  const [skipped, setSkipped] = useState(skippedThisVisit);
+  const skip = (v: boolean) => { skippedThisVisit = v; setSkipped(v); };
 
   useEffect(() => {
     captureGiveLink();
     setLinkText(readPendingLink());
+    // A cause code scanned with the camera: show it, and bring the first-time step back if it was set aside.
+    const onOffer = () => { setLinkText(readPendingLink()); skip(false); };
+    window.addEventListener(GIVE_LINK_EVENT, onOffer);
+    return () => window.removeEventListener(GIVE_LINK_EVENT, onOffer);
   }, []);
 
   const offered = linkText && g.listState === "ready" ? matchCauseFromLink(linkText, g.list) : null;
   const done = () => { clearPendingLink(); setLinkText(null); };
   const active = (code: string) => g.chosen?.toUpperCase() === code.toUpperCase();
+  const ask = shouldAskForCause({ unlocked: g.unlocked, savedKnown: g.savedKnown, chosen: g.chosen, listReady: g.listState === "ready", skipped });
 
   return (
     <Card className="space-y-3 border-white/12 bg-white/5 p-5 backdrop-blur-xl">
@@ -85,6 +96,17 @@ export function GiveFavoritesCard({ onScan }: { onScan: () => void }) {
       <Button variant="outline" className="h-11 w-full rounded-full" onClick={onScan}>
         <ScanLine className="mr-1.5 h-4 w-4" /> Scan to pay
       </Button>
+
+      <ChooseCauseDialog
+        open={ask}
+        list={g.list}
+        offered={offered}
+        notFound={!!linkText && !offered}
+        saving={g.saving}
+        onChoose={async (c) => { if (await g.save(c)) done(); }}
+        onScan={() => { skip(true); onScan(); }}
+        onSkip={() => skip(true)}
+      />
     </Card>
   );
 }

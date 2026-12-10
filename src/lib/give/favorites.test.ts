@@ -42,3 +42,29 @@ describe("cause links", () => {
     expect(matchCauseFromLink("HOPE", list)?.code).toBe("HOPE");
   });
 });
+
+import { causeTextFromScan, shouldAskForCause } from "./favorites";
+import { parseScan } from "@/lib/wallet/scan-parse";
+describe("choosing a cause at the start", () => {
+  const base = { unlocked: true, savedKnown: true, chosen: null, listReady: true, skipped: false };
+  it("asks every wallet with no saved cause", () => expect(shouldAskForCause(base)).toBe(true));
+  it("does not ask once a cause is saved", () => expect(shouldAskForCause({ ...base, chosen: "MONSON" })).toBe(false));
+  it("does not ask after Not now, until the wallet is opened again", () => expect(shouldAskForCause({ ...base, skipped: true })).toBe(false));
+  it("does not ask before the saved choice is known or without a verified list", () => {
+    expect(shouldAskForCause({ ...base, savedKnown: false })).toBe(false);
+    expect(shouldAskForCause({ ...base, listReady: false })).toBe(false);
+    expect(shouldAskForCause({ ...base, unlocked: false })).toBe(false);
+  });
+});
+describe("scanning a cause's code", () => {
+  it("reads the cause from this wallet's own link", () => {
+    expect(parseScan("https://wallet.give.nectar-pay.com/#monsonchurch")).toMatchObject({ kind: "give_cause", text: "monsonchurch" });
+    expect(causeTextFromScan("https://wallet.give.nectar-pay.com/wallet#canyon-church")).toBe("canyon-church");
+  });
+  it("ignores look-alike sites, other pages and non-https codes", () => {
+    expect(causeTextFromScan("https://wallet.give.nectar-pay.com.evil.com/#monsonchurch")).toBeNull();
+    expect(causeTextFromScan("http://wallet.give.nectar-pay.com/#monsonchurch")).toBeNull();
+    expect(causeTextFromScan("https://wallet.give.nectar-pay.com/settings#monsonchurch")).toBeNull();
+    expect(parseScan("https://attacker.com/#monsonchurch").kind).toBe("unknown");
+  });
+});

@@ -177,3 +177,8 @@
 - [x] Owner chose (Dec 10): one active cause at a time; purchases support it until the person switches.
 - [ ] Independent audit before publishing; then real-phone link test (iPhone Safari, Android Chrome, installed copy).
 
+
+## Choose a cause at the start (Dec 10)
+- [x] Owner chose: every wallet with no saved cause (new and existing) gets a "Who do you want to support?" step each time the wallet opens, with "Not now".
+- [x] Camera: scanning a cause's code (this wallet's own link with #name) offers that cause; it still needs the owner's approved choice.
+- [ ] Independent audit before publishing; printed cause codes for institutions are not made yet.

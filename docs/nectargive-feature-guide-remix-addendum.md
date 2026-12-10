@@ -116,3 +116,11 @@ November 25, 2026. This addendum supersedes the source wallet's LIVE labels and 
 - If a browser blocks the identity window, the wallet now asks the person to allow pop-ups and tap again instead of leaving the wallet (which used to lock it).
 - If the delivery address behind saved bank details ever changes, the bank details are hidden and a "don't send money" warning shows.
 
+
+
+## December 10 — wallet password entry
+
+- Wallet password fields now have individual Show/Hide eye buttons: setup and confirmation, unlock, cloud/Honest Money restore, wallet settings and password change, backup, and payment-password approval. Passwords start hidden and are hidden again when the field is cleared. The Google backup setting remains hidden; this change does not expose it.
+- Setup and password change show an inline mismatch message as soon as a nonempty confirmation differs; correcting either field clears it. Exact case and spaces still matter. The existing minimums, encryption, approval and lock rules are unchanged.
+- Support check: enter different setup passwords, check the message, reveal each separately, correct confirmation, create an unfunded test wallet, reload to lock it, then reveal/hide and unlock using its password. Never record real passwords or recovery phrases in screenshots.
+- Institution email-link/Honest Money sign-in is untouched. This is a wallet-entry improvement, not password recovery. Independent audit remains required before publication.

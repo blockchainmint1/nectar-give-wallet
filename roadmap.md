@@ -160,3 +160,7 @@
 - [ ] Before general release (auditor): Bridge written position (L10), popup-era wallet behaviour, atomic daily cap, tell TSD a re-check uses two of its shared calls — wait on partners/owner.
 - [ ] Condition 4: `TSD_PARTNER_SECRET` is saved here (owner, Dec 9) and TSD Bridge reports its half saved as `NECTARGIVE_TSD_PARTNER_SECRET`; both ahead of TSD clearance, owner keeping them. A signed harmless nonce request at 19:18 UTC returned 401 `partner_auth`, identical to a deliberately wrong key, so a match is NOT confirmed: either the values differ or TSD's live site has not picked up its password. Needs: owner to confirm the exact value was pasted (or re-enter), TSD to say whether its live site reads the new password; auditor told of the early save.
 - [x] Owner decision (Dec 9, 19:23 UTC): keep `TSD_PARTNER_SECRET` saved despite the auditor's advice to leave it unset until TSD's review is done; owner confirms it is the exact value from TSD's form. Auditor note written.
+
+## Wallet password visibility (Dec 10)
+- [x] Check setup, confirmation, unlock, restore, backup and approval password fields; add shared eye controls and inline mismatch feedback without changing institution sign-in.
+- [x] Verified mobile (390×844) and desktop (1076×930) setup mismatch/correction, independent eye controls, unfunded wallet creation, reload lock and password unlock with no runtime errors or horizontal overflow; 316 tests across 41 files passed; auditor handoff prepared. Publication remains held for independent review.

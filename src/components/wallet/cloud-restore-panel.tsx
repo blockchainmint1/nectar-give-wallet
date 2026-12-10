@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { ArrowLeft, CloudDownload, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { CloudSignInButtons } from "./cloud-sign-in-buttons";
 import { useCloudAccount } from "@/lib/wallet/cloud-account";
 import { useWallet } from "@/lib/wallet/wallet-context";
@@ -104,8 +104,7 @@ export function CloudRestorePanel({ onBack }: { onBack: () => void }) {
                   {backup.deviceLabel ? ` · ${backup.deviceLabel}` : ""}
                 </p>
               </div>
-              <Input
-                type="password"
+              <PasswordInput
                 placeholder="Wallet password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

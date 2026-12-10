@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ArrowLeft, CloudDownload, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { useWallet } from "@/lib/wallet/wallet-context";
 import { decryptJson, type EncryptedBlob } from "@/lib/wallet/crypto";
 import type { VaultOrigin, VaultPayload } from "@/lib/wallet/vault";
@@ -69,8 +69,7 @@ export function HmRestorePanel({ onBack }: { onBack: () => void }) {
       {backup && (
         <div className="space-y-3">
           <p className="text-sm">Backup found. Enter your wallet password to unlock it.</p>
-          <Input
-            type="password"
+          <PasswordInput
             placeholder="Wallet password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}

@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Fingerprint, Loader2, Lock } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Button } from "@/components/ui/button";
 import { useWallet } from "@/lib/wallet/wallet-context";
 import { getBiometricStatus, unlockWithBiometric } from "@/lib/native/biometric";
@@ -81,8 +81,7 @@ export function UnlockScreen() {
           onSubmit={onSubmit}
           className="mt-8 space-y-4 rounded-3xl border border-white/12 bg-white/5 p-6 backdrop-blur-xl"
         >
-          <Input
-            type="password"
+          <PasswordInput
             autoComplete="current-password"
             placeholder="Wallet password"
             value={password}

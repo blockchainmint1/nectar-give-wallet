@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { CloudUpload, Loader2, ShieldCheck, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { loadVault, markBackedUp, unlockVault } from "@/lib/wallet/vault";
 import { hmBackupDelete, hmBackupSave } from "@/lib/hm-backup.functions";
 import {
@@ -94,8 +94,7 @@ export function HmBackupCard() {
           Last saved {new Date(last).toLocaleString()}
         </p>
       )}
-      <Input
-        type="password"
+      <PasswordInput
         placeholder="Wallet password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}

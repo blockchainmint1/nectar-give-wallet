@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Switch } from "@/components/ui/switch";
 import {
   Dialog,
@@ -76,6 +76,8 @@ import {
 } from "@/lib/wallet/region";
 import { listMarkets, type MarketOption } from "@/lib/public-events.functions";
 
+import { passwordsMismatch } from "@/lib/wallet/password-confirmation";
+
 export function WalletSettings({
   onForget,
   onLock,
@@ -110,6 +112,7 @@ export function WalletSettings({
   const [changingPassword, setChangingPassword] = useState(false);
   const [nextPassword, setNextPassword] = useState("");
   const [confirmNextPassword, setConfirmNextPassword] = useState("");
+  const mismatch = passwordsMismatch(nextPassword, confirmNextPassword);
   const [hideIn, setHideIn] = useState(0);
   const [busy, setBusy] = useState(false);
   const [bio, setBio] = useState<{ available: boolean; enabled: boolean; kind: "native" | "passkey" }>({
@@ -470,8 +473,7 @@ export function WalletSettings({
       </div>
 
       <div className="space-y-2">
-        <Input
-          type="password"
+        <PasswordInput
           placeholder="Wallet password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -609,22 +611,27 @@ export function WalletSettings({
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
-            <Input
-              type="password"
+            <PasswordInput
               placeholder="New password (min 8 chars)"
               value={nextPassword}
               onChange={(e) => setNextPassword(e.target.value)}
               className="h-11"
               autoComplete="new-password"
             />
-            <Input
-              type="password"
+            <PasswordInput
               placeholder="Confirm new password"
+              aria-invalid={mismatch}
+              aria-describedby={mismatch ? "change-password-mismatch" : undefined}
               value={confirmNextPassword}
               onChange={(e) => setConfirmNextPassword(e.target.value)}
               className="h-11"
               autoComplete="new-password"
             />
+            {mismatch && (
+              <p id="change-password-mismatch" role="status" className="text-sm text-destructive">
+                Passwords don’t match. Enter the same password in both fields.
+              </p>
+            )}
             <div className="flex flex-col gap-2">
               <Button
                 className="rounded-full"

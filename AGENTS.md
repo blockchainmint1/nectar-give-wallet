@@ -30,3 +30,5 @@
 - HME affiliate links are fetched server-side for the verified SSO member UUID and return only a matching public affiliate code; use HME's allowlisted wallet redirect, never guess codes from email, cookies or wallet addresses, so attribution cannot cross accounts.
 - Seeds trading-pocket links (`hm-link-delegate`, 19 approved chains) only activate for hosts marked `delegate: true` on a fresh server-verified honest.money registry, derive only the site's reserved hardened pocket branch (1106..2105, never 0 or 1107/1110), seal pocket keys on-device via X25519+HKDF-SHA256+AES-256-GCM, and require `approvePayment` first in the tap handler. Why: trading pockets are separate from main-wallet funds and must never expose savings or allow unverified sites to request spending keys.
 - Bridge bank top-ups: see src/lib/bridge/AGENTS.md.
+
+- Wallet password fields use the shared PasswordInput with per-field, initially hidden visibility and exact-entry confirmation feedback; never persist visibility or alter password text. Why: typo recovery stays consistent without changing vault security.

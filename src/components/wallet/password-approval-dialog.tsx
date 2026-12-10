@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { onPasswordRequest, type PasswordRequest } from "@/lib/wallet/password-prompt";
 
 /**
@@ -46,8 +46,7 @@ export function PasswordApprovalDialog() {
             if (pw) finish(pw);
           }}
         >
-          <Input
-            type="password"
+          <PasswordInput
             autoFocus
             autoComplete="current-password"
             placeholder="Wallet password"

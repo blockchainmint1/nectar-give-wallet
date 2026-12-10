@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Textarea } from "@/components/ui/textarea";
 import { QrScanDialog } from "./qr-scan-dialog";
 import { InstallHintLine } from "@/components/install-app-prompt";
@@ -32,6 +33,8 @@ import { claimWelcomePop } from "@/lib/welcome.functions";
 import { hmeRef } from "@/lib/hme";
 import { deriveTxcAddress } from "@/lib/wallet";
 import logo from "@/assets/cryptopop-logo.png";
+
+import { passwordsMismatch } from "@/lib/wallet/password-confirmation";
 
 type Step =
   | "choose"
@@ -74,6 +77,7 @@ export function OnboardScreen() {
   const [importText, setImportText] = useState("");
   const [pass1, setPass1] = useState("");
   const [pass2, setPass2] = useState("");
+  const mismatch = passwordsMismatch(pass1, pass2);
   const [useBio, setUseBio] = useState(false);
   const [bioAvailable, setBioAvailable] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -389,22 +393,27 @@ export function OnboardScreen() {
                 This password encrypts your wallet on this phone. It can't recover your funds — only
                 your {origin === "coin" ? "coin" : "recovery phrase"} can do that.
               </p>
-              <Input
-                type="password"
+              <PasswordInput
                 placeholder="Password (min 8 characters)"
                 value={pass1}
                 onChange={(e) => setPass1(e.target.value)}
                 className="h-12"
                 autoComplete="new-password"
               />
-              <Input
-                type="password"
+              <PasswordInput
                 placeholder="Confirm password"
+                aria-invalid={mismatch}
+                aria-describedby={mismatch ? "setup-password-mismatch" : undefined}
                 value={pass2}
                 onChange={(e) => setPass2(e.target.value)}
                 className="h-12"
                 autoComplete="new-password"
               />
+              {mismatch && (
+                <p id="setup-password-mismatch" role="status" className="text-sm text-destructive">
+                  Passwords don’t match. Enter the same password in both fields.
+                </p>
+              )}
               {bioAvailable && (
                 <label className="flex items-center gap-2.5 text-sm">
                   <input

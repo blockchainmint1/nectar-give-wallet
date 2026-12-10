@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { CloudUpload, Loader2, LogOut, ShieldCheck, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { CloudSignInButtons } from "./cloud-sign-in-buttons";
 import { useCloudAccount } from "@/lib/wallet/cloud-account";
 import { loadVault, markBackedUp, unlockVault } from "@/lib/wallet/vault";
@@ -107,8 +107,7 @@ export function CloudBackupCard() {
               </>
             )}
           </p>
-          <Input
-            type="password"
+          <PasswordInput
             placeholder="Wallet password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}

@@ -205,3 +205,9 @@
 - Address setup through Top up worked for the approved wallet ending CYzLgb: TSD Bridge returned receiving address ending 311f19 (Ethereum or Base, min $10, max $100,000, no fee).
 - Bobby sent 22 USDC. Checked 03:52 UTC: 22.000000 USDC sits at that address on Base (0 on Ethereum); TSD balance of the wallet still 0.
 - Open: TSD Bridge to confirm it detected the deposit and delivers 22 TSD; auditor to be told a real deposit was sent ahead of the money-test clearance. Re-check the wallet's TSD balance.
+
+## Permanent USDC address reuse (Dec 12)
+- [x] Bobby reports the $22 test delivered; uploaded screenshot shows 22.00 TSD. Independent TSD processing evidence and audit clearance remain separate.
+- [x] Save only server-validated receiving details permanently; reuse them before any TSD nonce/provisioning call. Keep signed ownership, pilot gating, immutable binding and no browser-storage trust.
+- [x] 350 safety tests pass; real unapproved refusal checked in phone preview; phone and desktop saved-address/copy/reopen/reload checks pass with a controlled saved-record reply. Updated guide and auditor handoff prepared. Live permanent-record registration has not been exercised.
+- [ ] Publish only after third-party review of this change; existing wallets need one final verified retrieval to populate the new record, not guessed historical backfill.

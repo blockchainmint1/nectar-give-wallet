@@ -2306,6 +2306,40 @@ export type Database = {
         }
         Relationships: []
       }
+      usdc_receiving_addresses: {
+        Row: {
+          created_at: string
+          deposit_address: string
+          enabled: boolean
+          fee_bps: number
+          max_usd: number
+          min_usd: number
+          owner_address: string
+          rails: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          deposit_address: string
+          enabled?: boolean
+          fee_bps: number
+          max_usd: number
+          min_usd: number
+          owner_address: string
+          rails: string[]
+        }
+        Update: {
+          created_at?: string
+          deposit_address?: string
+          enabled?: boolean
+          fee_bps?: number
+          max_usd?: number
+          min_usd?: number
+          owner_address?: string
+          rails?: string[]
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string

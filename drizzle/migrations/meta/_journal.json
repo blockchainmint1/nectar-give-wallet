@@ -64,6 +64,20 @@
       "when": 1796843671363,
       "tag": "0008_bridge_delivery_check_failed",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797104127540,
+      "tag": "0009_usdc_permanent_receiving",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797104365200,
+      "tag": "0010_usdc_receiving_service_privileges",
+      "breakpoints": true
     }
   ]
 }

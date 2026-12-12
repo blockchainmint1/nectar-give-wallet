@@ -32,6 +32,12 @@ export function UsdcDepositPanel({ address }: { address: string | null }) {
     let key: Uint8Array | null = null;
     try {
       const n = await nonceFn({ data: usdcEnvelope(mnemonic, "usdc-deposit-nonce", {}) });
+      if ("deposit" in n) {
+        const checked = acceptDeposit(n.deposit, address);
+        if (!checked) { setNote("Couldn't verify your saved USDC details. Don't send funds."); return; }
+        keepDeposit(checked); setDeposit(checked);
+        return;
+      }
       if (!("nonce" in n)) {
         setApprovedOnly("approved" in n && n.approved === false);
         setNote(n.reason);
@@ -65,13 +71,13 @@ export function UsdcDepositPanel({ address }: { address: string | null }) {
 
   if (!usable) return <p role="status" className="rounded-xl border border-border bg-muted p-3 text-sm">Unlock your wallet to see your USDC address.</p>;
 
-  if (!deposit && approvedOnly) return (
+  if ((!deposit || deposit.destination !== address) && approvedOnly) return (
     <p role="status" data-testid="usdc-deposit-pilot" className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
       {note ?? USDC_PILOT_MESSAGE}
     </p>
   );
 
-  if (!deposit) return (
+  if (!deposit || deposit.destination !== address) return (
     <div className="space-y-3 rounded-2xl border border-border bg-card p-4 text-sm" data-testid="usdc-deposit-pending">
       {busy && <p role="status" className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin" /> Getting your USDC address…</p>}
       {note && <p role="alert" className="break-words text-destructive">{note}</p>}
@@ -98,7 +104,8 @@ export function UsdcDepositPanel({ address }: { address: string | null }) {
       </Button>
       <div className="mx-auto w-fit rounded-lg bg-bone p-3"><QRCodeSVG value={deposit.depositAddress} size={168} /></div>
       <p className="text-sm">It arrives in this wallet as TSD.</p>
-      <p className="font-mono text-xs text-muted-foreground">Minimum ${deposit.minUsd} · Maximum ${deposit.maxUsd} · {feeLabel(deposit.feeBps)}</p>
+      <p className="text-sm">This is your permanent USDC receiving address for this wallet.</p>
+      <p className="font-mono text-xs text-muted-foreground">Last confirmed: minimum ${deposit.minUsd} · maximum ${deposit.maxUsd} · {feeLabel(deposit.feeBps)}</p>
       <p className="text-sm text-destructive"><strong>USDC only, on {networks} only.</strong> Other coins or networks may not be recoverable.</p>
       <p className="break-all text-xs text-muted-foreground">TSD goes to: {deposit.destination}</p>
     </section>

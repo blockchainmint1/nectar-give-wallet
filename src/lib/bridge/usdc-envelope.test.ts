@@ -28,8 +28,8 @@ describe("USDC approval uses the main wallet address", () => {
     expect(env.owner).not.toBe(ownerEnvelope(PHRASE, "list", {}).owner);
     expect(verifyTxcMessage(main, `cp-card|${action}|${env.ts}|${env.body}`, env.sig)).toBe(true);
     const db = { from: () => ({ select: () => ({ eq: (_column: string, owner: string) => ({ maybeSingle: async () => ({ data: owner === main ? { owner_address: main } : null }) }) }) }) };
-    expect(await usdcDepositAllowed(db as never, env.owner)).toBe(true);
-    expect(await usdcDepositAllowed(db as never, ownerEnvelope(PHRASE, "list", {}).owner)).toBe(false);
+    expect(await usdcDepositAllowed(db as never, env.owner, true)).toBe(true);
+    expect(await usdcDepositAllowed(db as never, ownerEnvelope(PHRASE, "list", {}).owner, true)).toBe(false);
     expect(usdcEnvelope(PHRASE, action, {}).sig).not.toBe(env.sig);
   });
 });

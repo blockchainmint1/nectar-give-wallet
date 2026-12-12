@@ -71,11 +71,11 @@ describe("USDC address approved-wallet gate", () => {
     },
   });
   it("allows a listed wallet and refuses an unlisted wallet before TSD is called", async () => {
-    expect(await usdcDepositAllowed(db(true) as never, "approved")).toBe(true);
-    expect(await usdcDepositAllowed(db(false) as never, "unlisted")).toBe(false);
-    // The list stays in force until it is switched off on purpose.
-    expect(USDC_PILOT_ONLY).toBe(true);
-    expect(await usdcDepositAllowed(db(false) as never, "unlisted", false)).toBe(true);
+    expect(await usdcDepositAllowed(db(true) as never, "approved", true)).toBe(true);
+    expect(await usdcDepositAllowed(db(false) as never, "unlisted", true)).toBe(false);
+    // The list was switched off on purpose (auditor clearance, Dec 12): every wallet may ask.
+    expect(USDC_PILOT_ONLY).toBe(false);
+    expect(await usdcDepositAllowed(db(false) as never, "unlisted")).toBe(true);
   });
 });
 

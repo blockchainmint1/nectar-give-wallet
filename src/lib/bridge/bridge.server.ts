@@ -122,7 +122,7 @@ export async function pilotAllowed(sb: Awaited<ReturnType<typeof openEnvelope>>,
 
 /** While true, only listed wallets may set up a USDC address. Turning it off
  *  opens setup to every wallet, still under the daily new-wallet ceiling. */
-export const USDC_PILOT_ONLY = true;
+export const USDC_PILOT_ONLY = false;
 /** Unlike Bridge sign-up, an existing customer is not an exception to the list. */
 export async function usdcDepositAllowed(sb: Awaited<ReturnType<typeof openEnvelope>>, owner: string, pilotOnly: boolean = USDC_PILOT_ONLY): Promise<boolean> {
   return pilotOnly ? pilotAllowed(sb, owner, false) : true;

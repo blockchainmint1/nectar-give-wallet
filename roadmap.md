@@ -236,3 +236,13 @@
 - [ ] TSD Bridge owes the auditor: the evidence archive named in the acceptance (incl. migration 0079 smoke source and read-back) and an explanation of the 15 h 32 min between the 22 USDC deposit and its credit. These close TSD's Gate 1/Gate 2; the auditor did not make them a condition of lifting the list.
 - [ ] The hidden Bridge one-tap route uses the same TSD allowance without this limiter; it needs an approved Bridge customer and stays hidden.
 - [ ] The 5-a-minute figure is our own choice (half of TSD's 20 shared requests); TSD has not been asked to confirm it.
+
+## USDC address setup opened to everyone (Dec 12, 21:27 UTC)
+- [x] Auditor report 16 cleared `542146b` (published 21:12 UTC, list on) and cleared the switch in advance after a live re-check.
+- [x] Live check on the published site, read from the records: wallet ending YHgpx re-checked with TSD after its last-checked time was cleared (21:24:00, same address 69dB1d); wallet ending CYzLgb saved 311f19 first-time (21:25:22) using one daily place and one limiter attempt. Re-check was done on YHgpx rather than CYzLgb because CYzLgb had no saved row yet.
+- [x] List switched off in `3ee0f71` (constant plus two test files); 366 tests pass; publication requested 21:27 UTC.
+- [ ] Auditor: confirm the `3ee0f71` diff (file `nectargive-usdc-list-lifted-audit-dec12.md`).
+- [ ] Confirm from a wallet that was never on the list that Top up shows an address on the published site.
+- [ ] Third deposit: 12.12 USDC to 69dB1d (Base tx 0xb81329d6…cd96, 21:15:38 UTC, swept 21:16:32). Owner reports it arrived; credit transaction not re-read here.
+- [ ] TSD Bridge still owes the auditor its evidence archive and the explanation of the 15 h 32 min credit delay on the 22 USDC.
+- Later, if volume grows: count only completed registrations toward the 100 a day; ask TSD to raise its 20-a-minute allowance before raising ours.

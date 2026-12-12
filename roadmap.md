@@ -246,3 +246,6 @@
 - [ ] Third deposit: 12.12 USDC to 69dB1d (Base tx 0xb81329d6…cd96, 21:15:38 UTC, swept 21:16:32). Owner reports it arrived; credit transaction not re-read here.
 - [ ] TSD Bridge still owes the auditor its evidence archive and the explanation of the 15 h 32 min credit delay on the 22 USDC.
 - Later, if volume grows: count only completed registrations toward the 100 a day; ask TSD to raise its 20-a-minute allowance before raising ours.
+- [x] 21:30 UTC: published version is `f0a45a8` (list off). 12.12 USDC credited: wallet ending YHgpx reads 23.23 TSD on our node (21:33 UTC).
+- [x] TSD Bridge's evidence archive (identical to the 20:20 upload; 52 of 53 checksums verify, the list's own line cannot) and its 15½-hour explanation received and passed to the auditor with a cover note (`nectargive-auditor-package-cover-dec12.md`). TSD's review is the auditor's.
+- [ ] Auditor questions likely for TSD: other members' Base deposits during the 46-hour recording stop, an end-to-end test for no-login accounts, deposits older than the 5½-hour search window, receipt-based confirmation.

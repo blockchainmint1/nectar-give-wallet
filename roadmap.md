@@ -186,6 +186,8 @@
 - [ ] Printed cause codes for institutions are not made yet.
 
 ## Top up leads with a USDC address; Bridge Topup hidden (Dec 10)
+- [x] Dec 12: corrected USDC requests to sign as the main receiving wallet instead of the separate card-settings identity; registration also requires owner/destination equality. Existing card, Give and bank identities unchanged.
+- [ ] Dec 12 correction publication and Bobby's live address-setup retry await independent audit; no real deposit approved or exercised.
 - [x] Owner asked: hide Bridge Topup (keep the code) because Bridge has no bank pull; lead Top up with one big copyable "send USDC on Ethereum or Base" address created automatically by TSD Bridge.
 - [x] Built: address panel on the Top up screen, wallet-signed registration with TSD (no Bridge customer, nothing stored), Bridge Topup button hidden, PYUSD guides warn that the big address is USDC only.
 - [x] Checked on a phone-sized screen with an unfunded test wallet: real nonce from TSD, failed registration shows no address, a stand-in "ready" reply shows the address and copies it. No TSD account was created by the test.

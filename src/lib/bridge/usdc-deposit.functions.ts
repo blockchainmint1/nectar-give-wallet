@@ -33,7 +33,7 @@ export const usdcDepositAddress = createServerFn({ method: "POST" })
     const sb = await openEnvelope(data, "usdc-deposit");
     if (!(await usdcDepositAllowed(sb, data.owner))) return { ok: false as const, reason: USDC_PILOT_MESSAGE, approved: false as const };
     const { checkApproval } = await import("./usdc-deposit.server");
-    const a = checkApproval(data.body);
+    const a = checkApproval(data.body, Date.now(), data.owner);
     if ("reason" in a) return { ok: false as const, reason: a.reason };
     const { registerReceiving } = await import("./tsd-receiving.server");
     const reg = await registerReceiving(a);

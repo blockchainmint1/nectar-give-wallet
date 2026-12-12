@@ -5,7 +5,7 @@ import { Copy, Loader2 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { Button } from "@/components/ui/button";
 import { useWallet } from "@/lib/wallet/wallet-context";
-import { ownerEnvelope } from "@/lib/wallet/nfc-cards";
+import { usdcEnvelope } from "@/lib/bridge/usdc-envelope";
 import { derivePrivateKey } from "@/lib/wallet/sign";
 import { signTxcMessage, verifyTxcMessage } from "@/lib/wallet/txc-message";
 import { receivingIssuedAt, receivingMessage } from "@/lib/bridge/tsd-receiving";
@@ -31,7 +31,7 @@ export function UsdcDepositPanel({ address }: { address: string | null }) {
     running.current = true; setBusy(true); setNote(null); setApprovedOnly(false);
     let key: Uint8Array | null = null;
     try {
-      const n = await nonceFn({ data: ownerEnvelope(mnemonic, "usdc-deposit-nonce", {}) });
+      const n = await nonceFn({ data: usdcEnvelope(mnemonic, "usdc-deposit-nonce", {}) });
       if (!("nonce" in n)) {
         setApprovedOnly("approved" in n && n.approved === false);
         setNote(n.reason);
@@ -42,7 +42,7 @@ export function UsdcDepositPanel({ address }: { address: string | null }) {
       key = derivePrivateKey(mnemonic);
       const signature = signTxcMessage(key, message);
       if (!verifyTxcMessage(address, message, signature)) { setNote("This wallet couldn't approve its own receiving address."); return; }
-      const r = await registerFn({ data: ownerEnvelope(mnemonic, "usdc-deposit", { destination: address, nonce: n.nonce, issuedAt, signature }) });
+      const r = await registerFn({ data: usdcEnvelope(mnemonic, "usdc-deposit", { destination: address, nonce: n.nonce, issuedAt, signature }) });
       if (!r.ok) {
         setApprovedOnly("approved" in r && r.approved === false);
         setNote(r.reason);

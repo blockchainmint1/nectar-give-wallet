@@ -12,9 +12,10 @@ const Approval = z.object({
 export type CheckedApproval = z.infer<typeof Approval> & { message: string };
 
 /** The approval must be fresh and signed by the destination wallet's own key. */
-export function checkApproval(body: string, now = Date.now()): CheckedApproval | { reason: string } {
+export function checkApproval(body: string, now = Date.now(), approvedOwner?: string): CheckedApproval | { reason: string } {
   let parsed: z.infer<typeof Approval>;
   try { parsed = Approval.parse(JSON.parse(body)); } catch { return { reason: "That approval wasn't complete. Try again." }; }
+  if (approvedOwner !== undefined && parsed.destination !== approvedOwner) return { reason: "The approved wallet must receive this top-up." };
   const age = now - Date.parse(parsed.issuedAt);
   if (age < -60_000 || age > 5 * 60_000) return { reason: "That approval expired. Try again." };
   const message = receivingMessage(parsed.destination, parsed.nonce, parsed.issuedAt);

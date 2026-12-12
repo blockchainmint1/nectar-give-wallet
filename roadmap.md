@@ -222,3 +222,12 @@
 - [x] Dec 12 auditor report 13 clears eaede608 for publication with the pilot list intact; existing wallets need one final verified retrieval to populate the new record, not guessed historical backfill.
 - [ ] General access: requires independently reviewed daily idempotent delivery re-check with disable/"Don't send funds" handling, refreshable minimum/maximum/fee without repointing, and TSD's written open-registration acceptance and rate-limit numbers. Do not lift the list before all three conditions are cleared.
 - [ ] Auditor evidence: live table/column grants output, Base deposit transaction and TXC credit transaction; first post-release owner opening must retain the address ending 311f19. Report 13 also confirms only bank mode is hidden; step-by-step guides keep the older gated TSD connection.
+
+## Opening USDC address setup to everyone (Dec 12)
+- [x] Built `3208e45`: saved addresses are confirmed with TSD at least daily; a mismatch or pause hides the address with "Don't send funds"; limits and fee refresh on every confirmation. Awaiting independent review.
+- [x] TSD Bridge's written acceptance received (Dec 12): open registration accepted with conditions — 100 first-time wallets per UTC day enforced by NectarGIVE, 20 shared requests a minute, $10 minimum, $100,000 maximum, 0% fee, USDC on Ethereum or Base.
+- [x] TSD's one-minute fresh-wallet test (wallet ending YHgpx): TSD's record shows registration 20:24:45 UTC, 11.11 USDC found 56 s later, 11.11 TSD minted 94 s after registration. Checked here on two public Base endpoints: transaction 0xf7167b5b…4d88 succeeded in block 69,583,690 (20:25:13 UTC), 11.11 USDC to the address ending 69dB1d, which matches this wallet's saved record. The TXC-side mint is TSD's own node reading, not re-read here.
+- [x] Built the daily ceiling: a brand-new wallet takes one of 100 places per UTC day (and at most 5 a minute) before TSD is contacted; saved wallets and daily checks take none. Dry run against the live database (undone, nothing saved): 5th new wallet in a minute refused, 101st new wallet of the day refused, a wallet already holding a place still passes. 363 tests pass.
+- [x] The approved-wallet list is still in force (`USDC_PILOT_ONLY` true). Opening to everyone is that one switch.
+- [ ] Independent review of `3208e45` + the ceiling change, then publish, then turn the list off (a reviewed one-line change).
+- [ ] The 5-a-minute figure is our own choice (half of TSD's 20 shared requests); TSD has not been asked to confirm it.

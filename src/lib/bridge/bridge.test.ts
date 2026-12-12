@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowedReturnUrl, mayReadBankDetails, sameDelivery, claimReceivingWallet, WALLET_TAKEN, checkedKycLink, customerGate, DAILY_NEW_CUSTOMER_CAP, idemKey, isBridgeHost, kycLinkPath, popupMayCreate, toInstructions, underDailyCap, usdcDepositAllowed } from "./bridge.server";
+import { allowedReturnUrl, mayReadBankDetails, sameDelivery, claimReceivingWallet, WALLET_TAKEN, checkedKycLink, customerGate, DAILY_NEW_CUSTOMER_CAP, idemKey, isBridgeHost, kycLinkPath, popupMayCreate, toInstructions, underDailyCap, usdcDepositAllowed, USDC_PILOT_ONLY } from "./bridge.server";
 
 describe("Bridge deposit instructions", () => {
   it("returns nothing when account or routing number is missing", () => {
@@ -73,6 +73,9 @@ describe("USDC address approved-wallet gate", () => {
   it("allows a listed wallet and refuses an unlisted wallet before TSD is called", async () => {
     expect(await usdcDepositAllowed(db(true) as never, "approved")).toBe(true);
     expect(await usdcDepositAllowed(db(false) as never, "unlisted")).toBe(false);
+    // The list stays in force until it is switched off on purpose.
+    expect(USDC_PILOT_ONLY).toBe(true);
+    expect(await usdcDepositAllowed(db(false) as never, "unlisted", false)).toBe(true);
   });
 });
 

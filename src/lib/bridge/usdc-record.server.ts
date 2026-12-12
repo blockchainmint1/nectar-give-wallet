@@ -100,6 +100,24 @@ export async function recheckUsdcRecord(sb: Db, owner: string, saved: { deposit:
   return { ok: true, deposit: fresh };
 }
 
+/** TSD's accepted ceiling on brand-new wallets per UTC day (acceptance, Dec 12). */
+export const NEW_WALLETS_PER_DAY = 100;
+/** New wallets per minute; each uses two of TSD's shared requests, leaving room for daily checks. */
+export const NEW_WALLETS_PER_MINUTE = 5;
+export const DAY_FULL = "Today's new USDC addresses are all given out. Don't send funds. Try again tomorrow.";
+const BUSY = "Lots of wallets are setting up right now. Try again in a minute.";
+const NOT_STARTED = "Couldn't start your USDC address setup right now. Try again.";
+
+/** Only a wallet with no saved address uses a place; saved wallets and their
+ *  daily checks never do. Anything but a clear "ok" stops before TSD is called. */
+export async function newWalletRefusal(sb: Pick<Db, "rpc">, owner: string, state: UsdcState): Promise<{ reason: string; paused: boolean } | null> {
+  if (state.kind !== "none") return null;
+  const { data, error } = await sb.rpc("claim_usdc_registration_slot", { p_owner: owner, p_daily: NEW_WALLETS_PER_DAY, p_minute: NEW_WALLETS_PER_MINUTE });
+  if (!error && data === "ok") return null;
+  if (!error && data === "day_full") return { reason: DAY_FULL, paused: true };
+  return { reason: !error && data === "busy" ? BUSY : NOT_STARTED, paused: false };
+}
+
 /** A record confirmed within the last day skips TSD; a missing or older one asks for a nonce. */
 export async function savedOrNonce(state: UsdcState, nonce: () => Promise<{ nonce: string } | { reason: string }>) {
   if (state.kind === "fresh") return { deposit: state.deposit };

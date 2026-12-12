@@ -2346,6 +2346,25 @@ export type Database = {
         }
         Relationships: []
       }
+      usdc_registration_slots: {
+        Row: {
+          created_at: string
+          day: string
+          owner_address: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          day: string
+          owner_address: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          owner_address?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -2467,6 +2486,10 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      claim_usdc_registration_slot: {
+        Args: { p_daily: number; p_minute: number; p_owner: string }
+        Returns: string
       }
       consume_qr_code: {
         Args: {

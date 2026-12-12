@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { checksumAddress, readUsdcState, recheckUsdcRecord, saveUsdcRecord, savedOrNonce, RECHECK_MS, RETRY_AFTER_FAILED_MS } from "./usdc-record.server";
+import { DAY_FULL, NEW_WALLETS_PER_DAY, NEW_WALLETS_PER_MINUTE, newWalletRefusal, checksumAddress, readUsdcState, recheckUsdcRecord, saveUsdcRecord, savedOrNonce, RECHECK_MS, RETRY_AFTER_FAILED_MS } from "./usdc-record.server";
 
 const owner = "TZZCuca5ntPVCJL5ryTjh465Jvw5vHxsVd";
 const NOW = Date.parse("2026-12-12T12:00:00Z");
@@ -143,5 +143,35 @@ describe("daily re-check of a saved USDC address", () => {
   });
   it("shows no address when the confirmation cannot be saved", async () => {
     expect(await recheckUsdcRecord(db(stale, true) as never, owner, { deposit, paused: false }, ready, NOW)).toMatchObject({ ok: false, paused: false });
+  });
+});
+
+describe("daily ceiling on brand-new USDC wallets", () => {
+  const slots = (data: unknown, error: unknown = null) => ({ rpc: vi.fn(async () => ({ data, error })) });
+  it("uses TSD's accepted number: 100 new wallets a day", () => {
+    expect(NEW_WALLETS_PER_DAY).toBe(100);
+    expect(NEW_WALLETS_PER_MINUTE * 2).toBeLessThanOrEqual(20);
+  });
+  it("lets a new wallet through only on a clear ok, asking with the fixed limits", async () => {
+    const sb = slots("ok");
+    expect(await newWalletRefusal(sb as never, owner, { kind: "none" })).toBeNull();
+    expect(sb.rpc).toHaveBeenCalledWith("claim_usdc_registration_slot", { p_owner: owner, p_daily: 100, p_minute: NEW_WALLETS_PER_MINUTE });
+  });
+  it("stops a new wallet with no retry once the day is full", async () => {
+    expect(await newWalletRefusal(slots("day_full") as never, owner, { kind: "none" })).toEqual({ reason: DAY_FULL, paused: true });
+  });
+  it("stops, with a retry, when busy, refused, unanswered or failing", async () => {
+    for (const sb of [slots("busy"), slots("refused"), slots(null), slots("ok", { code: "08006" })]) {
+      const r = await newWalletRefusal(sb as never, owner, { kind: "none" });
+      expect(r?.paused).toBe(false);
+      expect(r?.reason).toMatch(/Try again/);
+    }
+  });
+  it("never uses a place for a wallet that already has a saved address", async () => {
+    const sb = slots("day_full");
+    for (const state of [{ kind: "fresh" as const, deposit }, { kind: "stale" as const, deposit, paused: false }, { kind: "blocked" as const, reason: "x", paused: true }]) {
+      expect(await newWalletRefusal(sb as never, owner, state)).toBeNull();
+    }
+    expect(sb.rpc).not.toHaveBeenCalled();
   });
 });

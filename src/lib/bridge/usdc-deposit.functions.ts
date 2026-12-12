@@ -20,9 +20,12 @@ export const usdcDepositNonce = createServerFn({ method: "POST" })
     const { openEnvelope, usdcDepositAllowed } = await import("./bridge.server");
     const sb = await openEnvelope(data, "usdc-deposit-nonce");
     if (!(await usdcDepositAllowed(sb, data.owner))) return { reason: USDC_PILOT_MESSAGE, approved: false as const };
-    const { readUsdcState, savedOrNonce } = await import("./usdc-record.server");
+    const { readUsdcState, savedOrNonce, newWalletRefusal } = await import("./usdc-record.server");
     const { getReceivingNonce } = await import("./tsd-receiving.server");
-    const n = await savedOrNonce(await readUsdcState(sb, data.owner), getReceivingNonce);
+    const state = await readUsdcState(sb, data.owner);
+    const full = await newWalletRefusal(sb, data.owner, state);
+    if (full) return full;
+    const n = await savedOrNonce(state, getReceivingNonce);
     return "nonce" in n ? { ...n, now: Date.now() } : n;
   });
 
@@ -34,10 +37,12 @@ export const usdcDepositAddress = createServerFn({ method: "POST" })
     const { openEnvelope, usdcDepositAllowed } = await import("./bridge.server");
     const sb = await openEnvelope(data, "usdc-deposit");
     if (!(await usdcDepositAllowed(sb, data.owner))) return { ok: false as const, reason: USDC_PILOT_MESSAGE, approved: false as const };
-    const { readUsdcState, saveUsdcRecord, recheckUsdcRecord } = await import("./usdc-record.server");
+    const { readUsdcState, saveUsdcRecord, recheckUsdcRecord, newWalletRefusal } = await import("./usdc-record.server");
     const state = await readUsdcState(sb, data.owner);
     if (state.kind === "fresh") return { ok: true as const, ...state.deposit };
     if (state.kind === "blocked") return { ok: false as const, reason: state.reason, paused: state.paused };
+    const full = await newWalletRefusal(sb, data.owner, state);
+    if (full) return { ok: false as const, ...full };
     const { checkApproval } = await import("./usdc-deposit.server");
     const a = checkApproval(data.body, Date.now(), data.owner);
     if ("reason" in a) return { ok: false as const, reason: a.reason };

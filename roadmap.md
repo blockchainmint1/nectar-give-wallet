@@ -200,3 +200,8 @@
 - Reviewed for impact on the wallet: none. This wallet neither receives giving-sale reports nor sends the institutions feed; no wallet code change requested or made.
 - [ ] Owner: in Google Cloud, restrict every public Maps browser key (this wallet's included) to our own site addresses and the Maps APIs it uses, with a quota cap — needs the owner's Google Cloud access.
 - [ ] For the NectarPay and NectarGive (institution portal) chats, not here: L-1 DNS preflight on the give-sale sender, L-2 rep email in data-sharing terms, L-4 diagnostic fields, confirm the feed cadence against the 24 h alert, publish/requeue webhooks, MFA on the new admin account, archive the old repo.
+
+## First real USDC deposit test (Dec 12)
+- Address setup through Top up worked for the approved wallet ending CYzLgb: TSD Bridge returned receiving address ending 311f19 (Ethereum or Base, min $10, max $100,000, no fee).
+- Bobby sent 22 USDC. Checked 03:52 UTC: 22.000000 USDC sits at that address on Base (0 on Ethereum); TSD balance of the wallet still 0.
+- Open: TSD Bridge to confirm it detected the deposit and delivers 22 TSD; auditor to be told a real deposit was sent ahead of the money-test clearance. Re-check the wallet's TSD balance.

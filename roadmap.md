@@ -251,3 +251,7 @@
 - [ ] Auditor questions likely for TSD: other members' Base deposits during the 46-hour recording stop, an end-to-end test for no-login accounts, deposits older than the 5½-hour search window, receipt-based confirmation.
 - [x] Auditor (21:37 UTC upload): TSD Gate 1 items 1–5 closed, Gate 2 items 7–9 closed at TSD `ff310a7`, item 10 moot while Bridge Topup is hidden, 15½-hour explanation accepted. Nothing on the TSD side blocks open USDC addresses.
 - [ ] That report was written before the auditor saw the list-off hand-over: its steps 1–4 are already done (published, both checks, switch). Remaining: auditor confirms the `3ee0f71` diff. CYzLgb's last-checked time was cleared at 21:38 UTC so the owner can repeat the re-check on that exact wallet, as the auditor's step 3 words it.
+- [x] Auditor confirmed (21:41 UTC): `3ee0f71` is the cleared switch and nothing else; later commits are notes only; 366 tests pass. USDC address route is live for every wallet with no open condition on the NectarGIVE side. The re-check on YHgpx satisfies the condition.
+- [ ] Owner: open Top up on the published site from a wallet that was never on the list and see an address appear (auditor's one remaining ask).
+- [ ] Questions for TSD Bridge, not conditions: how many orders the 16:32 UTC backfill created beyond the two named; the receipt-based confirmation package.
+- [ ] Still untried: real-phone checks for the Give and password features. Bridge.xyz's written position is moot while Bridge Topup is hidden.

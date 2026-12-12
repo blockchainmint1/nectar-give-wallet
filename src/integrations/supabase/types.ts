@@ -2308,6 +2308,8 @@ export type Database = {
       }
       usdc_receiving_addresses: {
         Row: {
+          check_failed_at: string | null
+          checked_at: string | null
           created_at: string
           deposit_address: string
           enabled: boolean
@@ -2319,6 +2321,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          check_failed_at?: string | null
+          checked_at?: string | null
           created_at?: string
           deposit_address: string
           enabled?: boolean
@@ -2329,6 +2333,8 @@ export type Database = {
           rails: string[]
         }
         Update: {
+          check_failed_at?: string | null
+          checked_at?: string | null
           created_at?: string
           deposit_address?: string
           enabled?: boolean

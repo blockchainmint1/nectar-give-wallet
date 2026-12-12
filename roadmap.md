@@ -1,4 +1,13 @@
 # Roadmap
+## Open USDC address top-ups to everyone (Dec 12)
+- [x] The owner asked to clear the USDC address for every wallet. Auditor condition 1 built: a saved address is confirmed with TSD again at least once a day before it is shown; a different address or a "not receiving" answer pauses the wallet and shows "Don't send funds"; an unanswered check shows no address and changes nothing.
+- [x] Auditor condition 2 built: a matching daily check refreshes minimum, maximum, fee and networks; the address, owner and creation time still cannot change.
+- [x] Auditor notes done: pause reasons reach the screen with no retry button; addresses show with standard capitals; operations runbook written; live privilege listing captured.
+- [x] 358 safety tests across 45 files pass; paused and confirmed screens checked at phone and desktop width with controlled replies. A real daily check against TSD has not been run (needs an unlocked approved wallet).
+- [x] The owner asked for the TSD Bridge acceptance package: request written for TSD to answer in writing (open registration, rate-limit numbers, repeat-registration behaviour, pause replies).
+- [ ] Auditor condition 3: TSD's written acceptance of open registration and its rate-limit numbers. Waits on TSD Bridge.
+- [ ] Lift the approved list: only after the auditor clears this change and TSD's answer; a daily ceiling on brand-new addresses is set from TSD's numbers at that point. Until then the list stays in force.
+- [ ] Owner: send the auditor the Base transaction hash for the 22 USDC and the TXC transaction that credited 22 TSD.
 ## TSD connection approval and pilot (Dec 9)
 - [x] Dec 10: auditor cleared the password visibility change (`a69737f`, tree `ac97737`) to publish. Open browser check, not blocking: iPhone with 1Password, no form-history save while the password is revealed.
 - [x] Dec 10 answers to the auditor: the address in the Bridge customer row is the owner-key address (ends HvBnc), not the home receiving address; the owner's first one-tap ran Dec 9 23:54 UTC before any rolled-back SQL exercise on TSD, and succeeded: wallet's own receiving address (ends E3WQo) bound, Bridge bank account created, landing rail `base`, no failed-check flag. No money sent.

@@ -22,13 +22,14 @@ export function UsdcDepositPanel({ address }: { address: string | null }) {
   const [deposit, setDeposit] = useState<UsdcDeposit | null>(() => keptDeposit(address));
   const [note, setNote] = useState<string | null>(null);
   const [approvedOnly, setApprovedOnly] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
 
   const load = useCallback(async () => {
     const mnemonic = wallet.mnemonic;
     if (!usable || !mnemonic || !address || running.current) return;
-    running.current = true; setBusy(true); setNote(null); setApprovedOnly(false);
+    running.current = true; setBusy(true); setNote(null); setApprovedOnly(false); setPaused(false);
     let key: Uint8Array | null = null;
     try {
       const n = await nonceFn({ data: usdcEnvelope(mnemonic, "usdc-deposit-nonce", {}) });
@@ -40,6 +41,7 @@ export function UsdcDepositPanel({ address }: { address: string | null }) {
       }
       if (!("nonce" in n)) {
         setApprovedOnly("approved" in n && n.approved === false);
+        setPaused("paused" in n && n.paused === true);
         setNote(n.reason);
         return;
       }
@@ -51,6 +53,7 @@ export function UsdcDepositPanel({ address }: { address: string | null }) {
       const r = await registerFn({ data: usdcEnvelope(mnemonic, "usdc-deposit", { destination: address, nonce: n.nonce, issuedAt, signature }) });
       if (!r.ok) {
         setApprovedOnly("approved" in r && r.approved === false);
+        setPaused("paused" in r && r.paused === true);
         setNote(r.reason);
         return;
       }
@@ -75,6 +78,13 @@ export function UsdcDepositPanel({ address }: { address: string | null }) {
     <p role="status" data-testid="usdc-deposit-pilot" className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
       {note ?? USDC_PILOT_MESSAGE}
     </p>
+  );
+
+  if ((!deposit || deposit.destination !== address) && paused) return (
+    <div role="alert" data-testid="usdc-deposit-paused" className="space-y-2 rounded-2xl border-2 border-destructive/60 bg-card p-4 text-sm">
+      <p className="font-semibold text-destructive">{note ?? "USDC top-ups are paused for this wallet. Don't send funds."}</p>
+      <p className="text-muted-foreground">No address is shown while this is paused. Use a step-by-step guide below, or check back later.</p>
+    </div>
   );
 
   if (!deposit || deposit.destination !== address) return (
@@ -105,7 +115,7 @@ export function UsdcDepositPanel({ address }: { address: string | null }) {
       <div className="mx-auto w-fit rounded-lg bg-bone p-3"><QRCodeSVG value={deposit.depositAddress} size={168} /></div>
       <p className="text-sm">It arrives in this wallet as TSD.</p>
       <p className="text-sm">This is your permanent USDC receiving address for this wallet.</p>
-      <p className="font-mono text-xs text-muted-foreground">Last confirmed: minimum ${deposit.minUsd} · maximum ${deposit.maxUsd} · {feeLabel(deposit.feeBps)}</p>
+      <p className="font-mono text-xs text-muted-foreground">Checked with TSD in the last day: minimum ${deposit.minUsd} · maximum ${deposit.maxUsd} · {feeLabel(deposit.feeBps)}</p>
       <p className="text-sm text-destructive"><strong>USDC only, on {networks} only.</strong> Other coins or networks may not be recoverable.</p>
       <p className="break-all text-xs text-muted-foreground">TSD goes to: {deposit.destination}</p>
     </section>

@@ -1,33 +1,108 @@
 // Durable, server-verified receiving details. Never populated from client input.
+// A saved address is shown only while TSD confirmed it within the last day.
+import { keccak_256 } from "@noble/hashes/sha3";
 import { acceptDeposit, type UsdcDeposit } from "./usdc-deposit";
+import type { ReceivingResult } from "./tsd-receiving.server";
 import type { openEnvelope } from "./bridge.server";
 
 type Db = Awaited<ReturnType<typeof openEnvelope>>;
-const COLUMNS = "owner_address,deposit_address,rails,min_usd,max_usd,fee_bps,enabled";
+const TABLE = "usdc_receiving_addresses";
+const COLUMNS = "owner_address,deposit_address,rails,min_usd,max_usd,fee_bps,enabled,checked_at,check_failed_at";
 
-export async function readUsdcRecord(sb: Db, owner: string): Promise<UsdcDeposit | null> {
-  const { data, error } = await sb.from("usdc_receiving_addresses").select(COLUMNS).eq("owner_address", owner).maybeSingle();
-  if (error) throw new Error("Couldn't read your saved USDC address. Try again.");
-  if (!data) return null;
-  if (!data.enabled) throw new Error("USDC top-ups are paused for this wallet. Don't send funds.");
-  const checked = acceptDeposit({ destination: data.owner_address, depositAddress: data.deposit_address, rails: data.rails, minUsd: data.min_usd, maxUsd: data.max_usd, feeBps: data.fee_bps }, owner);
-  if (!checked) throw new Error("Couldn't verify your saved USDC details. Don't send funds.");
-  return checked;
+/** A saved address is re-confirmed with TSD at least this often. */
+export const RECHECK_MS = 24 * 60 * 60_000;
+/** After a failed check, TSD is asked again no sooner than this. */
+export const RETRY_AFTER_FAILED_MS = 60 * 60_000;
+/** TSD answers that mean "not receiving for this wallet": saved as a pause. */
+const PAUSING = new Set(["partner_disabled", "unavailable", "binding_conflict", "unverified", "http_404"]);
+
+export const PAUSED = "USDC top-ups are paused for this wallet. Don't send funds.";
+const CHANGED = "Your USDC receiving details changed at TSD. Don't send funds.";
+const UNCONFIRMED = "Couldn't confirm your address with TSD right now. Don't send funds until it's confirmed.";
+
+/** EIP-55 capitals, so sending apps don't warn about an unchecked address. */
+export function checksumAddress(address: string): string {
+  const hex = address.slice(2).toLowerCase();
+  const hash = keccak_256(new TextEncoder().encode(hex));
+  let out = "0x";
+  for (let i = 0; i < hex.length; i++) {
+    const nibble = ((hash[i >> 1] ?? 0) >> (i % 2 === 0 ? 4 : 0)) & 15;
+    out += nibble >= 8 ? (hex[i] ?? "").toUpperCase() : (hex[i] ?? "");
+  }
+  return out;
 }
 
-export async function saveUsdcRecord(sb: Db, owner: string, reply: unknown): Promise<UsdcDeposit> {
+export type UsdcState =
+  | { kind: "none" }
+  /** Confirmed by TSD within the last day: shown without contacting TSD. */
+  | { kind: "fresh"; deposit: UsdcDeposit }
+  /** Saved, but TSD must confirm it again before it is shown. */
+  | { kind: "stale"; deposit: UsdcDeposit; paused: boolean }
+  /** Withheld with no TSD call. `paused` means a retry cannot help right now. */
+  | { kind: "blocked"; reason: string; paused: boolean };
+
+const within = (at: string | null, now: number, ms: number) => {
+  const age = at ? now - Date.parse(at) : NaN;
+  return age >= 0 && age < ms;
+};
+
+export async function readUsdcState(sb: Db, owner: string, now = Date.now()): Promise<UsdcState> {
+  const { data, error } = await sb.from(TABLE).select(COLUMNS).eq("owner_address", owner).maybeSingle();
+  if (error) return { kind: "blocked", reason: "Couldn't read your saved USDC address. Don't send funds until it shows again.", paused: false };
+  if (!data) return { kind: "none" };
+  // A pause set by hand has no failed-check time and is never lifted by a re-check.
+  const recheckPaused = !data.enabled && Boolean(data.check_failed_at);
+  if (!data.enabled && (!recheckPaused || within(data.check_failed_at, now, RETRY_AFTER_FAILED_MS))) return { kind: "blocked", reason: PAUSED, paused: true };
+  const checked = acceptDeposit({ destination: data.owner_address, depositAddress: data.deposit_address, rails: data.rails, minUsd: data.min_usd, maxUsd: data.max_usd, feeBps: data.fee_bps }, owner);
+  if (!checked) return { kind: "blocked", reason: "Couldn't verify your saved USDC details. Don't send funds.", paused: true };
+  const deposit = { ...checked, depositAddress: checksumAddress(checked.depositAddress) };
+  if (data.enabled && within(data.checked_at, now, RECHECK_MS)) return { kind: "fresh", deposit };
+  return { kind: "stale", deposit, paused: recheckPaused };
+}
+
+export async function saveUsdcRecord(sb: Db, owner: string, reply: unknown, now = Date.now()): Promise<UsdcDeposit> {
   const checked = acceptDeposit(reply, owner);
   if (!checked) throw new Error("Couldn't verify your USDC details. Nothing was saved.");
   // Ignore concurrent duplicate creation; never update or re-point an address.
-  const { error } = await sb.from("usdc_receiving_addresses").upsert({ owner_address: owner, deposit_address: checked.depositAddress.toLowerCase(), rails: checked.rails, min_usd: checked.minUsd, max_usd: checked.maxUsd, fee_bps: checked.feeBps }, { onConflict: "owner_address", ignoreDuplicates: true });
+  const { error } = await sb.from(TABLE).upsert({ owner_address: owner, deposit_address: checked.depositAddress.toLowerCase(), rails: checked.rails, min_usd: checked.minUsd, max_usd: checked.maxUsd, fee_bps: checked.feeBps, checked_at: new Date(now).toISOString() }, { onConflict: "owner_address", ignoreDuplicates: true });
   if (error) throw new Error("Couldn't save your USDC address. Try again.");
-  const stored = await readUsdcRecord(sb, owner);
-  if (!stored || stored.depositAddress.toLowerCase() !== checked.depositAddress.toLowerCase()) throw new Error("USDC receiving details changed. Don't send funds.");
-  return stored;
+  const stored = await readUsdcState(sb, owner, now);
+  if (stored.kind === "blocked") throw new Error(stored.reason);
+  if (stored.kind === "none" || stored.deposit.depositAddress.toLowerCase() !== checked.depositAddress.toLowerCase()) throw new Error("USDC receiving details changed. Don't send funds.");
+  return stored.deposit;
 }
 
-/** Existing records skip both TSD's nonce and its provisioning request. */
-export async function savedOrNonce(read: () => Promise<UsdcDeposit | null>, nonce: () => Promise<{ nonce: string } | { reason: string }>) {
-  const deposit = await read();
-  return deposit ? { deposit } : await nonce();
+export type RecheckResult = { ok: true; deposit: UsdcDeposit } | { ok: false; reason: string; paused: boolean };
+
+/** Compare TSD's fresh answer with the saved record. A match refreshes the
+ *  limits, fee and networks (never the address). A different address or a
+ *  "not receiving" answer pauses the record; an unanswered check changes nothing
+ *  and still shows no address. */
+export async function recheckUsdcRecord(sb: Db, owner: string, saved: { deposit: UsdcDeposit; paused: boolean }, reg: ReceivingResult, now = Date.now()): Promise<RecheckResult> {
+  const at = new Date(now).toISOString();
+  const pause = async (reason: string): Promise<RecheckResult> => {
+    const { error } = await sb.from(TABLE).update({ enabled: false, check_failed_at: at }).eq("owner_address", owner).select("owner_address");
+    if (error) console.warn("[usdc recheck] pause not saved");
+    return { ok: false, reason, paused: true };
+  };
+  if (!reg.ok) return PAUSING.has(reg.code ?? "") ? pause(PAUSED) : { ok: false, reason: UNCONFIRMED, paused: false };
+  if (reg.depositAddress.toLowerCase() !== saved.deposit.depositAddress.toLowerCase()) return pause(CHANGED);
+  const fresh = acceptDeposit({ destination: owner, depositAddress: saved.deposit.depositAddress, rails: reg.rails, minUsd: reg.minUsd, maxUsd: reg.maxUsd, feeBps: reg.feeBps }, owner);
+  if (!fresh) return pause(PAUSED);
+  const terms = { rails: fresh.rails, min_usd: fresh.minUsd, max_usd: fresh.maxUsd, fee_bps: fresh.feeBps, checked_at: at };
+  // Only a pause that a re-check set is lifted; a pause set by hand stays.
+  const q = saved.paused
+    ? sb.from(TABLE).update({ ...terms, enabled: true, check_failed_at: null }).eq("owner_address", owner).not("check_failed_at", "is", null)
+    : sb.from(TABLE).update(terms).eq("owner_address", owner).eq("enabled", true);
+  const { data, error } = await q.select("owner_address");
+  if (error) return { ok: false, reason: UNCONFIRMED, paused: false };
+  if (!data || data.length !== 1) return { ok: false, reason: PAUSED, paused: true };
+  return { ok: true, deposit: fresh };
+}
+
+/** A record confirmed within the last day skips TSD; a missing or older one asks for a nonce. */
+export async function savedOrNonce(state: UsdcState, nonce: () => Promise<{ nonce: string } | { reason: string }>) {
+  if (state.kind === "fresh") return { deposit: state.deposit };
+  if (state.kind === "blocked") return { reason: state.reason, paused: state.paused };
+  return await nonce();
 }

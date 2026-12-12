@@ -13,7 +13,7 @@ const NATIVE_USDC: Record<Rail, string> = {
 
 export type Rail = "base" | "ethereum";
 export type ReceivingReady = { depositAddress: string; rail: Rail; rails: Rail[]; minUsd: number; maxUsd: number; feeBps: number };
-export type ReceivingResult = ({ ok: true } & ReceivingReady) | { ok: false; reason: string };
+export type ReceivingResult = ({ ok: true } & ReceivingReady) | { ok: false; reason: string; code?: string };
 
 export const receivingConfigured = () => Boolean(process.env["TSD_PARTNER_SECRET"]);
 
@@ -102,9 +102,9 @@ export async function registerReceiving(input: { destination: string; nonce: str
       signal: AbortSignal.timeout(15_000),
     });
     const raw = await res.json().catch(() => null);
-    if (res.status !== 200) { console.warn("[tsd receiving] not ready", res.status); return { ok: false, reason: reasonFor(res.status, raw) }; }
+    if (res.status !== 200) { console.warn("[tsd receiving] not ready", res.status); const code = (raw as { error?: unknown } | null)?.error; return { ok: false, reason: reasonFor(res.status, raw), code: typeof code === "string" && /^[a-z_]{1,40}$/.test(code) ? code : `http_${res.status}` }; }
     try { return { ok: true, ...parseReceivingReady(res.status, raw, input.destination) }; }
-    catch (e) { console.warn("[tsd receiving] rejected reply", e instanceof Error ? e.message : ""); return { ok: false, reason: "TSD Bridge sent details we couldn't verify. Nothing was set up." }; }
+    catch (e) { console.warn("[tsd receiving] rejected reply", e instanceof Error ? e.message : ""); return { ok: false, reason: "TSD Bridge sent details we couldn't verify. Nothing was set up.", code: "unverified" }; }
   } catch {
     return { ok: false, reason: "TSD Bridge didn't answer. Try again in a minute." };
   }

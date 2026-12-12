@@ -1,6 +1,7 @@
 // The wallet's own USDC landing address at TSD Bridge, with no Bridge bank
 // account and no member login. Every call is signed by the wallet's owner key
-// and is single-use; verified receiving details are saved for repeat visits.
+// and is single-use; verified receiving details are saved for repeat visits
+// and confirmed with TSD again at least once a day before they are shown.
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { USDC_PILOT_MESSAGE } from "./usdc-deposit";
@@ -19,9 +20,9 @@ export const usdcDepositNonce = createServerFn({ method: "POST" })
     const { openEnvelope, usdcDepositAllowed } = await import("./bridge.server");
     const sb = await openEnvelope(data, "usdc-deposit-nonce");
     if (!(await usdcDepositAllowed(sb, data.owner))) return { reason: USDC_PILOT_MESSAGE, approved: false as const };
-    const { readUsdcRecord, savedOrNonce } = await import("./usdc-record.server");
+    const { readUsdcState, savedOrNonce } = await import("./usdc-record.server");
     const { getReceivingNonce } = await import("./tsd-receiving.server");
-    const n = await savedOrNonce(() => readUsdcRecord(sb, data.owner), getReceivingNonce);
+    const n = await savedOrNonce(await readUsdcState(sb, data.owner), getReceivingNonce);
     return "nonce" in n ? { ...n, now: Date.now() } : n;
   });
 
@@ -33,15 +34,26 @@ export const usdcDepositAddress = createServerFn({ method: "POST" })
     const { openEnvelope, usdcDepositAllowed } = await import("./bridge.server");
     const sb = await openEnvelope(data, "usdc-deposit");
     if (!(await usdcDepositAllowed(sb, data.owner))) return { ok: false as const, reason: USDC_PILOT_MESSAGE, approved: false as const };
-    const { readUsdcRecord, saveUsdcRecord } = await import("./usdc-record.server");
-    const saved = await readUsdcRecord(sb, data.owner);
-    if (saved) return { ok: true as const, ...saved };
+    const { readUsdcState, saveUsdcRecord, recheckUsdcRecord } = await import("./usdc-record.server");
+    const state = await readUsdcState(sb, data.owner);
+    if (state.kind === "fresh") return { ok: true as const, ...state.deposit };
+    if (state.kind === "blocked") return { ok: false as const, reason: state.reason, paused: state.paused };
     const { checkApproval } = await import("./usdc-deposit.server");
     const a = checkApproval(data.body, Date.now(), data.owner);
     if ("reason" in a) return { ok: false as const, reason: a.reason };
     const { registerReceiving } = await import("./tsd-receiving.server");
     const reg = await registerReceiving(a);
+    if (state.kind === "stale") {
+      // Daily re-check: TSD returns the existing binding for a repeat registration.
+      const r = await recheckUsdcRecord(sb, data.owner, state, reg);
+      return r.ok ? { ok: true as const, ...r.deposit } : { ok: false as const, reason: r.reason, paused: r.paused };
+    }
     if (!reg.ok) return { ok: false as const, reason: reg.reason };
-    const deposit = await saveUsdcRecord(sb, data.owner, { destination: a.destination, ...reg });
-    return { ok: true as const, ...deposit };
+    try {
+      const deposit = await saveUsdcRecord(sb, data.owner, { destination: a.destination, ...reg });
+      return { ok: true as const, ...deposit };
+    } catch (e) {
+      // Our own fixed wording only; shown instead of a generic retry.
+      return { ok: false as const, reason: e instanceof Error ? e.message : "Couldn't save your USDC address. Don't send funds.", paused: true };
+    }
   });

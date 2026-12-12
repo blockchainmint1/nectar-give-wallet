@@ -78,6 +78,13 @@
       "when": 1797104365200,
       "tag": "0010_usdc_receiving_service_privileges",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797105217764,
+      "tag": "0011_usdc_receiving_daily_recheck",
+      "breakpoints": true
     }
   ]
 }

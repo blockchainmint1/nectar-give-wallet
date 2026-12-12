@@ -2365,6 +2365,25 @@ export type Database = {
         }
         Relationships: []
       }
+      usdc_tsd_attempts: {
+        Row: {
+          owner_address: string
+          registered: boolean
+          started_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          owner_address: string
+          registered?: boolean
+          started_at?: string
+        }
+        Update: {
+          owner_address?: string
+          registered?: boolean
+          started_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -2489,6 +2508,10 @@ export type Database = {
       }
       claim_usdc_registration_slot: {
         Args: { p_daily: number; p_minute: number; p_owner: string }
+        Returns: string
+      }
+      claim_usdc_tsd_attempt: {
+        Args: { p_global: number; p_owner: string; p_step: string }
         Returns: string
       }
       consume_qr_code: {

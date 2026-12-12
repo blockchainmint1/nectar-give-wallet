@@ -58,7 +58,7 @@ export function UsdcDepositPanel({ address }: { address: string | null }) {
         return;
       }
       const checked = acceptDeposit(r, address);
-      if (!checked) { setNote("TSD Bridge sent details we couldn't verify. Nothing was set up."); return; }
+      if (!checked) { setNote("TSD Bridge sent details we couldn't verify. Don't send funds until it's confirmed."); return; }
       keepDeposit(checked); setDeposit(checked);
     } catch (e) {
       console.warn("[usdc deposit] request failed", e instanceof Error ? e.name : "");

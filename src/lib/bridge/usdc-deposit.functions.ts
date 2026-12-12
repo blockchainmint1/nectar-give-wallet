@@ -20,11 +20,15 @@ export const usdcDepositNonce = createServerFn({ method: "POST" })
     const { openEnvelope, usdcDepositAllowed } = await import("./bridge.server");
     const sb = await openEnvelope(data, "usdc-deposit-nonce");
     if (!(await usdcDepositAllowed(sb, data.owner))) return { reason: USDC_PILOT_MESSAGE, approved: false as const };
-    const { readUsdcState, savedOrNonce, newWalletRefusal } = await import("./usdc-record.server");
+    const { readUsdcState, savedOrNonce, newWalletRefusal, tsdAttemptRefusal } = await import("./usdc-record.server");
     const { getReceivingNonce } = await import("./tsd-receiving.server");
     const state = await readUsdcState(sb, data.owner);
     const full = await newWalletRefusal(sb, data.owner, state);
     if (full) return full;
+    if (state.kind === "none" || state.kind === "stale") {
+      const wait = await tsdAttemptRefusal(sb, data.owner, "nonce");
+      if (wait) return wait;
+    }
     const n = await savedOrNonce(state, getReceivingNonce);
     return "nonce" in n ? { ...n, now: Date.now() } : n;
   });
@@ -37,7 +41,7 @@ export const usdcDepositAddress = createServerFn({ method: "POST" })
     const { openEnvelope, usdcDepositAllowed } = await import("./bridge.server");
     const sb = await openEnvelope(data, "usdc-deposit");
     if (!(await usdcDepositAllowed(sb, data.owner))) return { ok: false as const, reason: USDC_PILOT_MESSAGE, approved: false as const };
-    const { readUsdcState, saveUsdcRecord, recheckUsdcRecord, newWalletRefusal } = await import("./usdc-record.server");
+    const { readUsdcState, saveUsdcRecord, recheckUsdcRecord, newWalletRefusal, tsdAttemptRefusal } = await import("./usdc-record.server");
     const state = await readUsdcState(sb, data.owner);
     if (state.kind === "fresh") return { ok: true as const, ...state.deposit };
     if (state.kind === "blocked") return { ok: false as const, reason: state.reason, paused: state.paused };
@@ -46,6 +50,8 @@ export const usdcDepositAddress = createServerFn({ method: "POST" })
     const { checkApproval } = await import("./usdc-deposit.server");
     const a = checkApproval(data.body, Date.now(), data.owner);
     if ("reason" in a) return { ok: false as const, reason: a.reason };
+    const wait = await tsdAttemptRefusal(sb, data.owner, "register");
+    if (wait) return { ok: false as const, ...wait };
     const { registerReceiving } = await import("./tsd-receiving.server");
     const reg = await registerReceiving(a);
     if (state.kind === "stale") {

@@ -104,7 +104,7 @@ export async function registerReceiving(input: { destination: string; nonce: str
     const raw = await res.json().catch(() => null);
     if (res.status !== 200) { console.warn("[tsd receiving] not ready", res.status); const code = (raw as { error?: unknown } | null)?.error; return { ok: false, reason: reasonFor(res.status, raw), code: typeof code === "string" && /^[a-z_]{1,40}$/.test(code) ? code : `http_${res.status}` }; }
     try { return { ok: true, ...parseReceivingReady(res.status, raw, input.destination) }; }
-    catch (e) { console.warn("[tsd receiving] rejected reply", e instanceof Error ? e.message : ""); return { ok: false, reason: "TSD Bridge sent details we couldn't verify. Nothing was set up.", code: "unverified" }; }
+    catch (e) { console.warn("[tsd receiving] rejected reply", e instanceof Error ? e.message : ""); return { ok: false, reason: "TSD Bridge sent details we couldn't verify. Don't send funds until it's confirmed.", code: "unverified" }; }
   } catch {
     return { ok: false, reason: "TSD Bridge didn't answer. Try again in a minute." };
   }

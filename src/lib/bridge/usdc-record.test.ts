@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { DAY_FULL, NEW_WALLETS_PER_DAY, NEW_WALLETS_PER_MINUTE, newWalletRefusal, checksumAddress, readUsdcState, recheckUsdcRecord, saveUsdcRecord, savedOrNonce, RECHECK_MS, RETRY_AFTER_FAILED_MS } from "./usdc-record.server";
+import { TOO_MANY, TSD_ATTEMPTS_PER_MINUTE, tsdAttemptRefusal, DAY_FULL, NEW_WALLETS_PER_DAY, NEW_WALLETS_PER_MINUTE, newWalletRefusal, checksumAddress, readUsdcState, recheckUsdcRecord, saveUsdcRecord, savedOrNonce, RECHECK_MS, RETRY_AFTER_FAILED_MS } from "./usdc-record.server";
 
 const owner = "TZZCuca5ntPVCJL5ryTjh465Jvw5vHxsVd";
 const NOW = Date.parse("2026-12-12T12:00:00Z");
@@ -173,5 +173,23 @@ describe("daily ceiling on brand-new USDC wallets", () => {
       expect(await newWalletRefusal(sb as never, owner, state)).toBeNull();
     }
     expect(sb.rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe("limiter in front of TSD's shared allowance", () => {
+  const sb = (data: unknown, error: unknown = null) => ({ rpc: vi.fn(async () => ({ data, error })) });
+  it("stays under TSD's 20 requests a minute even when registrations run late", () => {
+    expect(TSD_ATTEMPTS_PER_MINUTE * 3).toBeLessThan(20);
+  });
+  it("lets an attempt through only on a clear ok", async () => {
+    const ok = sb("ok");
+    expect(await tsdAttemptRefusal(ok as never, owner, "nonce")).toBeNull();
+    expect(ok.rpc).toHaveBeenCalledWith("claim_usdc_tsd_attempt", { p_owner: owner, p_step: "nonce", p_global: TSD_ATTEMPTS_PER_MINUTE });
+    expect(await tsdAttemptRefusal(sb("ok") as never, owner, "register")).toBeNull();
+  });
+  it("answers Too many tries, with a retry, for wait, busy, refused, no answer or a failure", async () => {
+    for (const db of [sb("wait"), sb("busy"), sb("refused"), sb(null), sb("ok", { code: "08006" })]) {
+      expect(await tsdAttemptRefusal(db as never, owner, "nonce")).toEqual({ reason: TOO_MANY, paused: false });
+    }
   });
 });
